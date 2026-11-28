@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Estúdio Santacosta</title>
-<script>var VERSAO="50";</script>
+<script>var VERSAO="51";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Archivo+Narrow:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1856,7 +1856,10 @@ $('#zoom').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(
   a.scrollLeft=cx*a.scrollWidth-a.clientWidth/2;a.scrollTop=cy*a.scrollHeight-a.clientHeight/2;});
 
 // ---------- versão nova ----------
-fetch(location.pathname+'?ver='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/VERSAO="(\d+)"/);if(m&&m[1]!==VERSAO&&!sessionStorage.getItem('rec'+m[1])){sessionStorage.setItem('rec'+m[1],1);location.reload()}}).catch(()=>{});
+/* versão nova: confere ao abrir E toda vez que ele volta para a aba (no iPad a aba fica aberta o dia todo) */
+function conferirVersao(){fetch(location.pathname+'?ver='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/VERSAO="(\d+)"/);
+  if(m&&m[1]!==VERSAO&&!sessionStorage.getItem('rec'+m[1])){sessionStorage.setItem('rec'+m[1],1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
+conferirVersao();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')conferirVersao()});
 
 // ---------- começar ----------
 function migrar(q){if(!q)return q;const up=v=>v?String(v).toUpperCase():v;
