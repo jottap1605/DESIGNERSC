@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Estúdio Santacosta</title>
-<script>var VERSAO="52";</script>
+<script>var VERSAO="53";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Archivo+Narrow:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -717,7 +717,7 @@ function posicoes(p,lado){ // onde cada estampa cai, em pixels da foto da peça
     const vis=+((INFO[chave]||{}).vis||E.vis||1)*(+vz||1);const w=wc*A.esc*vis,h=hc*A.esc*vis;let X=cx-w/2,Y=top;
     if(ancora==='centro')Y=top-h/2;if(ancora==='barra'){X=cx-w;Y=top-h}out.push({chave,cor,x:X,y:Y,w,h,papel,cm,wd:wc})};
   if(lado==='frente'){const f=p.fr,aj=(A.ajY||0)*A.esc;
-    if(f.est){if(String(f.pos).startsWith('mini'))por(f.est,f.cor,A.fr.cx+(f.pos==='mini-d'?-12:12)*A.esc,A.fr.ombro+(+f.dist||A.mini[0])*A.esc+aj,'centro','frente',0,f.larg,f.vz);
+    if(f.est){if(String(f.pos).startsWith('mini'))por(f.est,f.cor,A.fr.cx+(f.pos==='mini-d'?-1:1)*miniLado(A)*A.esc,A.fr.ombro+(+f.dist||A.mini[0])*A.esc+aj,'centro','frente',0,f.larg,f.vz);
       else por(f.est,f.cor,A.fr.cx,A.fr.gola+(+f.dist||0)*A.esc+aj,'topo','frente',1,f.larg,f.vz)}
     const bar=p.barra===undefined?(p.sereia===false?'':'sereia'):p.barra;
     if(bar)por(bar,p.barraCor||p.sereiaCor||'BRANCO',A.fr.lado-3.5*A.esc,A.fr.barra-3.5*A.esc+(+p.barraDy||0)*A.esc,'barra','barra',0,p.barraLarg,p.barraVz);
@@ -1233,7 +1233,7 @@ let MEDX=ler('medidas',{});
 const medDe=id=>{if(MEDX[id])return MEDX[id];const m=MED0.find(m=>m.id===id);if(m)return m;const A=ART[id]||{};
   const B=[['PP - P - M',20],['G - 2G',21],['3G - 4G',22]];return {id,g:'MOCKUPS NOVOS',nome:A.nome||id,fr:A.frontal??9,frG:[],mini:B,ass:B,nuca:A.nuca??2,car:2,nota:'',ref:'ABAIXO DA COSTURA DA GOLA'}};
 function aplicarMed(){for(const id of new Set([...MED0.map(m=>m.id),...Object.keys(MEDX)])){const m=medDe(id),A=ART[id];if(!A)continue;
-  if(m.fr!=null&&m.fr!=='')A.frontal=+m.fr;if(m.mini&&m.mini.length)A.mini=[0,1,2].map(i=>+((m.mini[i]||m.mini[m.mini.length-1])[1]));A.nuca=+m.nuca;A.carimboCm=+m.car;A.miniG=m.mini}}
+  if(m.fr!=null&&m.fr!=='')A.frontal=+m.fr;if(m.mini&&m.mini.length)A.mini=[0,1,2].map(i=>+((m.mini[i]||m.mini[m.mini.length-1])[1]));A.nuca=+m.nuca;A.carimboCm=+m.car;A.miniG=m.mini;A.miniX=(m.miniX!=null&&m.miniX!=='')?+m.miniX:null}}
 aplicarMed();
 // desenho de cada medida (mockup branco + quadrado da estampa + seta da medida)
 const cacheDiag={};
@@ -1277,7 +1277,7 @@ function listarMedidas(){const q=semAcento($('#md-busca').value||'').trim();let 
     h+=`<div class="md-card"><h4>${esc(m.nome)}</h4><div class="sub2">${ART[m0.id]?'Mockup no site ✓ — vale para as próximas peças':'Ainda sem mockup no site (só consulta)'}</div>${figsMed(m0.id,m)}
       ${m.fr!=null||m0.fr!=null?`<div class="md-l"><span>Estampa frontal: cm ${esc(m.ref)}, medindo pela parte baixa</span><input type="text" inputmode="decimal" data-md="${m0.id}|fr" value="${num(m.fr)}"></div>`:''}
       ${m.frG&&m.frG.length?`<div class="md-t">Estampa frontal por tamanho (cm ${esc(m.ref)})</div>${linhas('frG',m.frG)}`:''}
-      ${m.mini.length?`<div class="md-t">Estampa mini (cm abaixo do ponto mais alto do ombro)</div>${linhas('mini',m.mini)}`:''}
+      ${m.mini.length?`<div class="md-t">Estampa mini (cm abaixo do ponto mais alto do ombro)</div>${linhas('mini',m.mini)}<div class="md-l"><span>Estampa mini: cm do centro da peça até o bico do peito</span><input type="text" inputmode="decimal" data-md="${m0.id}|miniX" value="${m.miniX!=null&&m.miniX!==''?num(m.miniX):''}" placeholder="${ART[m0.id]&&ART[m0.id].fr?String(miniLado(ART[m0.id])).replace('.',','):''}"></div>`:''}
       ${m.ass.length?`<div class="md-t">Assinatura bordado (cm abaixo do ponto mais alto do ombro)</div>${linhas('ass',m.ass)}`:''}
       <div class="md-l"><span>Estampa nuca: cm abaixo da costura da gola</span><input type="text" inputmode="decimal" data-md="${m0.id}|nuca" value="${num(m.nuca)}"></div>
       <div class="md-l"><span>Carimbo interno: cm abaixo da costura da gola</span><input type="text" inputmode="decimal" data-md="${m0.id}|car" value="${num(m.car)}"></div>
@@ -1765,6 +1765,8 @@ FAIXAS.forEach(([id,max,papel,lado])=>{const i=$('#'+id);i.style.display='none';
 function syncFaixas(){if(!FAIXAS||!P||!ART[P.artigo])return;FAIXAS.forEach(([id,max,papel,lado])=>{const r=$('#'+id+'-r'),t=$('#'+id+'-t');if(!r)return;const el=faixaE(papel,lado);const v=el?Math.round(el.w/ART[P.artigo].esc*10)/10:0;
   if(document.activeElement!==r)r.value=Math.min(max,v||1);t.textContent=v?String(v).replace('.',',')+' cm':''})}
 // ---------- estampa mini: o último ajuste dele vira o padrão (lugar, altura e tamanho no desenho) ----------
+/* mini: distância do centro até o bico do peito, lida em cada artigo pela largura do corpo, ou o valor posto em Medidas */
+function miniLado(A){if(A.miniX!=null&&!isNaN(A.miniX))return A.miniX;const U=ART['camiseta-unissex'],ref=U&&U.fr?(U.fr.lado-U.fr.cx)/U.esc:25,m=(A.fr.lado-A.fr.cx)/A.esc;return Math.round((m>0?m*12/ref:12)*10)/10} /* proporcional ao corpo: na camiseta unissex dá os 12 cm de sempre */
 function guardarMiniPadrao(){try{if(!P||!P.fr||!P.fr.est||!String(P.fr.pos).startsWith('mini'))return;const A=ART[P.artigo];const el=faixaE('frente','frente');if(!el)return;
   gravar('miniPadrao',{dd:(+P.fr.dist||A.mini[0])-A.mini[0],w:el.w/A.esc})}catch(e){}}
 function usarMiniPadrao(){const M=ler('miniPadrao',null),A=ART[P.artigo];if(!M||!A)return;P.fr.dist=String(A.mini[0]+M.dd);P.fr.vz=1;
