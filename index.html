@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Estúdio Santacosta</title>
-<script>var VERSAO="53";</script>
+<script>var VERSAO="54";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Archivo+Narrow:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -994,7 +994,12 @@ const IDB={p:null,abrir(){return this.p||(this.p=new Promise((ok,er)=>{const r=i
   async op(st,modo,fn){const d=await this.abrir();return new Promise((ok,er)=>{const t=d.transaction(st,modo),r=fn(t.objectStore(st));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>er(t.error)})},
   put(st,v){return this.op(st,'readwrite',s=>s.put(v))},get(st,id){return this.op(st,'readonly',s=>s.get(id))},del(st,id){return this.op(st,'readwrite',s=>s.delete(id))},todos(st){return this.op(st,'readonly',s=>s.getAll())}};
 const dataBR=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
-async function guardarFicha(raiz){const q=pecaDe(raiz)||P;if(!q)return;try{const clone=raiz.cloneNode(true);clone.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
+/* peça do pedido que virou salva: se já existe a mesma peça (mesma REF + descrição), atualiza aquela; senão vira peça nova */
+function fixarRascunho(q){delete q.rascunho;const ch=chavePeca(q);const o=pecas.find(p=>p!==q&&!p.rascunho&&chavePeca(p)===ch);
+  if(o){const novo=JSON.parse(JSON.stringify(q));novo.id=o.id;pecas[pecas.indexOf(o)]=novo;q.rascunho=1;gravar('pecas',pecas);return novo}
+  gravar('pecas',pecas);return q}
+function fixarDaFicha(r){const q=pecaDe(r);if(q===P){salvar(true);return P}if(q&&q.rascunho)return fixarRascunho(q);return q}
+async function guardarFicha(raiz,q0){const q=q0||pecaDe(raiz)||P;if(!q)return;try{const clone=raiz.cloneNode(true);clone.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
   await IDB.put('fichas',{id:'f'+q.id,pid:q.id,ref:q.ref||'',nome:descricaoPeca(q),artigo:ART[q.artigo]?ART[q.artigo].nome:'',data:Date.now(),html:clone.outerHTML,thumb:fichaPNG(raiz,.4).toDataURL('image/jpeg',.75)})}catch(e){toast('Não consegui guardar a ficha na biblioteca')}}
 let saidaAlvo=null;
 function saida(raizes,tela,guardar=true){saidaAlvo={raizes,tela,guardar};const m=tela==='mapa';$('#ds-tit').textContent=m?'Salvar mapa':'Salvar ficha';
@@ -1006,8 +1011,8 @@ $('#dlg-saida').addEventListener('close',async()=>{const a=saidaAlvo,v=$('#dlg-s
     try{if(a.raizes.length>1&&window.showDirectoryPicker)destino=await showDirectoryPicker({mode:'readwrite'});
       else if(a.raizes.length===1&&window.showSaveFilePicker)destino=await showSaveFilePicker({suggestedName:nomeFicha(a.raizes[0]),types:[{description:'Imagem PNG',accept:{'image/png':['.png']}}]})}catch(e){if(e.name==='AbortError')return}
     for(const r of a.raizes){await salvarFichaPNG(r,destino);if(a.raizes.length>1&&!destino)await new Promise(ok=>setTimeout(ok,700))}
-    if(a.guardar)for(const r of a.raizes){{const q=pecaDe(r);if(q===P)salvar(true);else if(q&&q.rascunho){delete q.rascunho;gravar('pecas',pecas)}}await guardarFicha(r)}}
-  else if(a.guardar)for(const r of a.raizes){{const q=pecaDe(r);if(q===P)salvar(true);else if(q&&q.rascunho){delete q.rascunho;gravar('pecas',pecas)}}await guardarFicha(r)}
+    if(a.guardar)for(const r of a.raizes){await guardarFicha(r,fixarDaFicha(r))}}
+  else if(a.guardar)for(const r of a.raizes){await guardarFicha(r,fixarDaFicha(r))}
   if(v==='pdf'){
   imprimir(a.tela)}});
 $('#b-saida-ficha').onclick=()=>saida([$('#ficha .fichaA')],'ficha');
@@ -1016,14 +1021,70 @@ $('#b-saida-fv').onclick=()=>saida([$('#fv .fichaA')],'fichaver',false);
 let fichaAberta=null;
 async function listarFichas(){const q=semAcento($('#fg-busca').value||'').trim();let fs=[];try{fs=await IDB.todos('fichas')}catch(e){}
   fs=fs.filter(f=>!q||semAcento([f.ref,f.nome,f.artigo].join(' ')).includes(q)).sort((a,b)=>b.data-a.data);
-  $('#fg-lista').innerHTML=fs.length?fs.map(f=>`<div class="cartao"><img src="${f.thumb}" alt="" style="aspect-ratio:auto;background:#fff"><b>${esc(f.ref||'SEM REF.')}</b><span>${esc([f.nome,f.artigo].filter(Boolean).join(' · '))}<br>Guardada em ${dataBR(f.data)}</span>
+  $('#fg-lista').innerHTML=fs.length?fs.map(f=>`<div class="cartao"><img src="${f.thumb}" alt="" style="aspect-ratio:auto;background:#fff"><b>${esc(f.ref||f.nome||'SEM REF.')}</b><span>${esc([f.nome,f.artigo].filter(Boolean).join(' · '))}<br>Guardada em ${dataBR(f.data)}</span>
     <div class="botoes"><button class="btn" data-fver="${f.id}">Ver</button><button class="btn perigo" data-fdel="${f.id}">Apagar</button></div></div>`).join(''):'<div class="vazio">Nenhuma ficha guardada ainda. Ela entra aqui quando você salva a ficha em PNG ou imprime.</div>'}
 $('#fg-busca').addEventListener('input',listarFichas);
 $('#fg-lista').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const fs=await IDB.todos('fichas');
   if(b.dataset.fver){const f=fs.find(x=>x.id===b.dataset.fver);if(!f)return;fichaAberta=f;$('#fv').innerHTML=f.html;ir('fichaver');encaixar()}
   if(b.dataset.fdel){if(!confirm('Apagar esta ficha guardada? (a peça continua salva)'))return;await IDB.del('fichas',b.dataset.fdel);listarFichas()}});
 $('#b-fv-peca').onclick=()=>{const f=fichaAberta;const q=f&&pecas.find(p=>p.id===f.pid);if(!q){toast('A peça desta ficha não está mais nas Peças salvas');return}P=JSON.parse(JSON.stringify(q));gravar('atual',P);desenharExtras();preencher();pintarEditor();ir('peca')};
-async function guardarMapa(avisar){try{const nome=(mapa.nome||'MAPA').toUpperCase();await IDB.put('mapas',{id:'m'+semAcento(nome).replace(/[^a-z0-9]+/g,'-'),nome,data:Date.now(),mapa:JSON.parse(JSON.stringify(mapa)),thumb:fichaPNG($('#mapa'),.4).toDataURL('image/jpeg',.75)});if(avisar)toast('Mapa guardado na Biblioteca → Mapas')}catch(e){toast('Não consegui guardar o mapa')}}
+function estavel(o){return JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((r,c)=>{r[c]=v[c];return r},{}):v)}
+async function guardarMapa(avisar){try{const nome=(mapa.nome||'MAPA').toUpperCase();const conteudo=JSON.parse(JSON.stringify(mapa));
+  /* mesmo nome + mesmo conteúdo = o mesmo mapa (atualiza); outro nome ou outro conteúdo = mapa novo */
+  const ch=estavel([nome,conteudo]);let id=null;
+  for(const m of await IDB.todos('mapas')){if(estavel([String(m.nome||'').toUpperCase(),m.mapa])===ch){id=m.id;break}}
+  if(!id)id='m'+semAcento(nome).replace(/[^a-z0-9]+/g,'-')+'-'+Date.now().toString(36);
+  await IDB.put('mapas',{id,nome,data:Date.now(),mapa:conteudo,thumb:fichaPNG($('#mapa'),.4).toDataURL('image/jpeg',.75)});if(avisar)toast('Mapa guardado na Biblioteca → Mapas')}catch(e){toast('Não consegui guardar o mapa')}}
+/* ---------- levar a Biblioteca de um endereço para outro: Exportar tudo / Importar ---------- */
+async function exportarTudo(){
+  try{
+    const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('sc_'))ls[k]=localStorage.getItem(k)}
+    const idb={};for(const n of['fichas','mapas','imgs'])idb[n]=(await IDB.todos(n))||[];
+    const arq={app:'estudio-santacosta',versao:VERSAO,data:new Date().toISOString(),ls,idb};
+    const blob=new Blob([JSON.stringify(arq)],{type:'application/json'});
+    const nome='biblioteca-santacosta-'+new Date().toISOString().slice(0,10)+'.json';
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Arquivo baixado: '+nome)
+  }catch(e){toast('Não consegui exportar')}}
+function mesclarDados(a,b){
+  if(a===undefined||a===null)return b;
+  const ch=x=>x&&typeof x==='object'?(x.id!==undefined?'id:'+x.id:x.k!==undefined?'k:'+x.k:x.n!==undefined?'n:'+x.n:null):null;
+  if(Array.isArray(a)&&Array.isArray(b)){
+    if(!a.length)return b;if(!b.length||a.some(x=>ch(x)===null))return a;
+    const tem=new Set(a.map(ch));return a.concat(b.filter(x=>ch(x)!==null&&!tem.has(ch(x))))}
+  if(typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){
+    for(const k of Object.keys(b))a[k]=(k in a)?mesclarDados(a[k],b[k]):b[k];return a}
+  return a}
+async function importarTudo(arq){
+  let d;try{d=JSON.parse(await arq.text())}catch(e){d=null}
+  if(!d||d.app!=='estudio-santacosta'||!d.ls||!d.idb){toast('Este arquivo não é uma Biblioteca exportada do Estúdio');return}
+  const JUNTAR=['pecas','ups','artx','estinfo','medidas','linhas','cores2'],r={pecas:0,fichas:0,mapas:0,imagens:0};
+  try{
+    const saida={};
+    for(const k of Object.keys(d.ls)){
+      if(!k.startsWith('sc_')||k==='sc_corMig1')continue;const nome=k.slice(3);let novo;try{novo=JSON.parse(d.ls[k])}catch(e){continue}
+      const atualTxt=localStorage.getItem(k);
+      if(!JUNTAR.includes(nome)){if(atualTxt===null)saida[k]=d.ls[k];continue}
+      let atual=null;try{atual=JSON.parse(atualTxt)}catch(e){}
+      if(nome==='pecas'&&Array.isArray(novo)){const ids=new Set((Array.isArray(atual)?atual:[]).map(x=>x.id));r.pecas=novo.filter(x=>x&&!x.rascunho&&!ids.has(x.id)).length}
+      saida[k]=JSON.stringify(mesclarDados(atual,novo))}
+    for(const k of Object.keys(saida))localStorage.setItem(k,saida[k]);
+    for(const st of['fichas','mapas','imgs']){
+      const atuais=(await IDB.todos(st))||[],porId=new Set(atuais.map(x=>x.id));
+      const cont=x=>st==='fichas'?x.html:st==='mapas'?estavel([String(x.nome||'').toUpperCase(),x.mapa]):x.src;
+      const jaTem=new Set(atuais.map(cont));
+      for(const x of (d.idb[st]||[])){
+        if(!x||x.id===undefined)continue;const c=cont(x);if(jaTem.has(c))continue;
+        if(porId.has(x.id)){if(st==='imgs')continue;x.id=x.id+'-i'+Date.now().toString(36)+Math.floor(Math.random()*1000)}
+        await IDB.put(st,x);porId.add(x.id);jaTem.add(c);if(st==='fichas')r.fichas++;else if(st==='mapas')r.mapas++;else r.imagens++}}
+  }catch(e){toast('Não consegui importar tudo. O que já estava salvo continua aqui.');return}
+  try{sessionStorage.setItem('sc_msg','Importado: '+r.pecas+' peça(s), '+r.fichas+' ficha(s), '+r.mapas+' mapa(s). O que já existia foi mantido.')}catch(e){}
+  location.reload()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dados]');if(!b)return;
+  if(b.dataset.dados==='exp'){exportarTudo();return}
+  const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.style.display='none';document.body.appendChild(i);
+  i.addEventListener('change',()=>{const f=i.files[0];i.remove();if(f)importarTudo(f)});i.addEventListener('cancel',()=>i.remove());i.click()});
+
 async function listarMapas(){const q=semAcento($('#mg-busca').value||'').trim();let ms=[];try{ms=await IDB.todos('mapas')}catch(e){}
   ms=ms.filter(m=>!q||semAcento(m.nome).includes(q)).sort((a,b)=>b.data-a.data);
   $('#mg-lista').innerHTML=ms.length?ms.map(m=>`<div class="cartao"><img src="${m.thumb}" alt="" style="aspect-ratio:auto;background:#fff"><b>${esc(m.nome)}</b><span>${m.mapa.itens.length} peça(s) · guardado em ${dataBR(m.data)}</span>
@@ -1047,7 +1108,7 @@ function ir(t,voltando){
   $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t||(b.hasAttribute('data-bib')&&naBib)));
   if(naBib){const sec=$('#t-'+t);let sn=sec.querySelector('.subnav');if(!sn){sn=document.createElement('div');sn.className='subnav naoimprime';sec.prepend(sn);
       }
-    sn.innerHTML=BIB.map(([k,n])=>`<button data-t="${k}" class="${k===t?'on':''}">${n}</button>`).join('')}
+    sn.innerHTML=BIB.map(([k,n])=>`<button data-t="${k}" class="${k===t?'on':''}">${n}</button>`).join('')+'<button data-dados="exp" style="margin-left:auto">Exportar tudo</button><button data-dados="imp">Importar</button>'}
   $$('.tela').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
   if(t==='ficha')$('#ficha').innerHTML=fichaHTML(P);
   if(t==='mapa'){$('#m-nome').value=mapa.nome;$('#m-texto').value=mapa.texto;$('#m-lado').value=mapa.lado;$('#mapa').innerHTML=mapaHTML();listarMapa()}
@@ -1063,15 +1124,26 @@ function ir(t,voltando){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-t],[data-ir]');if(b)ir(b.dataset.t||b.dataset.ir)});
 $('#b-desfazer').onclick=()=>{if(!desf.length)return;const ant=desf.pop();P=JSON.parse(ant);ultimoP=ant;ultimoT=Date.now();gravar('atual',P);
-  const i=pecas.findIndex(p=>p.id===P.id);if(i>=0){pecas[i]=JSON.parse(ant);gravar('pecas',pecas)}
+  const i=pecas.findIndex(p=>p.id===P.id);if(i>=0&&pecas[i].rascunho){pecas[i]=JSON.parse(ant);gravar('pecas',pecas)}
   $('#b-desfazer').hidden=!desf.length;desenharExtras();preencher();pintarEditor();if(telaAtual==='ficha')$('#ficha').innerHTML=fichaHTML(P),encaixar();toast('Desfeito')};
 $('#b-voltar').onclick=()=>{if(pilha.length)history.back()};
 addEventListener('popstate',()=>{const t=pilha.pop();if(t)ir(t,true);else $('#b-voltar').hidden=true});
 let larguraAntes=innerWidth;addEventListener('resize',()=>{if(innerWidth!==larguraAntes){larguraAntes=innerWidth;encaixar()}});
 
+/* mesma peça = mesma REF + mesma descrição (artigo, tingimento, estampa e cor da estampa) */
+function chavePeca(q){const lado=x=>x&&x.est?String(x.est)+'~'+String(x.cor||'').toUpperCase():'';
+  const deg=q.deg&&q.deg.on?degCores(q).map(c=>String(c).toUpperCase()).join('>'):'';
+  return [String(q.ref||'').toUpperCase().replace(/\s+/g,' ').trim(),q.artigo,String(q.ting||'').toUpperCase(),lado(q.fr),lado(q.co),deg].join('|')}
+function idNovoPeca(){let n=Date.now();while(pecas.some(p=>p.id==='p'+n))n++;return 'p'+n}
+function trocarIdAtual(novo){const ant=P.id;P.id=novo;document.querySelectorAll('[data-pid]').forEach(e=>{if(e.dataset.pid===ant)e.dataset.pid=novo});gravar('atual',P)}
 function salvar(silencio){
-  ler_form();delete P.rascunho;const i=pecas.findIndex(p=>p.id===P.id);const copia=JSON.parse(JSON.stringify(P));
-  if(i>=0)pecas[i]=copia;else pecas.unshift(copia);gravar('pecas',pecas);if(!silencio)toast('Peça salva');
+  ler_form();delete P.rascunho;const ch=chavePeca(P);
+  let i=pecas.findIndex(p=>p.id===P.id&&!p.rascunho&&chavePeca(p)===ch);
+  if(i<0)i=pecas.findIndex(p=>!p.rascunho&&chavePeca(p)===ch);
+  if(i>=0){if(pecas[i].id!==P.id)trocarIdAtual(pecas[i].id)}
+  else{const j=pecas.findIndex(p=>p.id===P.id);if(j>=0&&!pecas[j].rascunho)trocarIdAtual(idNovoPeca())}
+  const k=pecas.findIndex(p=>p.id===P.id);const copia=JSON.parse(JSON.stringify(P));
+  if(k>=0)pecas[k]=copia;else pecas.unshift(copia);gravar('pecas',pecas);if(!silencio)toast('Peça salva');
 }
 $('#b-salvar').onclick=()=>salvar();
 $('#b-ficha').onclick=()=>ir('ficha');
@@ -1177,9 +1249,16 @@ $('#dlg-fx').addEventListener('close',()=>{if($('#dlg-fx').returnValue!=='ok')re
   P.extras=P.extras||[];P.extras.push({lado:$('#fx-lado').value,onde:$('#fx-onde').value,est:t?'txt:'+t.toLowerCase():$('#fx-est').value,cor:$('#fx-cor').value,tipo:$('#fx-tipo').value,ordem:'depois',loc:$('#fx-loc').value.toUpperCase(),tam:''});
   guardarP();novaEstampaTalvez(P.extras[P.extras.length-1].est);desenharExtras();pintarEditor();$('#ficha').innerHTML=fichaHTML(P);encaixar();toast('Estampa colocada na ficha')});
 
+function estampasDe(p){const deg=p.deg&&p.deg.on?'DEGRADÊ '+degCores(p).map(c=>String(c).toUpperCase()).join(' > '):'';
+  const um=(rot,k,c)=>{const cor=deg||String(c||'').toUpperCase();return rot+': '+nomeEst(k)+(cor?' · '+cor:'')};const r=[];
+  if(p.fr&&p.fr.est)r.push(um('Frente',p.fr.est,p.fr.cor));
+  if(p.co&&p.co.est)r.push(um('Costas',p.co.est,p.co.cor));
+  if(p.barra)r.push(um('Barra',p.barra,p.barraCor));
+  if(p.carimbo)r.push(um('Carimbo',p.carimbo,p.carimboCor));
+  (p.extras||[]).forEach(x=>{if(x.est)r.push(um('Extra',x.est,x.cor))});return r}
 function listar(){const q=semAcento($('#s-busca').value||'').trim();
   const ps=pecas.filter(p=>!p.rascunho).filter(p=>!q||semAcento([p.ref,p.nome,p.pedido,p.colecao,p.ting,ART[p.artigo].nome,p.obs].join(' ')).includes(q));
-  $('#lista-salvas').innerHTML=!pecas.length?'<div class="vazio">Nenhuma peça salva ainda.</div>':!ps.length?'<div class="vazio">Nenhuma peça encontrada.</div>':`<div class="lista">${ps.map(p=>`<div class="cartao"><img src="${desenhar(p,'frente').toDataURL('image/png')}" alt=""><b>${esc(p.ref||'Sem referência')}</b><span>${esc(ART[p.artigo].nome)} · ${esc(p.ting)}</span><span>${esc(p.nome)}</span>
+  $('#lista-salvas').innerHTML=!pecas.length?'<div class="vazio">Nenhuma peça salva ainda.</div>':!ps.length?'<div class="vazio">Nenhuma peça encontrada.</div>':`<div class="lista">${ps.map(p=>`<div class="cartao"><img src="${desenhar(p,'frente').toDataURL('image/png')}" alt=""><b>${esc(p.ref||descricaoPeca(p)||'Sem referência')}</b><span>${esc(ART[p.artigo].nome)} · ${esc(p.ting)}</span><span>${estampasDe(p).map(esc).join('<br>')}</span><span>${esc(p.nome)}</span>
    <div class="botoes"><button class="btn" data-abrir="${p.id}">Abrir</button><button class="btn claro" data-dup="${p.id}">Duplicar</button><button class="btn claro" data-pmapa="${p.id}">${mapa.itens.includes(p.id)?'No mapa ✓':'Pôr no mapa'}</button><button class="btn perigo" data-apagar="${p.id}">Apagar</button></div></div>`).join('')}</div>`;
 }
 $('#s-busca').addEventListener('input',listar);
@@ -1895,7 +1974,7 @@ if(!localStorage.getItem('sc_corMig1')){ // cores de tingimento: só COR + CÓDI
 for(const q of[...pecas,P])if(q&&q.pts&&Object.keys(q.pts).length){LIN[q.artigo]=Object.assign(LIN[q.artigo]||{},q.pts);delete q.pts}
 gravar('linhas',LIN);gravar('atual',P);gravar('pecas',pecas);
 montarForm();desenharExtras();preencher();
-preparar().then(()=>{try{const U=ART['camiseta-unissex'].costura;const fix=q=>{if(q&&q.artigo&&q.artigo!=='camiseta-unissex'&&ART[q.artigo]&&q.costura===U&&ART[q.artigo].costura!==U){q.costura=ART[q.artigo].costura||'';return 1}};let n=0;pecas.forEach(q=>{n+=fix(q)||0});if(n)gravar('pecas',pecas);if(fix(P))gravar('atual',P)}catch(e){}if(!ler('miniPadrao',null))guardarMiniPadrao();preencher();pintarEditor();ir(location.hash.slice(1)||'peca')});
+preparar().then(()=>{try{const U=ART['camiseta-unissex'].costura;const fix=q=>{if(q&&q.artigo&&q.artigo!=='camiseta-unissex'&&ART[q.artigo]&&q.costura===U&&ART[q.artigo].costura!==U){q.costura=ART[q.artigo].costura||'';return 1}};let n=0;pecas.forEach(q=>{n+=fix(q)||0});if(n)gravar('pecas',pecas);if(fix(P))gravar('atual',P)}catch(e){}if(!ler('miniPadrao',null))guardarMiniPadrao();preencher();pintarEditor();ir(location.hash.slice(1)||'peca');try{const m=sessionStorage.getItem('sc_msg');if(m){sessionStorage.removeItem('sc_msg');ir('salvas');toast(m);clearTimeout(toast.t);toast.t=setTimeout(()=>{$('#toast').style.opacity=0},8000)}}catch(e){}});
 }
 </script>
 </body>
