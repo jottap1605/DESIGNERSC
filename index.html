@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Estúdio Santacosta</title>
-<script>var VERSAO="51";</script>
+<script>var VERSAO="52";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Archivo+Narrow:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -645,7 +645,13 @@ async function preparar(){
   for(const k in ARTX)if((ARTX[k].img||{}).frente||(ARTX[k].img||{}).costas)for(const l of['frente','costas'])if((ARTX[k].img||{})[l])IMG[`${k}-${l}-cabide`]=null;
   for(const k in ARTX){const z=ARTX[k].idb||{};for(const l of['frente','costas'])if(z[l]){try{const p=await IDB.get('imgs',`${k}-${l}-peca`);if(p&&!ARTX[k].geoV2){try{const im0=await carregar(p.src),c0=document.createElement('canvas');c0.width=im0.naturalWidth||im0.width;c0.height=im0.naturalHeight||im0.height;c0.getContext('2d').drawImage(im0,0,0);const g=medirPNG(c0,50),X=ARTX[k];
       if(l==='frente'&&X.geoFr&&Math.abs(g.gola-X.geoFr.gola)>c0.height*.08){X.geoFr={cx:g.cx,gola:g.gola,ombro:g.ombro,lado:g.lado,barra:g.barra};X.esc=g.esc}
-      if(l==='costas'&&X.geoCo&&Math.abs(g.gola-X.geoCo.gola)>c0.height*.08)X.geoCo={cx:g.cx,gola:g.gola};if(l==='costas'||!z.costas){X.geoV2=1;salvarArtx();try{aplicarArtx()}catch(e){}}}catch(e){}}const c=z[l+'Cab']?await IDB.get('imgs',`${k}-${l}-cabide`):null;IMG[`${k}-${l}-cabide`]=c?await carregar(c.src):null;if(p){let im=await carregar(p.src);const cv=consertarFundo(im,IMG[`${k}-${l}-cabide`],k,l);if(cv){cv.c.fk=claridade(cv.c);im=cv.c;if(cv.cb)IMG[`${k}-${l}-cabide`]=cv.cb}IMG[`${k}-${l}-peca`]=im}}catch(e){}}}
+      if(l==='costas'&&X.geoCo&&Math.abs(g.gola-X.geoCo.gola)>c0.height*.08)X.geoCo={cx:g.cx,gola:g.gola};if(l==='costas'||!z.costas){X.geoV2=1;salvarArtx();try{aplicarArtx()}catch(e){}}}catch(e){}}const c=z[l+'Cab']?await IDB.get('imgs',`${k}-${l}-cabide`):null;IMG[`${k}-${l}-cabide`]=c?await carregar(c.src):null;
+      if(p&&!(ARTX[k].v52||{})[l]){try{const X=ARTX[k];const pi=await carregar(p.src),W=pi.naturalWidth||pi.width,H=pi.naturalHeight||pi.height,pc=document.createElement('canvas');pc.width=W;pc.height=H;const px=pc.getContext('2d');px.drawImage(pi,0,0);
+        const cb=IMG[`${k}-${l}-cabide`];let mudou=false;if(cb){const cc=document.createElement('canvas');cc.width=W;cc.height=H;const cx2=cc.getContext('2d');cx2.drawImage(cb,0,0,W,H);const A1=px.getImageData(0,0,W,H),B1=cx2.getImageData(0,0,W,H),a1=A1.data,b1=B1.data;
+          for(let i=0;i<b1.length;i+=4){if(b1[i+3]<30)continue;const mx=Math.max(b1[i],b1[i+1],b1[i+2]),mn=Math.min(b1[i],b1[i+1],b1[i+2]),st=mx?(mx-mn)/mx:0,lu=(b1[i]+b1[i+1]+b1[i+2])/3;if(st<.18&&lu>=190){a1[i]=b1[i];a1[i+1]=b1[i+1];a1[i+2]=b1[i+2];a1[i+3]=b1[i+3];b1[i+3]=0;mudou=true}}if(mudou)soltos(a1,b1,W,H);
+          if(mudou){px.putImageData(A1,0,0);cx2.putImageData(B1,0,0);IMG[`${k}-${l}-cabide`]=cc;IDB.put('imgs',{id:`${k}-${l}-cabide`,src:cc.toDataURL('image/png')});p.src=pc.toDataURL('image/png');IDB.put('imgs',{id:`${k}-${l}-peca`,src:p.src})}}
+        const g=medirPNG(pc,50);if(l==='frente'){X.esc=g.esc;X.geoFr={cx:g.cx,gola:g.gola,ombro:g.ombro,lado:g.lado,barra:g.barra}}else X.geoCo={cx:g.cx,gola:g.gola};
+        X.v52=Object.assign(X.v52||{},{[l]:1});salvarArtx();try{aplicarArtx()}catch(e){}}catch(e){console.error(e)}}if(p){let im=await carregar(p.src);const cv=consertarFundo(im,IMG[`${k}-${l}-cabide`],k,l);if(cv){cv.c.fk=claridade(cv.c);im=cv.c;if(cv.cb)IMG[`${k}-${l}-cabide`]=cv.cb}IMG[`${k}-${l}-peca`]=im}}catch(e){}}}
   try{ALF=await (await fetch('arquivos/alfabeto.json?v='+VERSAO)).json();ALF.img=await carregar('arquivos/alfabeto.png?v='+VERSAO)}catch(e){ALF=null}
   for(const k in IMG)if(k.endsWith('-peca')&&IMG[k])IMG[k].fk=claridade(IMG[k]);
 }
@@ -1301,7 +1307,7 @@ function medirPNG(c,peitoCm){ // acha gola, ombro, lados e barra numa foto de pe
   { // bolsa/ecobag (alças no alto): o começo da peça é a primeira linha larga do corpo, não a ponta da alça
     let maxW=0;const lw=[];for(let j=y0;j<=y1;j+=2){let a=-1,b=-1;for(let i=x0;i<=x1;i+=2)if(op(i,j)){if(a<0)a=i;b=i}lw.push([j,a<0?0:b-a]);if(b-a>maxW)maxW=b-a}
     const corpo=(lw.find(([j,w])=>w>=maxW*.6)||[gola])[0];if(corpo-gola>(y1-y0)*.25){gola=corpo}}
-  const yp=Math.round(gola+(y1-gola)*.3);let lado=cx;while(lado<W-1&&op(lado+1,yp))lado++;
+  let lado=W;for(let f=.35;f<=.75;f+=.02){const yp=Math.round(gola+(y1-gola)*f);let l=cx;while(l<W-1&&op(l+1,yp))l++;if(l>cx+5&&l<lado)lado=l}if(lado===W){const yp=Math.round(gola+(y1-gola)*.3);lado=cx;while(lado<W-1&&op(lado+1,yp))lado++}
   return {cx,gola,ombro:y0,lado,barra:y1,esc:2*(lado-cx)/(peitoCm||50)}}
 function lerFoto(f,max=1000){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);r(c)};im.src=fr.result};fr.readAsDataURL(f)})}
 function prevArt(){const k=artAberto,v=l=>artImgs[l]?(()=>{const c=document.createElement('canvas');c.width=artImgs[l].width;c.height=artImgs[l].height;const x=c.getContext('2d');x.drawImage(artImgs[l],0,0);if(artImgs[l+'Cab'])x.drawImage(artImgs[l+'Cab'],0,0);return c.toDataURL()})():(IMG[`${k}-${l}-peca`]?IMG[`${k}-${l}-peca`].src:'');
@@ -1343,12 +1349,20 @@ function separarFoto(c){tirarFundo(c);const W=c.width,H=c.height,d=c.getContext(
   if(W<H*1.4)return {frente:c};let melhor=-1,menor=1e9;
   for(let i=Math.round(W*.35);i<Math.round(W*.65);i++){let n=0;for(let j=0;j<H;j+=2)if(op(i,j))n++;if(n<menor||(n===menor&&Math.abs(i-W/2)<Math.abs(melhor-W/2))){menor=n;melhor=i}}
   return {frente:cortar(c,0,melhor),costas:cortar(c,melhor,W)}}
+function soltos(a,b,W,H){ /* pedaços que não encostam no corpo principal da peça passam de a (peça) para b (cabide) */
+  const N=W*H,lab=new Int32Array(N),fila=new Int32Array(N);let cor=0,maior=0,tamMaior=0,mud=false;
+  for(let s0=0;s0<N;s0++){if(lab[s0]||a[s0*4+3]<30)continue;cor++;let ini=0,fim=0;fila[fim++]=s0;lab[s0]=cor;
+    while(ini<fim){const q=fila[ini++],qx=q%W;for(const v of[qx>0?q-1:-1,qx<W-1?q+1:-1,q-W,q+W])if(v>=0&&v<N&&!lab[v]&&a[v*4+3]>=30){lab[v]=cor;fila[fim++]=v}}
+    if(fim>tamMaior){tamMaior=fim;maior=cor}}
+  for(let q=0;q<N;q++)if(lab[q]&&lab[q]!==maior){const p=q*4;b[p]=a[p];b[p+1]=a[p+1];b[p+2]=a[p+2];b[p+3]=a[p+3];a[p+3]=0;mud=true}
+  return mud}
 function tirarCabide(c){const W=c.width,H=c.height,x=c.getContext('2d'),im=x.getImageData(0,0,W,H),a=im.data;
   const cab=document.createElement('canvas');cab.width=W;cab.height=H;const cx=cab.getContext('2d'),ci=cx.createImageData(W,H),b=ci.data;
   const sat=i=>{const mx=Math.max(a[i],a[i+1],a[i+2]),mn=Math.min(a[i],a[i+1],a[i+2]);return mx?(mx-mn)/mx:0};
   const fino=new Uint8Array(H);for(let j=0;j<H;j++){let n=0;for(let i=0;i<W;i++){const p=(j*W+i)*4;if(a[p+3]>30&&sat(p)<.18)n++}fino[j]=n>0&&n<W*.06?1:0} // linhas só com o gancho
   let tem=false;for(let p=0,q=0;p<a.length;p+=4,q++){if(a[p+3]<30)continue;const j=(q/W)|0;
-    if(sat(p)>.22||fino[j]){b[p]=a[p];b[p+1]=a[p+1];b[p+2]=a[p+2];b[p+3]=a[p+3];a[p+3]=0;tem=true}}
+    const lum=(a[p]+a[p+1]+a[p+2])/3;if(sat(p)>.22||(fino[j]&&lum<190)){ /* gancho é escuro; a ponta clara do ombro fica na camiseta (para tingir) */b[p]=a[p];b[p+1]=a[p+1];b[p+2]=a[p+2];b[p+3]=a[p+3];a[p+3]=0;tem=true}}
+  if(soltos(a,b,W,H))tem=true;
   x.putImageData(im,0,0);cx.putImageData(ci,0,0);return tem?cab:null}
 $('#da-foto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#da-prev').innerHTML='<span class="aviso">Separando frente e costas…</span>';
   const c=await lerFoto(f,2400),p=separarFoto(c);artImgs={};for(const l of['frente','costas'])if(p[l]){const s=Math.min(1,1000/Math.max(p[l].width,p[l].height)),k=document.createElement('canvas');k.width=Math.round(p[l].width*s);k.height=Math.round(p[l].height*s);k.getContext('2d').drawImage(p[l],0,0,k.width,k.height);
