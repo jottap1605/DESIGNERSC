@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Estúdio Santacosta</title>
-<script>var VERSAO="54";</script>
+<script>var VERSAO="55";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Archivo+Narrow:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -632,14 +632,31 @@ function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTim
 
 // ---------- imagens ----------
 const IMG={};
-let UPS=ler('ups',[]); // estampas e carimbos que ele sobe: {k,nome,w,h,src,car}
+let UPS=ler('ups',[]); /* estampas e carimbos que ele sobe: {k,nome,w,h,src,car}. Só os dados pequenos ficam no espaço pequeno; a imagem (src) fica no espaço grande (imgs) */
+function guardarUPS(){localStorage.setItem('sc_ups',JSON.stringify(UPS.map(u=>{const {src,semIdb,...r}=u;if(semIdb)return {...r,src};r.idb=1;return r})))}
+function guardarUpImg(u){return IDB.put('imgs',{id:'estampa-'+u.k,src:u.src})}
+async function carregarUPS(){
+  let migrou=false;
+  for(const u of UPS){
+    try{
+      const j=await IDB.get('imgs','estampa-'+u.k);
+      if(u.src){
+        /* estampa de antes: a imagem passa do espaço pequeno para o grande (só tira do pequeno depois de guardar no grande) */
+        if(!j||!j.src)await guardarUpImg(u);
+        migrou=true
+      }else u.src=(j&&j.src)||''
+    }catch(e){if(u.src)u.semIdb=1}
+  }
+  if(migrou){try{guardarUPS()}catch(e){}}
+}
 UPS.forEach(u=>{EST[u.k]={...(EST[u.k]||{}),nome:u.nome,w:u.w,h:u.h,car:u.car,up:1,knock:u.knock}});
 function carregar(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
 async function preparar(){
   const lista=[];
   for(const a in ART)for(const s of['frente','costas'])for(const t of['peca','cabide'])lista.push([`${a}-${s}-${t}`,`arquivos/base/${a}-${s}-${t}.png`]);
   for(const e in EST)if(!EST[e].up)lista.push(['e-'+e,`arquivos/estampas/${e}.png`]);
-  for(const u of UPS)lista.push(['e-'+u.k,u.src]);
+  await carregarUPS();
+  for(const u of UPS)lista.push(['e-'+u.k,u.src||'data:,']);
   for(const k in ARTX)for(const l of['frente','costas']){const src=(ARTX[k].img||{})[l];if(src){lista.push([`${k}-${l}-peca`,src]);if(ARTX[k].semCabide||ART[k]&&ART[k].novo)IMG[`${k}-${l}-cabide`]=null}}
   await Promise.all(lista.map(async([k,src])=>IMG[k]=await carregar(src.startsWith('data:')?src:src+'?v='+VERSAO)));
   for(const k in ARTX)if((ARTX[k].img||{}).frente||(ARTX[k].img||{}).costas)for(const l of['frente','costas'])if((ARTX[k].img||{})[l])IMG[`${k}-${l}-cabide`]=null;
@@ -1298,10 +1315,10 @@ $('#e-lista').addEventListener('click',e=>{const b=e.target.closest('[data-est]'
 $('#dlg-est').addEventListener('close',()=>{const k=estAberta,v=$('#dlg-est').returnValue;estAberta=null;if(!k)return;
   if(v==='ok'){const I0=INFO[k]||{},up=x=>x.trim().toUpperCase();INFO[k]={salva:1,nome:up($('#de-nome').value),loc:$('#de-loc').value,tipo:$('#de-tipo').value,larg:$('#de-larg').value.replace(',','.'),cor:$('#de-cor').value,ref:up($('#de-ref').value),cli:up($('#de-cli').value),obs:up($('#de-obs').value)};if(I0.vis)INFO[k].vis=I0.vis;
     if(!INFO[k].nome)delete INFO[k].nome;gravar('estinfo',INFO);
-    if(k.startsWith('up:')){const u=UPS.find(u=>u.k===k);if(u&&INFO[k].nome){u.nome=INFO[k].nome;EST[k].nome=u.nome;try{localStorage.setItem('sc_ups',JSON.stringify(UPS))}catch(e){}}}
+    if(k.startsWith('up:')){const u=UPS.find(u=>u.k===k);if(u&&INFO[k].nome){u.nome=INFO[k].nome;EST[k].nome=u.nome;try{guardarUPS()}catch(e){}}}
     aplicarTroca(k);toast('Estampa guardada')}
   if(v==='del'){const us=usosEst(k);if(!confirm('Excluir a estampa '+nomeEst(k)+'?'+(us.length?' Ela continua nas peças que já usam ('+us.join(', ')+').':'')))return;
-    if(k.startsWith('up:')&&!us.length){UPS=UPS.filter(u=>u.k!==k);try{localStorage.setItem('sc_ups',JSON.stringify(UPS))}catch(e){}delete EST[k];delete INFO[k]}else INFO[k]={apagado:1};
+    if(k.startsWith('up:')&&!us.length){UPS=UPS.filter(u=>u.k!==k);try{guardarUPS()}catch(e){}try{IDB.del('imgs','estampa-'+k)}catch(e){}delete EST[k];delete INFO[k]}else INFO[k]={apagado:1};
     gravar('estinfo',INFO);toast('Estampa excluída')}
   atualizarTudo();listarEst()});
 $('#e-subir').onclick=()=>abrirUp(null,0);
@@ -1558,13 +1575,13 @@ let trocaArq=null;
 $('#de-arq').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#de-prev').innerHTML='<span class="aviso">Lendo o arquivo…</span>';
   try{trocaArq=await processarArquivo(f)}catch(err){$('#de-prev').innerHTML='<span class="aviso">Não consegui abrir este arquivo.</span>';return}
   $('#de-prev').innerHTML='';$('#de-prev').append(miniCanvas(trocaArq.c));if(trocaArq.larg)$('#de-larg').value=trocaArq.larg;toast('Arquivo novo pronto. Toque em Guardar.')};
-function aplicarTroca(k){const r=trocaArq;trocaArq=null;if(!r)return;const E=EST[k]||{},w=+String($('#de-larg').value).replace(',','.')||r.larg||E.w||10,h=w*r.c.height/r.c.width;
+async function aplicarTroca(k){const r=trocaArq;trocaArq=null;if(!r)return;const E=EST[k]||{},w=+String($('#de-larg').value).replace(',','.')||r.larg||E.w||10,h=w*r.c.height/r.c.width;
   const u={k,nome:(INFO[k]&&INFO[k].nome)||nomeEst(k),w,h,src:r.c.toDataURL('image/png'),car:E.car?1:0,knock:r.knock?1:0};const i=UPS.findIndex(x=>x.k===k);const antes=UPS.slice();if(i>=0)UPS[i]=u;else UPS.push(u);
-  try{localStorage.setItem('sc_ups',JSON.stringify(UPS))}catch(e){UPS=antes;toast('Arquivo grande demais para guardar neste aparelho');return}
+  try{await guardarUpImg(u);guardarUPS()}catch(e){UPS=antes;toast('Arquivo grande demais para guardar neste aparelho');return}
   EST[k]={...E,nome:u.nome,w,h,up:1,knock:u.knock};IMG['e-'+k]=r.c;delete cacheURL[k];pintarEditor()}
-$('#dlg-up').addEventListener('close',()=>{const {sel,car}=subindo||{};subindo=null;if($('#dlg-up').returnValue!=='ok'||!upImg){if(sel)sel.dispatchEvent(new Event('voltar'));return}
+$('#dlg-up').addEventListener('close',async()=>{const {sel,car}=subindo||{};subindo=null;if($('#dlg-up').returnValue!=='ok'||!upImg){if(sel)sel.dispatchEvent(new Event('voltar'));return}
   const nome=($('#du-nome').value||'ESTAMPA').toUpperCase(),w=+$('#du-larg').value||10,h=w*upImg.height/upImg.width,k='up:'+Date.now(),src=upImg.toDataURL('image/png');
-  const u={k,nome,w,h,src,car:car?1:0,knock:upImg._knock?1:0};UPS.push(u);try{localStorage.setItem('sc_ups',JSON.stringify(UPS))}catch(e){UPS.pop();toast('Arquivo grande demais para guardar neste aparelho');return}
+  const u={k,nome,w,h,src,car:car?1:0,knock:upImg._knock?1:0};UPS.push(u);try{await guardarUpImg(u);guardarUPS()}catch(e){UPS.pop();toast('Arquivo grande demais para guardar neste aparelho');return}
   EST[k]={nome:u.nome,w,h,car:u.car,up:1,knock:u.knock};IMG['e-'+k]=upImg;
   if(sel){garantirOpcao(sel,k);sel.querySelector(`option[value="${k}"]`).textContent=u.nome;sel.value=k;sel.dispatchEvent(new Event('change',{bubbles:true}))}
   atualizarTudo();if($('#t-estampas').classList.contains('on'))listarEst();abrirEst(k)});
