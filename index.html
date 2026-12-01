@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Estúdio Santacosta</title>
-<script>var VERSAO="59";</script>
+<script>var VERSAO="60";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Archivo+Narrow:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -394,8 +394,10 @@ dialog::backdrop{background:#0006}
 <!-- ================= MOCKUPS ================= -->
 <section class="tela" id="t-mockups">
   <div class="bloco" style="margin-bottom:12px">
+    <div class="botoes" style="margin-bottom:10px"><button class="btn" id="mk-aba-n" data-mkaba="n">Mockups</button><button class="btn claro" id="mk-aba-d" data-mkaba="d">Produtos diferenciados</button></div>
     <div class="botoes"><button class="btn" id="mk-novo">+ Novo mockup</button></div>
-    <p class="aviso" style="margin-bottom:0">Toque num mockup para mudar o nome, as fotos (frente e costas) e as medidas padrão. Use PNG com fundo transparente, peça branca, de frente.</p>
+    <p class="aviso" id="mk-aviso-d" hidden style="margin-bottom:0">Produtos diferenciados não seguem as Medidas padrão nem as notas de costura dos outros mockups: cada um tem só o que você escrever nele. Eles não aparecem na aba Medidas.</p>
+    <p class="aviso" id="mk-aviso-n" style="margin-bottom:0">Toque num mockup para mudar o nome, as fotos (frente e costas) e as medidas padrão. Use PNG com fundo transparente, peça branca, de frente.</p>
   </div>
   <div class="lista" id="mk-lista"></div>
 </section>
@@ -521,8 +523,8 @@ dialog::backdrop{background:#0006}
     <p class="aviso" style="margin:4px 0 0">O site separa sozinho a frente (esquerda) e as costas (direita) e tira o cabide para não tingir junto.</p>
     <div id="da-prev" style="display:flex;gap:8px;justify-content:center;margin:10px 0;min-height:90px;background:#faf8f5;border-radius:10px;padding:6px"></div>
     <input type="hidden" id="da-peito"><input type="hidden" id="da-frontal"><input type="hidden" id="da-nuca"><input type="hidden" id="da-larg">
-    <p class="aviso" style="margin:6px 0 0">As alturas das estampas ficam em Biblioteca → Medidas.</p>
-    <label style="margin-top:10px">Notas de costura padrão (uma por linha)<textarea id="da-cost"></textarea></label>
+    <p class="aviso" id="da-av-med" style="margin:6px 0 0">As alturas das estampas ficam em Biblioteca → Medidas.</p>
+    <label style="margin-top:10px"><span id="da-cost-t">Notas de costura padrão (uma por linha)</span><textarea id="da-cost"></textarea></label>
     <label style="margin-top:10px;flex-direction:row;align-items:center;gap:8px;display:flex"><input type="checkbox" id="da-med" style="width:22px;height:22px;flex:none"> Usar medidas padrão de estampa (frontal, mini, nuca)</label>
     <div class="botoes" style="margin-top:12px"><button class="btn" value="ok">Guardar</button><button class="btn claro" value="cancel" formnovalidate>Cancelar</button><button class="btn perigo" value="del" id="da-del" formnovalidate>Excluir</button></div>
   </form>
@@ -661,13 +663,16 @@ async function preparar(){
   await Promise.all(lista.map(async([k,src])=>IMG[k]=await carregar(src.startsWith('data:')?src:src+'?v='+VERSAO)));
   for(const k in ARTX)if((ARTX[k].img||{}).frente||(ARTX[k].img||{}).costas)for(const l of['frente','costas'])if((ARTX[k].img||{})[l])IMG[`${k}-${l}-cabide`]=null;
   for(const k in ARTX){const z=ARTX[k].idb||{};for(const l of['frente','costas'])if(z[l]){try{const p=await IDB.get('imgs',`${k}-${l}-peca`);if(p&&!ARTX[k].geoV2){try{const im0=await carregar(p.src),c0=document.createElement('canvas');c0.width=im0.naturalWidth||im0.width;c0.height=im0.naturalHeight||im0.height;c0.getContext('2d').drawImage(im0,0,0);const g=medirPNG(c0,50),X=ARTX[k];
-      if(l==='frente'&&X.geoFr&&Math.abs(g.gola-X.geoFr.gola)>c0.height*.08){X.geoFr={cx:g.cx,gola:g.gola,ombro:g.ombro,lado:g.lado,barra:g.barra};X.esc=g.esc}
-      if(l==='costas'&&X.geoCo&&Math.abs(g.gola-X.geoCo.gola)>c0.height*.08)X.geoCo={cx:g.cx,gola:g.gola};if(l==='costas'||!z.costas){X.geoV2=1;salvarArtx();try{aplicarArtx()}catch(e){}}}catch(e){}}const c=z[l+'Cab']?await IDB.get('imgs',`${k}-${l}-cabide`):null;IMG[`${k}-${l}-cabide`]=c?await carregar(c.src):null;
+      if(l==='frente'&&X.geoFr&&Math.abs(g.gola-X.geoFr.gola)>c0.height*.08){X.geoFr={cx:g.cx,gola:g.gola,ombro:g.ombro,lado:g.lado,barra:g.barra,ladoB:g.sem?g.ladoB:undefined};X.esc=g.esc}
+      if(l==='costas'&&X.geoCo&&Math.abs(g.gola-X.geoCo.gola)>c0.height*.08)X.geoCo={cx:g.cx,gola:g.gola};if(l==='costas'||!z.costas){X.geoV2=1;salvarArtx();try{aplicarArtx()}catch(e){}}}catch(e){}}if(l==='frente'&&p&&!ARTX[k].geoV3&&ARTX[k].geoFr){try{const im0=await carregar(p.src),c0=document.createElement('canvas');c0.width=im0.naturalWidth||im0.width;c0.height=im0.naturalHeight||im0.height;c0.getContext('2d').drawImage(im0,0,0);const g=medirPNG(c0,50,ehSemManga(ARTX[k].nome)),X=ARTX[k];
+      if(g.sem){X.geoFr={cx:X.geoFr.cx,gola:g.gola,ombro:X.geoFr.ombro,lado:g.lado,barra:X.geoFr.barra,ladoB:g.ladoB};X.esc=g.esc}
+      X.geoV3=1;salvarArtx();try{aplicarArtx()}catch(e){}}catch(e){}}
+      const c=z[l+'Cab']?await IDB.get('imgs',`${k}-${l}-cabide`):null;IMG[`${k}-${l}-cabide`]=c?await carregar(c.src):null;
       if(p&&!(ARTX[k].v52||{})[l]){try{const X=ARTX[k];const pi=await carregar(p.src),W=pi.naturalWidth||pi.width,H=pi.naturalHeight||pi.height,pc=document.createElement('canvas');pc.width=W;pc.height=H;const px=pc.getContext('2d');px.drawImage(pi,0,0);
         const cb=IMG[`${k}-${l}-cabide`];let mudou=false;if(cb){const cc=document.createElement('canvas');cc.width=W;cc.height=H;const cx2=cc.getContext('2d');cx2.drawImage(cb,0,0,W,H);const A1=px.getImageData(0,0,W,H),B1=cx2.getImageData(0,0,W,H),a1=A1.data,b1=B1.data;
           for(let i=0;i<b1.length;i+=4){if(b1[i+3]<30)continue;const mx=Math.max(b1[i],b1[i+1],b1[i+2]),mn=Math.min(b1[i],b1[i+1],b1[i+2]),st=mx?(mx-mn)/mx:0,lu=(b1[i]+b1[i+1]+b1[i+2])/3;if(st<.18&&lu>=190){a1[i]=b1[i];a1[i+1]=b1[i+1];a1[i+2]=b1[i+2];a1[i+3]=b1[i+3];b1[i+3]=0;mudou=true}}if(mudou)soltos(a1,b1,W,H);
           if(mudou){px.putImageData(A1,0,0);cx2.putImageData(B1,0,0);IMG[`${k}-${l}-cabide`]=cc;IDB.put('imgs',{id:`${k}-${l}-cabide`,src:cc.toDataURL('image/png')});p.src=pc.toDataURL('image/png');IDB.put('imgs',{id:`${k}-${l}-peca`,src:p.src})}}
-        const g=medirPNG(pc,50);if(l==='frente'){X.esc=g.esc;X.geoFr={cx:g.cx,gola:g.gola,ombro:g.ombro,lado:g.lado,barra:g.barra}}else X.geoCo={cx:g.cx,gola:g.gola};
+        const g=medirPNG(pc,50,ehSemManga(X.nome));if(l==='frente'){X.esc=g.esc;X.geoFr={cx:g.cx,gola:g.gola,ombro:g.ombro,lado:g.lado,barra:g.barra,ladoB:g.sem?g.ladoB:undefined}}else X.geoCo={cx:g.cx,gola:g.gola};
         X.v52=Object.assign(X.v52||{},{[l]:1});salvarArtx();try{aplicarArtx()}catch(e){}}catch(e){console.error(e)}}if(p){let im=await carregar(p.src);const cv=consertarFundo(im,IMG[`${k}-${l}-cabide`],k,l);if(cv){cv.c.fk=claridade(cv.c);im=cv.c;if(cv.cb)IMG[`${k}-${l}-cabide`]=cv.cb}IMG[`${k}-${l}-peca`]=im}}catch(e){}}}
   try{ALF=await (await fetch('arquivos/alfabeto.json?v='+VERSAO)).json();ALF.img=await carregar('arquivos/alfabeto.png?v='+VERSAO)}catch(e){ALF=null}
   for(const k in IMG)if(k.endsWith('-peca')&&IMG[k])IMG[k].fk=claridade(IMG[k]);
@@ -737,7 +742,7 @@ function posicoes(p,lado){ // onde cada estampa cai, em pixels da foto da peça
     if(f.est){if(String(f.pos).startsWith('mini'))por(f.est,f.cor,A.fr.cx+(f.pos==='mini-d'?-1:1)*miniLado(A)*A.esc,A.fr.ombro+(+f.dist||A.mini[0])*A.esc+aj,'centro','frente',0,f.larg,f.vz);
       else por(f.est,f.cor,A.fr.cx,A.fr.gola+(+f.dist||0)*A.esc+aj,'topo','frente',1,f.larg,f.vz)}
     const bar=p.barra===undefined?(p.sereia===false?'':'sereia'):p.barra;
-    if(bar)por(bar,p.barraCor||p.sereiaCor||'BRANCO',A.fr.lado-3.5*A.esc,A.fr.barra-3.5*A.esc+(+p.barraDy||0)*A.esc,'barra','barra',0,p.barraLarg,p.barraVz);
+    if(bar)por(bar,p.barraCor||p.sereiaCor||'BRANCO',(A.fr.ladoB||A.fr.lado)-3.5*A.esc,A.fr.barra-3.5*A.esc+(+p.barraDy||0)*A.esc,'barra','barra',0,p.barraLarg,p.barraVz);
     if(p.carimbo&&EST[p.carimbo]){const g=A.fr.gola-A.fr.ombro,costura=A.fr.ombro+g*.35,topo=costura+(CAR.dist===''||CAR.dist==null?2:+CAR.dist)*A.esc;por(p.carimbo,p.carimboCor||'BRANCO',A.fr.cx,topo,'topo','carimbo',0,CAR.larg);const e=out[out.length-1];if(e&&e.papel==='carimbo'){e.clip=A.fr.gola-1*A.esc;e.gola={cx:A.fr.cx,cy:A.fr.ombro+g*.15,rx:Math.max(6*A.esc,Math.min(9*A.esc,(A.fr.lado-A.fr.cx)*.34)),ry:(A.fr.gola-.6*A.esc)-(A.fr.ombro+g*.15)}}}
   }else{const f=p.co;if(f.est)por(f.est,f.cor,A.co.cx,A.co.gola+(+f.dist||0)*A.esc,'topo','costas',1,f.larg,f.vz)}
   (p.extras||[]).forEach((x,i)=>{if(x.lado!==lado||!x.est)return;const pt=(A.lugares[lado]||{})[x.onde]||Object.values(A.lugares[lado])[0];if(!pt)return;
@@ -1364,7 +1369,7 @@ function diagrama(id,tipo,m){const A=ART[id],lado=tipo==='nuca'?'costas':'frente
   if(tipo==='mini'||tipo==='ass'){const g=(tipo==='mini'?m.mini:m.ass),z=pos('frente');if(z){let w=z.w,h=z.h;const cx=z.x+z.w/2,cy=z.y+z.h/2;caixa(cx-w/2,cy-h/2,w,h);marca(cx,G.ombro);
     seta(cx,G.ombro,cx,cy,g.map(r=>String(r[1]).replace('.',',')).join(' / ')+'CM',Math.max(10,cx-320),G.ombro+(cy-G.ombro)*.5)}}
   if(tipo==='nuca'){const z=pos('costas');if(z){caixa(z.x,z.y,z.w,z.h);marca(G.cx,G.gola);const sx=z.x+z.w+24;seta(sx,G.gola,sx,z.y,cm(m.nuca),Math.min(sx+14,W-140),G.gola+40)}}
-  if(tipo==='barra'){const z=pos('barra');if(z){caixa(z.x,z.y,z.w,z.h);const r=z.x+z.w,b=z.y+z.h;seta(r,z.y-26,G.lado,z.y-26,'3,5CM',z.x-170,z.y-26);seta(z.x-26,b,z.x-26,G.barra,'3,5CM',z.x-200,(b+G.barra)/2+30)}}
+  if(tipo==='barra'){const z=pos('barra');if(z){caixa(z.x,z.y,z.w,z.h);const r=z.x+z.w,b=z.y+z.h;seta(r,z.y-26,G.ladoB||G.lado,z.y-26,'3,5CM',z.x-170,z.y-26);seta(z.x-26,b,z.x-26,G.barra,'3,5CM',z.x-200,(b+G.barra)/2+30)}}
   const cr=tipo==='nuca'?[0,0,W,H*.55]:tipo==='barra'?[W*.35,H*.5,W*.65,H*.5]:null;let o=c;
   if(cr){o=document.createElement('canvas');o.width=cr[2];o.height=cr[3];o.getContext('2d').drawImage(c,cr[0],cr[1],cr[2],cr[3],0,0,cr[2],cr[3])}
   return cacheDiag[chave]=o.toDataURL('image/jpeg',.82)}
@@ -1402,14 +1407,17 @@ $('#md-lista').addEventListener('click',e=>{const b=e.target.closest('[data-mdv]
 
 // ---------- mockups (artigos) ----------
 function salvarArtx(){try{localStorage.setItem('sc_artx',JSON.stringify(ARTX));gravar('x',0);return true}catch(e){toast('Foto grande demais para guardar neste aparelho');return false}}
+let mkAba='n';
+function abaMockups(a){mkAba=a;$('#mk-aba-n').className=a==='n'?'btn':'btn claro';$('#mk-aba-d').className=a==='d'?'btn':'btn claro';$('#mk-novo').textContent=a==='d'?'+ Novo produto diferenciado':'+ Novo mockup';$('#mk-aviso-d').hidden=a!=='d';$('#mk-aviso-n').hidden=a==='d';listarMockups()}
 function listarMockups(){
-  $('#mk-lista').innerHTML=Object.entries(ART).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,'pt')).map(([k,a])=>{const im=IMG[`${k}-frente-peca`]||IMG[`${k}-costas-peca`];
+  $('#mk-lista').innerHTML=Object.entries(ART).filter(([k])=>!!(ARTX[k]&&ARTX[k].dif)===(mkAba==='d')).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,'pt')).map(([k,a])=>{const im=IMG[`${k}-frente-peca`]||IMG[`${k}-costas-peca`];
     const q={...novaPeca(),artigo:k,ting:'BRANCO',fr:{est:'',pos:'frontal',cor:'BRANCO',dist:a.frontal},co:{est:'',pos:'nuca',cor:'BRANCO',dist:a.nuca},barra:'',carimbo:''};
     const src=im?desenhar(q,IMG[`${k}-frente-peca`]?'frente':'costas',.35).toDataURL():'';
     return `<button class="cest" data-art="${k}"><div class="im" style="height:150px">${src?`<img src="${src}" style="max-height:140px" alt="">`:'SEM FOTO'}</div><b>${esc(a.nome)}</b>
       <span>${[a.fr?'FRENTE':'',a.co?'COSTAS':''].filter(Boolean).join(' + ')} · FRONTAL ${String(a.frontal).replace('.',',')} CM · NUCA ${String(a.nuca).replace('.',',')} CM${a.largMax?` · MÁX. ${String(a.largMax).replace('.',',')} CM`:''}</span></button>`}).join('')}
 let artAberto=null,artImgs={};
-function medirPNG(c,peitoCm){ // acha gola, ombro, lados e barra numa foto de peça com fundo transparente
+const ehSemManga=n=>{n=String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();return /regata|nadador|alca|\bfio\b|ribana|friso|machao|cavad/.test(n)&&!/manga/.test(n)};
+function medirPNG(c,peitoCm,semManga){ // acha gola, ombro, lados e barra numa foto de peça com fundo transparente
   const x=c.getContext('2d'),W=c.width,H=c.height,d=x.getImageData(0,0,W,H).data,op=(i,j)=>d[(j*W+i)*4+3]>40;
   let x0=W,x1=0,y0=H,y1=0;for(let j=0;j<H;j+=2)for(let i=0;i<W;i+=2)if(op(i,j)){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
   const cx=Math.round((x0+x1)/2);let gola=y0;for(let j=y0;j<y1;j++)if(op(cx,j)){gola=j;break}
@@ -1417,22 +1425,28 @@ function medirPNG(c,peitoCm){ // acha gola, ombro, lados e barra numa foto de pe
     let maxW=0;const lw=[];for(let j=y0;j<=y1;j+=2){let a=-1,b=-1;for(let i=x0;i<=x1;i+=2)if(op(i,j)){if(a<0)a=i;b=i}lw.push([j,a<0?0:b-a]);if(b-a>maxW)maxW=b-a}
     const corpo=(lw.find(([j,w])=>w>=maxW*.6)||[gola])[0];if(corpo-gola>(y1-y0)*.25){gola=corpo}}
   let lado=W;for(let f=.35;f<=.75;f+=.02){const yp=Math.round(gola+(y1-gola)*f);let l=cx;while(l<W-1&&op(l+1,yp))l++;if(l>cx+5&&l<lado)lado=l}if(lado===W){const yp=Math.round(gola+(y1-gola)*.3);lado=cx;while(lado<W-1&&op(lado+1,yp))lado++}
-  return {cx,gola,ombro:y0,lado,barra:y1,esc:2*(lado-cx)/(peitoCm||50)}}
+  /* peça sem manga (quem chama avisa pelo nome: regata, nadador, alça, ribana, friso): a cava estreita a silhueta, então o peito é o ponto mais largo; a sereia da barra mede a lateral na altura da barra; a gola, quando o fundo da gola não aparece na foto, fica a ~8cm do ombro */
+  const larg=f=>{const yp=Math.round(gola+(y1-gola)*f);let l=cx,r=cx;while(l<W-1&&op(l+1,yp))l++;while(r>0&&op(r-1,yp))r--;return [l,l-r]};
+  let sem=false,ladoB;
+  if(semManga){sem=true;let mx=lado;for(let f=.35;f<=.75;f+=.02){const l=larg(f)[0];if(l>mx)mx=l}lado=mx;ladoB=larg(.94)[0];
+    const e0=2*(lado-cx)/(peitoCm||50);if(gola-y0<5.5*e0)gola=Math.round(y0+8*e0)}
+  return {cx,gola,ombro:y0,lado,barra:y1,esc:2*(lado-cx)/(peitoCm||50),sem,ladoB}}
 function lerFoto(f,max=1000){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);r(c)};im.src=fr.result};fr.readAsDataURL(f)})}
 function prevArt(){const k=artAberto,v=l=>artImgs[l]?(()=>{const c=document.createElement('canvas');c.width=artImgs[l].width;c.height=artImgs[l].height;const x=c.getContext('2d');x.drawImage(artImgs[l],0,0);if(artImgs[l+'Cab'])x.drawImage(artImgs[l+'Cab'],0,0);return c.toDataURL()})():(IMG[`${k}-${l}-peca`]?IMG[`${k}-${l}-peca`].src:'');
   $('#da-prev').innerHTML=['frente','costas'].map(l=>v(l)?`<figure style="margin:0;text-align:center;font-size:11px"><img src="${v(l)}" style="height:90px;background:#ccc;border-radius:6px" alt=""><br>${l.toUpperCase()}</figure>`:'').join('')||'<span class="aviso">Sem foto ainda</span>'}
 function abrirArt(k){const novo=!k;if(novo)k='art'+Date.now();artAberto=k;artImgs={};const a=ART[k]||{nome:'',frontal:9,nuca:2,costura:''};
-  $('#da-med').checked=novo?true:!(ARTX[k]&&ARTX[k].semMed);$('#da-tit').textContent=novo?'Novo mockup':'Mockup';$('#da-nome').value=a.nome||'';$('#da-frontal').value=a.frontal??'';$('#da-nuca').value=a.nuca??'';$('#da-larg').value=a.largMax||'';$('#da-cost').value=a.costura||'';
+  const dif=novo?mkAba==='d':!!(ARTX[k]&&ARTX[k].dif);$('#dlg-art').dataset.dif=dif?1:'';$('#da-med').parentElement.style.display=dif?'none':'';$('#da-av-med').style.display=dif?'none':'';$('#da-cost-t').textContent=dif?'Notas de costura só deste produto (uma por linha)':'Notas de costura padrão (uma por linha)';$('#da-med').checked=dif?false:(novo?true:!(ARTX[k]&&ARTX[k].semMed));$('#da-tit').textContent=dif?(novo?'Novo produto diferenciado':'Produto diferenciado'):(novo?'Novo mockup':'Mockup');$('#da-nome').value=a.nome||'';$('#da-frontal').value=a.frontal??'';$('#da-nuca').value=a.nuca??'';$('#da-larg').value=a.largMax||'';$('#da-cost').value=a.costura||'';
   $('#da-peito').value=a.fr&&a.esc?Math.round(2*(a.fr.lado-a.fr.cx)/a.esc*2)/2:50;$('#da-del').style.display=novo?'none':'';$('#dlg-art').dataset.novo=novo?1:'';prevArt();$('#dlg-art').showModal()}
 $('#mk-lista').addEventListener('click',e=>{const b=e.target.closest('[data-art]');if(b)abrirArt(b.dataset.art)});
 $('#mk-novo').onclick=()=>abrirArt(null);
+$('#mk-aba-n').onclick=()=>abaMockups('n');$('#mk-aba-d').onclick=()=>abaMockups('d');
 // separa a foto: frente (esquerda) e costas (direita); e tira o cabide (madeira/gancho) para uma camada própria
 function cortar(c,x0,x1){const k=document.createElement('canvas');k.width=x1-x0;k.height=c.height;k.getContext('2d').drawImage(c,x0,0,x1-x0,c.height,0,0,x1-x0,c.height);return k}
 function consertarFundo(im,cab,k,l){ // mockup guardado com fundo: tira o fundo uma vez, separa o cabide de novo e guarda
   const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;if(!W||!H)return null;const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,0);
-  if(!tirarFundo(c))return null;const novo=tirarCabide(c);const g=medirPNG(c,50),X=ARTX[k];
+  if(!tirarFundo(c))return null;const novo=tirarCabide(c);const X=ARTX[k],g=medirPNG(c,50,ehSemManga(X&&X.nome));
   let cb=null;if(cab||novo){cb=document.createElement('canvas');cb.width=W;cb.height=H;const z=cb.getContext('2d');if(cab)z.drawImage(cab,0,0,W,H);if(novo)z.drawImage(novo,0,0);X.idb[l+'Cab']=1;IDB.put('imgs',{id:`${k}-${l}-cabide`,src:cb.toDataURL('image/png')})}
-  if(l==='frente'){X.esc=g.esc;X.geoFr={cx:g.cx,gola:g.gola,ombro:g.ombro,lado:g.lado,barra:g.barra}}else X.geoCo={cx:g.cx,gola:g.gola};
+  if(l==='frente'){X.esc=g.esc;X.geoFr={cx:g.cx,gola:g.gola,ombro:g.ombro,lado:g.lado,barra:g.barra,ladoB:g.sem?g.ladoB:undefined}}else X.geoCo={cx:g.cx,gola:g.gola};
   IDB.put('imgs',{id:`${k}-${l}-peca`,src:c.toDataURL('image/png')});salvarArtx();try{aplicarArtx()}catch(e){}return {c,cb}}
 function tirarFundo(c){ // foto com fundo (branco/cinza/colorido), inteira ou colada num fundo transparente: tira o fundo
   const W=c.width,H=c.height,x=c.getContext('2d'),im=x.getImageData(0,0,W,H),a=im.data,op=p=>a[p*4+3]>20;
@@ -1482,11 +1496,11 @@ $('#dlg-art').addEventListener('close',()=>{const k=artAberto,v=$('#dlg-art').re
   const x=ARTX[k]=ARTX[k]||{};const num=id=>{const t=$(id).value.replace(',','.');return t===''?null:+t};
   x.nome=$('#da-nome').value.trim().toUpperCase()||'PEÇA NOVA';x.costura=$('#da-cost').value.toUpperCase();
   const peito=50;x.img=x.img||{};x.idb=x.idb||{};
-  if(artImgs.frente){const g=medirPNG(artImgs.frente,peito);x.esc=g.esc;x.geoFr={cx:g.cx,gola:g.gola,ombro:g.ombro,lado:g.lado,barra:g.barra};x.idb.frente=1;delete x.img.frente;IDB.put('imgs',{id:`${k}-frente-peca`,src:artImgs.frente.toDataURL('image/png')});if(artImgs.frenteCab){x.idb.frenteCab=1;IDB.put('imgs',{id:`${k}-frente-cabide`,src:artImgs.frenteCab.toDataURL('image/png')})}else delete x.idb.frenteCab}
+  if(artImgs.frente){const g=medirPNG(artImgs.frente,peito,ehSemManga(x.nome));x.esc=g.esc;x.geoFr={cx:g.cx,gola:g.gola,ombro:g.ombro,lado:g.lado,barra:g.barra,ladoB:g.sem?g.ladoB:undefined};x.idb.frente=1;delete x.img.frente;IDB.put('imgs',{id:`${k}-frente-peca`,src:artImgs.frente.toDataURL('image/png')});if(artImgs.frenteCab){x.idb.frenteCab=1;IDB.put('imgs',{id:`${k}-frente-cabide`,src:artImgs.frenteCab.toDataURL('image/png')})}else delete x.idb.frenteCab}
   if(artImgs.costas){const g=medirPNG(artImgs.costas,peito);if(!x.esc)x.esc=g.esc;x.geoCo={cx:g.cx,gola:g.gola};x.idb.costas=1;delete x.img.costas;IDB.put('imgs',{id:`${k}-costas-peca`,src:artImgs.costas.toDataURL('image/png')});if(artImgs.costasCab){x.idb.costasCab=1;IDB.put('imgs',{id:`${k}-costas-cabide`,src:artImgs.costasCab.toDataURL('image/png')})}else delete x.idb.costasCab}
   if(!salvarArtx())return;
   aplicarArtx();for(const l of['frente','costas'])if(artImgs[l]){const im=artImgs[l];im.fk=claridade(im);IMG[`${k}-${l}-peca`]=im;IMG[`${k}-${l}-cabide`]=artImgs[l+'Cab']||null}
-  const comMed=$('#da-med').checked;if(comMed)delete x.semMed;else{x.semMed=1;if(MEDX[k]){delete MEDX[k];gravar('medidas',MEDX)}}salvarArtx();
+  if($('#dlg-art').dataset.dif)x.dif=1;const comMed=$('#dlg-art').dataset.dif?false:$('#da-med').checked;if(comMed)delete x.semMed;else{x.semMed=1;if(MEDX[k]){delete MEDX[k];gravar('medidas',MEDX)}}salvarArtx();
   let falta=false;if(comMed&&!MEDX[k]){const nn=semAcento(x.nome).replace(/[^a-z0-9 ]/g,'');const achado=MED0.filter(m=>semAcento(m.nome).replace(/[^a-z0-9 ]/g,'').split(' ').filter(w=>w.length>2).every(w=>nn.includes(w))).sort((a,b)=>b.nome.length-a.nome.length)[0];
     MEDX[k]=achado?{...JSON.parse(JSON.stringify(MEDX[achado.id]||achado)),id:k,g:achado.g}:{...medDe(k),nome:x.nome};MEDX[k].nome=x.nome;gravar('medidas',MEDX);aplicarMed();if(achado)toast('Mockup guardado — usei as medidas de '+achado.nome);else falta=true}
   if(MEDX[k]&&MEDX[k].nome!==x.nome){MEDX[k].nome=x.nome;gravar('medidas',MEDX)}
