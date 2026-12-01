@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Estúdio Santacosta</title>
-<script>var VERSAO="63";</script>
+<script>var VERSAO="64";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Archivo+Narrow:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -627,6 +627,10 @@ if(!cores){const velhas=ler('cores',null);cores={ting:TING0.map(([n,h])=>({n,h})
 if(!cores.pant.some(c=>/ORIGINAL/.test(c.n)))cores.pant.unshift({n:'ORIGINAL',h:'#7a7a7a'}); // cores do próprio arquivo
 let LIN=ler('linhas',{}),CAR=ler('carPadrao',{dist:2,larg:''}); // pontas das linhas da ficha por artigo
 let pecas=ler('pecas',[]), mapa=ler('mapa',{nome:'',texto:'',lado:'frente',itens:[]});
+/* notas de costura do mockup: peça ainda não salva e sem edição própria acompanha o que está no mockup */
+function sincCost(p){if(!p||!p.artigo||!ART[p.artigo])return;if(pecas.some(q=>q.id===p.id&&!q.rascunho))return;
+  const c=ART[p.artigo].costura||'';if(p.costuraBase===undefined){if(!(p.costura||'').trim()&&c){p.costura=c;p.costuraBase=c}return}
+  if(p.costura===p.costuraBase&&c!==p.costuraBase){p.costura=c;p.costuraBase=c}}
 function trocaLoja(p){if(!p||!p.grade)return false;let m=false;for(const k of Object.keys(p.grade))if(k.startsWith('BALNEÁRIO|')){const n='ITAMIRIM|'+k.slice(10);if(p.grade[n]==null)p.grade[n]=p.grade[k];delete p.grade[k];m=true}return m}
 {let m=false;for(const p of pecas)if(trocaLoja(p))m=true;if(m)try{gravar('pecas',pecas)}catch(e){}}
 
@@ -802,7 +806,7 @@ function montarForm(){
   $('#f-grade').innerHTML=`<table class="grade"><tr><th></th>${GRADE.map(g=>`<th>${g}</th>`).join('')}<th>TOTAL</th></tr>${[...LOJAS,'PROJETO'].map(l=>`<tr><th>${l}</th>${GRADE.map(g=>`<td><input inputmode="numeric" data-g="${l}|${g}"></td>`).join('')}<td class="tot" data-tl="${l}"></td></tr>`).join('')}<tr><th>GRADE TOTAL</th>${GRADE.map(g=>`<td class="tot" data-tg="${g}"></td>`).join('')}<td class="tot" data-tt></td></tr></table>`;
 }
 function preencher(){
-  trocaLoja(P);
+  trocaLoja(P);sincCost(P);
   if(P.barra===undefined){P.barra=P.sereia===false?'':'sereia';P.barraCor=P.sereiaCor||'BRANCO';P.barraTipo=P.sereiaTipo||'ESTAMPA'}
   $('#f-artigo').value=P.artigo;garantirOpcao($('#f-ting'),P.ting);$('#f-ting').value=P.ting;
   for(const k of['fr','co']){const se=$(`#f-${k}-est`);garantirOpcao(se,P[k].est);
@@ -849,7 +853,7 @@ function ler_form(e){
   if(P.barra!==estAntes.barra)for(const c of['tam','cor'])delete P.ov['barra.'+c];if(P.carimbo!==estAntes.car)for(const c of['tam','cor'])delete P.ov['car.'+c];
   if(id==='f-artigo'&&artigoAntes!==P.artigo)for(const k in P.ov)if(k.endsWith('.loc'))delete P.ov[k];
   for(const k of['ref','pedido','colecao','nome','modelo','tingTexto','obs'])P[k]=$('#f-'+k).value.toUpperCase();
-  if(id==='f-artigo'&&artigoAntes!==P.artigo){P.costura=A.costura||'';P.ov=P.ov||{};for(const c of Object.keys(P.ov))if(c.startsWith('cost:'))delete P.ov[c]}
+  if(id==='f-artigo'&&artigoAntes!==P.artigo){P.costura=A.costura||'';P.costuraBase=P.costura;P.ov=P.ov||{};for(const c of Object.keys(P.ov))if(c.startsWith('cost:'))delete P.ov[c]}
   $$('#f-grade input').forEach(i=>{const v=i.value.replace(/\D/g,'');if(v)P.grade[i.dataset.g]=v;else delete P.grade[i.dataset.g]});
   guardarP();
 }
@@ -869,11 +873,14 @@ function textoFrente(p){
   const ref=A.refMed||'ABAIXO DA COSTURA DA GOLA';
   if(String(f.pos).startsWith('mini')){const d=0; /* a ficha segue as Medidas da Biblioteca */const m=A.mini.map(v=>String(v+d).replace('.',','));
     const G=(A.miniG&&A.miniG.length?A.miniG.map(r=>r[0]):['PP / P / M','G / 2G','3G / 4G']);
-    return G.map((g,i)=>`${rotG(g,A.arteGm)}: ${m[Math.min(i,m.length-1)]}cm`).join('\n')+`\n${/FRISO/.test(ref)?'ABAIXO DA COSTURA DO FRISO':'ABAIXO DO PONTO MAIS ALTO DO OMBRO'} MEDINDO PELO CENTRO DO DESENHO, AO LADO ${f.pos==='mini-d'?'DIREITO':'ESQUERDO'} DE QUEM VESTE`}
+    return G.map((g,i)=>`${semTr(g)}: ${m[Math.min(i,m.length-1)]}cm`).join('\n')+`\n${/FRISO/.test(ref)?'ABAIXO DA COSTURA DO FRISO':'ABAIXO DO PONTO MAIS ALTO DO OMBRO'} MEDINDO PELO CENTRO DO DESENHO, AO LADO ${f.pos==='mini-d'?'DIREITO':'ESQUERDO'} DE QUEM VESTE`}
   /* frontal: se a medida muda por tamanho (infantil), a ficha lista cada grupo de tamanhos */
-  if(A.frG&&A.frG.length)return A.frG.map(r=>`${rotG(r[0],A.arteG)}: ${String(r[1]).replace('.',',')}cm`).join('\n')+`\n${ref} MEDINDO PELA PARTE BAIXA DA ESTAMPA`;
+  if(A.frG&&A.frG.length)return A.frG.map(r=>`${semTr(r[0])}: ${String(r[1]).replace('.',',')}cm`).join('\n')+`\n${ref} MEDINDO PELA PARTE BAIXA DA ESTAMPA`;
   return `${String(A.frontal).replace('.',',')}cm ${ref} MEDINDO PELA PARTE BAIXA DA ESTAMPA`;
 }
+/* TAMANHO da estampa frontal (infantil): a largura da arte por grupo de tamanhos, uma linha por grupo */
+function tamFrente(p){const A=ART[p.artigo],mini=String(p.fr.pos).startsWith('mini'),L=mini?A.arteGm:A.arteG;
+  return (L&&L.length)?L.map(r=>`${semTr(r[0])}: ARTE ${String(r[1]).replace('.',',')}CM`).join('\n'):''}
 const cacheURL={};
 function tinta(im){if(im._tinta)return im._tinta;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
   const d=x.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){const l=.3*a[i]+.59*a[i+1]+.11*a[i+2];a[i+3]=a[i+3]*(255-l)/255}x.putImageData(d,0,0);return im._tinta=c}
@@ -887,7 +894,7 @@ function pretoURL(chave){garantirTexto(chave);if(cacheURL[chave])return cacheURL
   return cacheURL[chave]=tingir(daTinta(chave,im),'#111111',Math.round(im.width*s),Math.round(im.height*s)).toDataURL()} // na ficha a arte vai em preto, como nas fichas da Santacosta
 function fichaHTML(p){try{return fichaHTML0(p)}catch(err){console.error(err);return `<div class="vazio" style="padding:30px;text-align:center">Não consegui montar esta ficha (erro: ${esc(String(err&&err.message||err))}).<br>As suas fichas guardadas continuam em Biblioteca → Fichas. Mande um print desta mensagem.</div>`}}
 function fichaHTML0(p){
-  trocaLoja(p);const A=ART[p.artigo],n=k=>+p.grade[k]||0, num=v=>String(v).replace('.',',');
+  trocaLoja(p);sincCost(p);const A=ART[p.artigo],n=k=>+p.grade[k]||0, num=v=>String(v).replace('.',',');
   const ed=(c,v)=>`<span class="ed" contenteditable="true" data-c="${c}">${esc(v==null?'':String(v))}</span>`;
   const O=(id,c,v)=>{const o=(p.ov||{})[id+'.'+c];return o!=null?o:v};
   const ab=(x,y,w,h,cls,html,st='')=>`<div class="ab ${cls}" style="left:${x}px;top:${y}px;${w!=null?`width:${w}px;`:''}${h!=null?`height:${h}px;`:''}${st}">${html}</div>`;
@@ -939,7 +946,7 @@ function fichaHTML0(p){
   // estampas (vermelho): um quadro por estampa, com tipo, tamanho e localização
   const caixa=(x,top,w,it,ih0=58)=>{const lt=O(it.id,'loc',it.loc||''),ih=it.titulo?Math.round(ih0*2):ih0,cpl=Math.floor((w-8)/6.4);
     const tt=String(O(it.id,'tam','')),nt=tt.includes('\n')?tt.split('\n').length:1;
-    const hh=(it.titulo?30:0)+ih+(2+nt)*14+14+(lt?linhasDe(lt,cpl)*13+8:12);
+    const hh=(it.titulo?30:0)+ih+(2+nt)*14+14+(lt.includes("\n")?16:0)+(lt?linhasDe(lt,lt.includes("\n")?cpl-8:cpl)*13+8:12);
     const html=ab(x,top,w,null,'cx',`${it.titulo?`<div class="vm" style="padding:3px 2px 0">${esc(it.titulo)}</div>`:''}<div class="im" style="height:${ih}px"><img src="${pretoURL(it.chave)}" alt=""></div>
       <div class="dd"><div>COR: ${ed(`b:${it.id}.cor`,O(it.id,'cor',p.deg&&p.deg.on?`DEGRADÊ ${degCores(p).map(c=>String(c).toUpperCase()).join(' > ')}`:String(it.cor).toUpperCase()))}</div><div>TIPO: ${ed(`b:${it.id}.tipo`,it.tipo||'ESTAMPA')}</div><div>TAMANHO: ${ed(`b:${it.id}.tam`,O(it.id,'tam',it.tam||(it.cm?fmtCm(it.cm):tamTxt(it.chave))))}</div></div><div class="vm lc ed" contenteditable="true" data-c="b:${it.id}.loc">${esc(O(it.id,'loc',it.loc||''))}</div>`);
     return {html,hh};
@@ -954,7 +961,7 @@ function fichaHTML0(p){
       const al=alvoDe('b'+it.id,it.alvo);if(al)ponto([al[0]<L0+w/2?L0:L0+w,T0+(it.titulo?30:0)+30],al,'#e3201b','b'+it.id)})};
   const meio=e=>[e.x+e.w/2,e.y+e.h/2];
   const itF=posicoes(p,'frente').filter(e=>!e.papel.startsWith('extra')&&e.papel!=='carimbo').map(e=>e.papel==='frente'
-    ?{id:'fr',chave:e.chave,cor:e.cor,tipo:p.fr.tipo,cm:e.cm,loc:textoFrente(p),alvo:pf(...meio(e))}
+    ?{id:'fr',chave:e.chave,cor:e.cor,tipo:p.fr.tipo,cm:e.cm,tam:tamFrente(p),loc:textoFrente(p),alvo:pf(...meio(e))}
     :{id:'barra',chave:e.chave,cor:e.cor,cm:e.cm,tipo:p.barraTipo||p.sereiaTipo,loc:'3,5CM DA COSTURA LATERAL\n3,5CM DA COSTURA DA BARRA\nAO LADO ESQUERDO\nDE QUEM VESTE',alvo:pf(...meio(e))});
   const extra=(lado,ordem,pp)=>posicoes(p,lado).filter(e=>e.papel.startsWith('extra')).map(e=>{const x=p.extras[+e.papel.slice(5)];
      return x.ordem===ordem?{id:'x'+e.papel.slice(5),chave:e.chave,cor:e.cor,cm:e.cm,tipo:x.tipo,tam:x.tam,loc:(x.loc||'').toUpperCase(),alvo:pp(...meio(e))}:null}).filter(Boolean);
