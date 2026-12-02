@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Jotta's Aline</title>
-<script>var VERSAO="65";</script>
+<script>var VERSAO="66";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Archivo+Narrow:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -231,6 +231,7 @@ dialog::backdrop{background:#0006}
 .mk-art>summary b{font-size:15px;font-weight:600;display:block}.mk-art>summary small{display:block;font-size:12px;color:var(--mute)}
 .mk-corpo{padding:0 14px 14px}
 .mk-sec{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--mute);margin:14px 0 8px}
+.mk-mini{width:56px;height:64px;object-fit:contain;flex:none;background:#faf8f5;border-radius:8px}.mk-vazio{display:grid;place-items:center;font-size:9px;line-height:1.1;text-align:center;color:var(--mute)}
 .mk-fotos{display:flex;gap:10px;flex-wrap:wrap}.mk-fotos figure{margin:0;text-align:center;font-size:12px;color:var(--mute)}
 .mk-fotos img{height:180px;width:auto;max-width:100%;background:#faf8f5;border-radius:8px;display:block}
 </style>
@@ -612,7 +613,9 @@ const ART0=JSON.parse(JSON.stringify(ART));
 function aplicarArtx(){for(const k in ARTX){const x=ARTX[k];if(x.apagado){delete ART[k];continue}
   const a=ART[k]||(ART[k]={nome:k.toUpperCase(),esc:10,fr:null,co:null,frontal:9,mini:[20,21,22],nuca:2,costas:4,costura:'',novo:1});
   for(const c of['nome','frontal','nuca','largMax','costura','esc'])if(x[c]!=null&&x[c]!=='')a[c]=x[c];
-  if(x.geoFr){a.fr=x.geoFr;delete a.ancoras}if(x.geoCo)a.co=x.geoCo;if(x.geoFr||x.geoCo||a.novo)lugaresDe(a)}}
+  if(x.geoFr){a.fr=x.geoFr;delete a.ancoras}if(x.geoCo)a.co=x.geoCo;if(x.geoFr||x.geoCo||a.novo)lugaresDe(a)}
+  /* "usar notas de costura padrão": o artigo segue as notas da CAMISETA UNISSEX */
+  const pad=ART['camiseta-unissex']&&ART['camiseta-unissex'].costura;for(const k in ARTX){const x=ARTX[k],a=ART[k];if(!a||x.apagado||k==='camiseta-unissex')continue;if(x.costPad&&pad!=null)a.costura=pad;else if(x.costura==null||x.costura==='')a.costura=ART0[k]?ART0[k].costura:(a.costura||'')}}
 aplicarArtx();
 const EST={
  'sereia-santacosta':{nome:'SEREIA + SANTACOSTA',w:8.1,h:2.1,vis:2.5,larg0:4.5},
@@ -1459,21 +1462,28 @@ function listarMockups(){const q=semAcento($('#mk-busca').value||'').trim(),dif=
   const abertos=new Set([...document.querySelectorAll('#mk-lista details[open]')].map(d=>d.dataset.k));
   const resumo=(k,a)=>[a.fr?'FRENTE':'',a.co?'COSTAS':''].filter(Boolean).join(' + ')+(dif?'':` · FRONTAL ${String(a.frontal).replace('.',',')} CM · NUCA ${String(a.nuca).replace('.',',')} CM`)+(a.largMax?` · MÁX. ${String(a.largMax).replace('.',',')} CM`:'');
   let h=Object.entries(ART).filter(([k])=>!!(ARTX[k]&&ARTX[k].dif)===dif).filter(([k,a])=>!q||semAcento(a.nome).includes(q)).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,'pt'))
-    .map(([k,a])=>`<details class="mk-art" data-k="${esc(k)}"${abertos.has(k)?' open':''}><summary><div><b>${esc(a.nome)}</b><small>${resumo(k,a)}</small></div></summary><div class="mk-corpo"></div></details>`).join('');
-  if(!dif){const so=MED0.filter(m0=>!ART[m0.id]&&!(ARTX[m0.id]&&ARTX[m0.id].apagado)).filter(m0=>!q||semAcento(medDe(m0.id).nome+' '+m0.g).includes(q));
-    if(so.length)h+=`<div class="md-g" style="margin-top:28px">SEM MOCKUP NO SITE AINDA — SÓ CONSULTA (QUANDO VOCÊ CRIAR O MOCKUP COM ESSE NOME, AS MEDIDAS VÃO JUNTO)</div>`+so.map(m0=>`<details class="mk-art" data-k="${esc(m0.id)}" data-so="1"${abertos.has(m0.id)?' open':''}><summary><div><b>${esc(medDe(m0.id).nome)}</b><small>${esc(m0.g||'')}</small></div></summary><div class="mk-corpo"></div></details>`).join('')}
+    .map(([k,a])=>`<details class="mk-art" data-k="${esc(k)}"${abertos.has(k)?' open':''}><summary><img class="mk-mini" data-mkmini="${esc(k)}" alt=""><div><b>${esc(a.nome)}</b><small>${resumo(k,a)}</small></div></summary><div class="mk-corpo"></div></details>`).join('');
+  if(!dif){const tem=new Set(Object.values(ART).map(a=>{const m=achadoDe(a.nome);return m&&m.id}));const so=MED0.filter(m0=>!ART[m0.id]&&!tem.has(m0.id)&&!(ARTX[m0.id]&&ARTX[m0.id].apagado)).filter(m0=>!q||semAcento(medDe(m0.id).nome+' '+m0.g).includes(q));
+    if(so.length)h+=`<div class="md-g" style="margin-top:28px">SEM MOCKUP NO SITE AINDA — SÓ CONSULTA (QUANDO VOCÊ CRIAR O MOCKUP COM ESSE NOME, AS MEDIDAS VÃO JUNTO)</div>`+so.map(m0=>`<details class="mk-art" data-k="${esc(m0.id)}" data-so="1"${abertos.has(m0.id)?' open':''}><summary><span class="mk-mini mk-vazio">SEM<br>FOTO</span><div><b>${esc(medDe(m0.id).nome)}</b><small>${esc(m0.g||'')}</small></div></summary><div class="mk-corpo"></div></details>`).join('')}
   $('#mk-lista').innerHTML=h||'<div class="vazio">Nenhum artigo encontrado.</div>';
-  $$('#mk-lista details[open]').forEach(abrirMk)}
+  $$('#mk-lista details[open]').forEach(abrirMk);miniNaTela()}
+/* foto pequena de cada artigo: só desenha quando aparece na tela, e guarda */
+const miniCache={};let miniObs=null;
+function miniDesenhar(i){const k=i.dataset.mkmini,im=IMG[`${k}-frente-peca`]||IMG[`${k}-costas-peca`];if(!im||!ART[k]){i.replaceWith(Object.assign(document.createElement('span'),{className:'mk-mini mk-vazio',innerHTML:'SEM<br>FOTO'}));return}
+  if(!miniCache[k]){const a=ART[k],l=IMG[`${k}-frente-peca`]?'frente':'costas',q={...novaPeca(),artigo:k,ting:'BRANCO',fr:{est:'',pos:'frontal',cor:'BRANCO',dist:a.frontal},co:{est:'',pos:'nuca',cor:'BRANCO',dist:a.nuca},barra:'',carimbo:''};
+    try{miniCache[k]=desenhar(q,l,Math.min(1,160/(im.height||160))).toDataURL()}catch(e){console.error(e);return}}i.src=miniCache[k]}
+function miniNaTela(){const L=$$('#mk-lista img[data-mkmini]');if(!('IntersectionObserver' in window)){L.forEach(miniDesenhar);return}
+  miniObs=miniObs||new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){miniObs.unobserve(e.target);setTimeout(()=>miniDesenhar(e.target),0)}}),{rootMargin:'300px 0px'});L.forEach(i=>miniObs.observe(i))}
 /* o conteúdo de cada artigo só é montado quando abre (deixa a lista leve) */
 function abrirMk(d){const k=d.dataset.k,c=d.querySelector('.mk-corpo');if(!c)return;
   if(d.dataset.so){c.innerHTML=`<div class="mk-sec">MEDIDAS DE CADA ESTAMPA</div><div data-mkmedc="${esc(k)}">${mdCorpo(k)}</div>`;return}
-  const a=ART[k],dif=!!(ARTX[k]&&ARTX[k].dif),comMed=!dif&&!(ARTX[k]&&ARTX[k].semMed);
+  const a=ART[k],dif=!!(ARTX[k]&&ARTX[k].dif),comMed=!dif&&!(ARTX[k]&&ARTX[k].semMed),costPad=!dif&&!!(ARTX[k]&&ARTX[k].costPad);
   const q={...novaPeca(),artigo:k,ting:'BRANCO',fr:{est:'',pos:'frontal',cor:'BRANCO',dist:a.frontal},co:{est:'',pos:'nuca',cor:'BRANCO',dist:a.nuca},barra:'',carimbo:''};
   const foto=l=>{const im=IMG[`${k}-${l}-peca`];if(!im)return '';const cv=desenhar(q,l,Math.min(1,400/(im.width||400)));return `<figure><img src="${cv.toDataURL()}" width="${cv.width}" height="${cv.height}" alt="">${l.toUpperCase()}</figure>`};
   const fotos=foto('frente')+foto('costas');
   c.innerHTML=`<div class="mk-sec">FOTOS</div><div class="mk-fotos">${fotos||'<span class="aviso">Sem foto ainda</span>'}</div>
     <div class="botoes" style="margin-top:8px"><button type="button" class="btn claro" data-art="${esc(k)}">Trocar foto ou nome</button></div>
-    <div class="mk-sec">NOTAS DE COSTURA</div><label>${dif?'Só deste produto':'Padrão deste artigo'} (uma por linha)<textarea data-mkcost="${esc(k)}" rows="5">${esc(a.costura||'')}</textarea></label>
+    <div class="mk-sec">NOTAS DE COSTURA</div>${!dif&&k!=='camiseta-unissex'?`<label class="check" style="margin-bottom:6px"><input type="checkbox" data-mkcpad="${esc(k)}" style="width:22px;height:22px;flex:none"${costPad?' checked':''}> Usar notas de costura padrão (as mesmas da CAMISETA UNISSEX)</label>`:''}<label>${dif?'Só deste produto':costPad?'Notas da CAMISETA UNISSEX (para mudar, desmarque acima)':'Notas deste artigo'} (uma por linha)<textarea data-mkcost="${esc(k)}" rows="5"${costPad?' disabled':''}>${esc(a.costura||'')}</textarea></label>
     ${dif?'':`<label class="check" style="margin-top:10px"><input type="checkbox" data-mkusa="${esc(k)}" style="width:22px;height:22px;flex:none"${comMed?' checked':''}> Usar medidas padrão de estampa (frontal, mini, nuca)</label>
     <div data-mkmedw="${esc(k)}"${comMed?'':' hidden'}><div class="mk-sec">MEDIDAS DE CADA ESTAMPA</div><div data-mkmedc="${esc(k)}">${comMed?mdCorpo(k):''}</div></div>`}`}
 $('#mk-lista').addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.mk-art')&&d.open)abrirMk(d)},true);
@@ -1481,8 +1491,10 @@ $('#mk-busca').addEventListener('input',listarMockups);
 /* notas de costura e "usar medidas padrão" mudam direto aqui */
 $('#mk-lista').addEventListener('change',e=>{const t=e.target;
   if(t.dataset.mkcost){const k=t.dataset.mkcost,x=ARTX[k]=ARTX[k]||{};x.costura=t.value.toUpperCase();t.value=x.costura;if(!salvarArtx())return;aplicarArtx();atualizarTudo();toast('Notas de costura guardadas');return}
+  if(t.dataset.mkcpad){const k=t.dataset.mkcpad,x=ARTX[k]=ARTX[k]||{};if(t.checked)x.costPad=1;else delete x.costPad;if(!salvarArtx())return;aplicarArtx();atualizarTudo();const d=t.closest('details');if(d)abrirMk(d);toast(t.checked?'Este artigo segue as notas da CAMISETA UNISSEX':'Notas próprias deste artigo');return}
   if(t.dataset.mkusa){const k=t.dataset.mkusa;usarMed(k,t.checked);const w=[...document.querySelectorAll('[data-mkmedw]')].find(x=>x.dataset.mkmedw===k);if(w)w.hidden=!t.checked;redesenharMed(k);return}});
 /* ligar/desligar as medidas padrão de um mockup; desligar não apaga as medidas guardadas */
+const achadoDe=nome=>{const nn=semAcento(nome||'').replace(/[^a-z0-9 ]/g,'');return MED0.filter(m=>semAcento(m.nome).replace(/[^a-z0-9 ]/g,'').split(' ').filter(w=>w.length>2).every(w=>nn.includes(w))).sort((a,b)=>b.nome.length-a.nome.length)[0]};
 function usarMed(k,comMed){const x=ARTX[k]=ARTX[k]||{};if(comMed)delete x.semMed;else x.semMed=1;salvarArtx();let falta=false;
   if(comMed&&!MEDX[k]&&!MED0.some(m=>m.id===k)){const nome=x.nome||(ART[k]&&ART[k].nome)||'';const nn=semAcento(nome).replace(/[^a-z0-9 ]/g,'');const achado=MED0.filter(m=>semAcento(m.nome).replace(/[^a-z0-9 ]/g,'').split(' ').filter(w=>w.length>2).every(w=>nn.includes(w))).sort((a,b)=>b.nome.length-a.nome.length)[0];
     MEDX[k]=achado?{...JSON.parse(JSON.stringify(MEDX[achado.id]||achado)),id:k,g:achado.g}:{...medDe(k),nome};MEDX[k].nome=nome;gravar('medidas',MEDX);if(achado)toast('Usei as medidas de '+achado.nome);else falta=true}
@@ -1988,7 +2000,7 @@ function dgPainel(){const d=P.deg||{},cs=degCores(P),pn=$('#dg-p'),q='';/* a bus
    `<input type="search" placeholder="Pesquisar cor…" autocomplete="off" value="${esc(q)}"><ul style="max-height:240px;overflow:auto"></ul>`;
   dgLista()}
 function dgLista(){const pn=$('#dg-p'),ul=pn.querySelector('ul'),q=pn.querySelector('input[type=search]');if(!ul)return;const t=semAcento(q.value),d=P.deg||{},atual=dgAtivo>=0?degCores(P)[dgAtivo]:(!d.on&&(P.corTodas||P.fr.cor));
-  ul.innerHTML=[['__nova','+ NOVA COR…'],...cores.pant.filter(c=>dgAtivo<0||!/ORIGINAL|SEM COR/.test(c.n)).map(c=>[c.n,c.n]),...(dgAtivo<0?[['SEM COR','SEM COR']]:[])].filter(([v,n])=>v==='__nova'||semAcento(n).includes(t))
+  ul.innerHTML=[['__nova','+ NOVA COR…'],...(dgAtivo<0?[['SEM COR','SEM COR']]:[]),...cores.pant.filter(c=>!/ORIGINAL|SEM COR/.test(c.n)).map(c=>[c.n,c.n])].filter(([v,n])=>v==='__nova'||semAcento(n).includes(t))
     .map(([v,n])=>`<li data-dgc="${esc(v)}" class="${v===atual?'on':''}">${miniDe('pant',v)}${esc(n)}</li>`).join('')||'<li style="color:#888">Nada encontrado</li>'}
 $('#dg-b').onclick=e=>{e.stopPropagation();const pn=$('#dg-p'),abrir=pn.hidden;$$('.cbx-p').forEach(x=>x.hidden=true);if(abrir){dgAtivo=-1;pn.hidden=false;dgPainel()}};
 $('#dg-p').addEventListener('change',e=>e.stopPropagation());
