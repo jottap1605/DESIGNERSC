@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Jotta's Aline</title>
-<script>var VERSAO="68";</script>
+<script>var VERSAO="71";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Archivo+Narrow:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -232,6 +232,7 @@ dialog::backdrop{background:#0006}
 .mk-corpo{padding:0 14px 14px}
 .mk-sec{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--mute);margin:14px 0 8px}
 .mk-mini{width:56px;height:64px;object-fit:contain;flex:none;background:#faf8f5;border-radius:8px}.mk-vazio{display:grid;place-items:center;font-size:9px;line-height:1.1;text-align:center;color:var(--mute)}
+#dlg-loc{max-width:min(960px,96vw)}.loc-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}.loc-wrap figure{margin:0;text-align:center;font-size:12px;color:var(--mute)}.loc-wrap canvas{touch-action:none;background:#faf8f5;border-radius:8px;display:block;margin:0 auto;cursor:grab;max-width:100%}
 .lin-wrap{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.lin-wrap figure{margin:0;text-align:center;font-size:12px;color:var(--mute)}.lin-wrap canvas{touch-action:none;background:#faf8f5;border-radius:8px;display:block;cursor:ns-resize}
 .mk-fotos{display:flex;gap:10px;flex-wrap:wrap}.mk-fotos figure{margin:0;text-align:center;font-size:12px;color:var(--mute)}
 .mk-fotos img{height:180px;width:auto;max-width:100%;background:#faf8f5;border-radius:8px;display:block}
@@ -284,6 +285,7 @@ dialog::backdrop{background:#0006}
       <figure><canvas id="cv-frente"></canvas><figcaption>FRENTE</figcaption></figure>
       <figure><canvas id="cv-costas"></canvas><figcaption>COSTAS</figcaption></figure>
     </div>
+    <button class="btn claro naoimprime" id="b-loc" type="button" style="margin-top:8px;width:100%">Ajustar onde ficam as estampas neste artigo</button>
     <p class="aviso">Arraste a estampa no desenho para subir ou descer. O tamanho muda só na barrinha "Tamanho no desenho". Isso é só o desenho: a ficha técnica segue as medidas da Biblioteca. A medida real se escreve na ficha técnica.</p>
   </div>
   <div class="painel">
@@ -530,6 +532,15 @@ dialog::backdrop{background:#0006}
     <div class="botoes" style="margin-top:10px"><button class="btn" value="ok">Colocar</button><button class="btn claro" value="cancel" formnovalidate>Cancelar</button></div>
   </form>
 </dialog>
+<dialog id="dlg-loc">
+  <form method="dialog">
+    <h3 style="margin-top:0" id="dl-tit">Onde ficam as estampas</h3>
+    <p class="aviso" style="margin:0 0 8px">Arraste cada retângulo vermelho até o lugar da estampa nesta peça. Só a <b>FRONTAL</b> muda de tamanho: puxe o quadradinho do canto dela até o tamanho que uma estampa de <b>26 cm</b> de largura teria nesta peça. Cada quadradinho da grade tem 1 cm (a linha mais forte, a cada 5 cm). Vale para todas as peças deste artigo. É só o desenho: a ficha técnica continua com as medidas da Biblioteca.</p>
+    <div class="loc-wrap"><figure id="dl-ffr"><canvas id="dl-frente"></canvas><figcaption>FRENTE</figcaption></figure><figure id="dl-fco"><canvas id="dl-costas"></canvas><figcaption>COSTAS</figcaption></figure></div>
+    <p class="aviso" id="dl-esc" style="margin:8px 0 0"></p>
+    <div class="botoes" style="margin-top:12px"><button class="btn" value="ok">Guardar</button><button class="btn claro" value="cancel" formnovalidate>Cancelar</button></div>
+  </form>
+</dialog>
 <dialog id="dlg-art">
   <form method="dialog">
     <h3 style="margin-top:0" id="da-tit">Mockup</h3>
@@ -544,6 +555,7 @@ dialog::backdrop{background:#0006}
       <label style="margin-top:10px">Peito da peça, de lado a lado (cm)<input type="text" inputmode="decimal" id="da-peito-cm" placeholder="EX.: 50"></label>
       <p class="aviso" style="margin:4px 0 0">É a largura da peça na altura da linha verde. Ela define o tamanho das estampas no desenho (a ficha técnica não muda).</p>
     </div>
+    <p class="aviso" id="da-av-loc" style="margin:6px 0 0">Para acertar onde ficam as estampas neste mockup: abra uma peça com ele na aba <b>Peça</b> e toque em <b>Ajustar onde ficam as estampas neste artigo</b>.</p>
     <input type="hidden" id="da-peito"><input type="hidden" id="da-frontal"><input type="hidden" id="da-nuca"><input type="hidden" id="da-larg">
     <p class="aviso" id="da-av-med" style="margin:6px 0 0">Depois de guardar, as medidas de cada estampa ficam dentro do próprio mockup.</p>
     <label style="margin-top:10px"><span id="da-cost-t">Notas de costura padrão (uma por linha)</span><textarea id="da-cost"></textarea></label>
@@ -581,7 +593,10 @@ dialog::backdrop{background:#0006}
 </div>
 <div id="toast" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17150f;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50"></div>
 
-<script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script type="text/plain" id="principal">
 {
 // ---------- dados fixos ----------
 const ART={
@@ -603,7 +618,7 @@ const ART={
  'slim-gola-v':{nome:'CAMISETA SLIM GOLA V',largMax:22,esc:11.5,fr:{cx:345,gola:262,ombro:175,lado:588,barra:925},co:null,frontal:9,mini:[20,21,22],nuca:2,costas:4,costura:'',conferir:1},
  'lycra-manga-longa':{nome:'LYCRA MANGA LONGA',esc:12,fr:null,co:{cx:365,gola:32},frontal:11,mini:[21,23,25],nuca:2,costas:4,costura:'',conferir:1},
  'cropped-manga':{nome:'CROPPED COM MANGA',largMax:22,ajY:6,esc:13.5,fr:{cx:540,gola:300,ombro:255,lado:860,barra:915},co:{cx:500,gola:258},frontal:9,mini:[20,21,22],nuca:2,costas:4,costura:''},
- 'cropped-afio':{nome:'CROPPED REGATA A FIO',largMax:20,ajY:3,esc:14,fr:{cx:325,gola:430,ombro:255,lado:612,barra:915},co:{cx:325,gola:292},frontal:5,mini:[20,21,22],nuca:2,costas:4,costura:''},
+ 'cropped-afio':{nome:'CROPPED REGATA A FIO',largMax:20,ajY:3,esc:14,fr:{cx:325,gola:430,ombro:255,lado:612,barra:915},co:{cx:325,gola:292},frontal:5,mini:[20,21,22],nuca:2,costas:4,costura:'DECOTE FRENTE E COSTAS COM ACABAMENTO A FIO PESPONTO/GALONEIRA 2 AG\nCAVA ACABAMENTO A FIO PESPONTO GALONEIRA 2 AG\nBARRA ACABAMENTO A FIO PESPONTO/GALONEIRA 2 AG'},
  'regata-friso':{nome:'REGATA MASCULINA COM FRISO',esc:13,fr:{cx:335,gola:187,ombro:10,lado:640,barra:930},co:{cx:320,gola:42},frontal:9,mini:[21,23,25],nuca:2,costas:4,costura:''},
  'regata-machao':{nome:'REGATA MACHÃO A FIO',esc:12,fr:{cx:330,gola:107,ombro:10,lado:628,barra:928},co:{cx:330,gola:27},frontal:9,mini:[21,23,25],nuca:2,costas:4,ancoras:[[330,55],[28,330],[330,915]],costura:'GOLA RIBANA 1X1 COM 1,2cm PRONTA COM ARREMATE E PESPONTO 1 AGULHA NA COBERTURA\nCAVA ACABAMENTO A FIO PESPONTO GALONEIRA 2 AG\nBARRA ACABAMENTO A FIO PESPONTO/GALONEIRA 2 AG'},
  'regata-ribana':{nome:'REGATA RIBANA',largMax:20,esc:12,fr:{cx:270,gola:317,ombro:10,lado:540,barra:925},co:{cx:270,gola:97},frontal:5,mini:[17,17,17],nuca:2,costas:4,costura:'',conferir:1},
@@ -616,11 +631,11 @@ for(const a of Object.values(ART)){if(a.lugares)continue;const e=a.esc,F=a.fr,C=
 function lugaresDe(a){const e=a.esc,F=a.fr,C=a.co,w=F?F.lado-F.cx:20*e;a.lugares={frente:{},costas:{}};
   if(F)a.lugares.frente={'Peito (centro)':[F.cx,F.gola+10*e],'Manga direita de quem veste':[F.cx-w-4*e,F.ombro+10*e],'Manga esquerda de quem veste':[F.cx+w+4*e,F.ombro+10*e],'Barra (centro)':[F.cx,F.barra-8*e]};
   if(C)a.lugares.costas={'Costas (meio)':[C.cx,C.gola+22*e],'Costas (baixo)':[C.cx,C.gola+40*e],'Manga esquerda de quem veste':[C.cx-w-4*e,C.gola+12*e],'Manga direita de quem veste':[C.cx+w+4*e,C.gola+12*e]};}
-let ARTX=(()=>{try{return JSON.parse(localStorage.getItem('sc_artx'))||{}}catch(e){return {}}})(); // mockups mudados ou novos
+let ARTX=(()=>{try{return JSON.parse(localStorage.getItem('al_artx'))||{}}catch(e){return {}}})(); // mockups mudados ou novos
 const ART0=JSON.parse(JSON.stringify(ART));
 function aplicarArtx(){for(const k in ARTX){const x=ARTX[k];if(x.apagado){delete ART[k];continue}
   const a=ART[k]||(ART[k]={nome:k.toUpperCase(),esc:10,fr:null,co:null,frontal:9,mini:[20,21,22],nuca:2,costas:4,costura:'',novo:1});
-  for(const c of['nome','frontal','nuca','largMax','costura','esc'])if(x[c]!=null&&x[c]!=='')a[c]=x[c];
+  for(const c of['nome','frontal','nuca','largMax','costura','esc','miniDx','carCos'])if(x[c]!=null&&x[c]!=='')a[c]=x[c];
   if(x.geoFr){a.fr=x.geoFr;delete a.ancoras}if(x.geoCo)a.co=x.geoCo;if(x.geoFr||x.geoCo||a.novo)lugaresDe(a)}
   /* "usar notas de costura padrão": o artigo segue as notas da CAMISETA UNISSEX */
   const pad=ART['camiseta-unissex']&&ART['camiseta-unissex'].costura;for(const k in ARTX){const x=ARTX[k],a=ART[k];if(!a||x.apagado||k==='camiseta-unissex')continue;if(x.costPad&&pad!=null)a.costura=pad;else if(x.costura==null||x.costura==='')a.costura=ART0[k]?ART0[k].costura:(a.costura||'')}}
@@ -632,7 +647,7 @@ const EST={
  'guarda-carimbo':{nome:'CARIMBO GUARDA',w:7.02,h:11.48,car:1}
 };
 const PRONTOS=['brava','guarda','ilhadomel']; // escritas prontas com o alfabeto
-let INFO=(()=>{try{return JSON.parse(localStorage.getItem('sc_estinfo'))||{}}catch(e){return {}}})(); // dados de cada estampa: {nome,loc,tipo,larg,cor,ref,cli,obs}
+let INFO=(()=>{try{return JSON.parse(localStorage.getItem('al_estinfo'))||{}}catch(e){return {}}})(); // dados de cada estampa: {nome,loc,tipo,larg,cor,ref,cli,obs}
 const nomeEst=k=>String((INFO[k]&&INFO[k].nome)||(k.startsWith('txt:')?k.slice(4):(EST[k]?EST[k].nome:k))).replace(/\s*\((?:ALFABETO|[\d,.\s×xX]+CM)\)\s*$/i,'').toUpperCase();
 const rotuloEst=k=>{const E=EST[k],I=INFO[k]||{};const t=I.larg?String(I.larg).replace('.',',')+' CM':(E?String(Math.round(E.w*10)/10).replace('.',',')+' CM':'');return nomeEst(k)+(k.startsWith('txt:')?' (ALFABETO)':'')+(t?' · '+t:'')};
 const GRADE=['PP','P','M','G','2G','3G','4G'], LOJAS=['BRAVA','E-COMM','GUARDA','ITAMIRIM'];
@@ -641,15 +656,15 @@ const PANT0=[['BRANCO','#ffffff'],['PRETO','#111111'],['OFF WHITE','#efe0c6'],['
 const CARTELA="OFF WHITE|AZUL ANIS|PRETO|Avelã|Rami|AM Açafrão 1006P|VM Jelly New|RS Rose 10769|Rosa Arranjo 11509|AM Manteiga 10390|VD Limo 10718|VD Militar 348P|VD Ultramarine 1403P|VD Esmeralda 1135P|VD Gravinha 323P|VD Lírio 1425P / 10837|Branco|Off White 9780|BG Natural Classic|CZ Gelo 339P / 11711|CZ Chumbo 1033P / 9669|AZ Marinho Marmorizado|Preto Marmorizado|LJ Laranja 1228P / 11315|CL Pêssego 1430P|VM Red Berry|LS Unicórnio|RX Mágico|Princess Blue|AZ Aster 1007P / 1139P|AZ Mirage 11462|AZ Esterlino 10818|VD Azulado 1439P|RX Veludo 507P / 10721|RX Glixonia 344P|RX Prisma 10590|RX Opulência 9732|RX Ametista 1489P / 55076|LS Místico 1408P|LS Rapsódia 11739|RX Neon 848P / 10510|BO Amora 10949|RS Encanto 10647|RS Smockins 10147|RS Fúcsia GR-3181|RS Pink 10751|CL Melão 898P / 10753|LJ Roche 9107|LJ Damasco 8652|LJ Artesã 10897|LJ Mel 1507P / 8790|VM Sharon 10684|CL Recife 1117P / 11562|CL Beijinho 10778|CL Rosa-Do-Deserto 10811|CL Salmão 1073P|VM Aurora 11170|VM Rococó 1280P / 11166|VM Azaléia 1294P / 10988|VM Chilli 10788|VM Xarope 17839|BO Chocolate 2768P / 8428|BO Rubi 10871|RS Carmine 10897|RS Goiaba 549P / 10647|AZ Masólica 1011P|AZ Marinho 1407P / 10974|AZ Paraquedas 1503P / 10986|AZ Céu 1449P / 11068|AZ Bebê 1509P / 11519|AZ Topázio 1498P / 10143|AZ Báltico 9888|AZ Poça 325P / 11174|AZ Inoigo 1174P|AZ Pacífico 1405P / 11407|AZ Nórdico 1413P / 10229|AZ Dusk 9480|RS Camelia 10828|RS Floral 1091P / 10482|RS Iogurte 1073P|CH Grafite 1184P / 11190|AM Canário 987P / 9386|AM Cítrico 10830|AM Mostarda 1292P|AM Caramelo 11236|MR Castanho 8441P|CZ Grifo 1427P|CH Fumaça 1033P|CQ Trigo 10783|CQ Areia 10502|CQ Linho 10973|MR Taupe 1059P|MR Cânhamo 1502P|MR Amêndoa 10690|VD Broto 1511-P / 10671|VD Lima 10674 / 1504-P|VD Verde bronze 1497-P / 58072|VD Cipreste 11278 / 11356|VD Sálvia 10999|VD Fluorescente 10741|VD Menta 10911|VD Turquesa 10910 / 1432-P|VD Jade 1138-P|VD Aquarela 1439-P|VD Petróleo 1183-P / 11281|VD Excêntrico 1403-P|VD 17173|VD Fresh 17176|VD Cacto 17180".split('|');
 
 // ---------- guardar no aparelho ----------
-const ler=(k,d)=>{try{const v=localStorage.getItem('sc_'+k);return v?JSON.parse(v):d}catch(e){return d}};
-const gravar=(k,v)=>{try{localStorage.setItem('sc_'+k,JSON.stringify(v));const s=document.getElementById('salvo');if(s){s.classList.add('on');clearTimeout(gravar.t);gravar.t=setTimeout(()=>s.classList.remove('on'),1600)}}catch(e){toast('Não consegui guardar neste aparelho')}};
+const ler=(k,d)=>{try{const v=localStorage.getItem('al_'+k);return v?JSON.parse(v):d}catch(e){return d}};
+const gravar=(k,v)=>{try{localStorage.setItem('al_'+k,JSON.stringify(v));const s=document.getElementById('salvo');if(s){s.classList.add('on');clearTimeout(gravar.t);gravar.t=setTimeout(()=>s.classList.remove('on'),1600)}}catch(e){toast('Não consegui guardar neste aparelho')}};
 let cores=ler('cores2',null);
 if(!cores){const velhas=ler('cores',null);cores={ting:TING0.map(([n,h])=>({n,h})),pant:PANT0.map(([n,h])=>({n,h}))};
   if(velhas){for(const c of velhas.pant||[]){const n=c.n.toUpperCase();if(!cores.pant.some(x=>x.n===n))cores.pant.push({n,h:c.h})}}
-  try{localStorage.setItem('sc_cores2',JSON.stringify(cores))}catch(e){}}
-{const tira=c=>/CROMIA|VINHO|DEGRAD/i.test(c.n);if(cores.pant.some(tira)){cores.pant=cores.pant.filter(c=>!tira(c));try{localStorage.setItem('sc_cores2',JSON.stringify(cores))}catch(e){}}}
+  try{localStorage.setItem('al_cores2',JSON.stringify(cores))}catch(e){}}
+{const tira=c=>/CROMIA|VINHO|DEGRAD/i.test(c.n);if(cores.pant.some(tira)){cores.pant=cores.pant.filter(c=>!tira(c));try{localStorage.setItem('al_cores2',JSON.stringify(cores))}catch(e){}}}
 /* a opção ORIGINAL saiu: SEM COR já deixa a arte como foi subida (02/12/2026) */
-if(cores.pant.some(c=>/ORIGINAL/i.test(c.n))){cores.pant=cores.pant.filter(c=>!/ORIGINAL/i.test(c.n));try{localStorage.setItem('sc_cores2',JSON.stringify(cores))}catch(e){}}
+if(cores.pant.some(c=>/ORIGINAL/i.test(c.n))){cores.pant=cores.pant.filter(c=>!/ORIGINAL/i.test(c.n));try{localStorage.setItem('al_cores2',JSON.stringify(cores))}catch(e){}}
 let LIN=ler('linhas',{});if(!ler('linMig2',0)){for(const a in LIN){const o=LIN[a];for(const k in o){const v=o[k];if(/^b/.test(k)&&Array.isArray(v)&&v[0]>=790&&v[0]<=1040&&v[1]>=255&&v[1]<=600)o[k]=[v[0]+60,v[1]+13]}}gravar('linhas',LIN);gravar('linMig2',1)}
 let CAR=ler('carPadrao',{dist:2,larg:''}); // pontas das linhas da ficha por artigo
 let pecas=ler('pecas',[]), mapa=ler('mapa',{nome:'',texto:'',lado:'frente',itens:[]});
@@ -667,7 +682,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTim
 // ---------- imagens ----------
 const IMG={};
 let UPS=ler('ups',[]); /* estampas e carimbos que ele sobe: {k,nome,w,h,src,car}. Só os dados pequenos ficam no espaço pequeno; a imagem (src) fica no espaço grande (imgs) */
-function guardarUPS(){localStorage.setItem('sc_ups',JSON.stringify(UPS.map(u=>{const {src,semIdb,...r}=u;if(semIdb)return {...r,src};r.idb=1;return r})))}
+function guardarUPS(){localStorage.setItem('al_ups',JSON.stringify(UPS.map(u=>{const {src,semIdb,...r}=u;if(semIdb)return {...r,src};r.idb=1;return r})))}
 function guardarUpImg(u){return IDB.put('imgs',{id:'estampa-'+u.k,src:u.src})}
 async function carregarUPS(){
   let migrou=false;
@@ -782,11 +797,11 @@ function posicoes(p,lado){ // onde cada estampa cai, em pixels da foto da peça
     const vis=+((INFO[chave]||{}).vis||E.vis||1)*(+vz||1);const w=wc*A.esc*vis,h=hc*A.esc*vis;let X=cx-w/2,Y=top;
     if(ancora==='centro')Y=top-h/2;if(ancora==='barra'){X=cx-w;Y=top-h}out.push({chave,cor,x:X,y:Y,w,h,papel,cm,wd:wc})};
   if(lado==='frente'){const f=p.fr,aj=(A.ajY||0)*A.esc;
-    if(f.est){if(String(f.pos).startsWith('mini'))por(f.est,f.cor,A.fr.cx+(f.pos==='mini-d'?-1:1)*miniLado(A)*A.esc,A.fr.ombro+(+f.dist||A.mini[0])*A.esc+aj,'centro','frente',0,f.larg,f.vz);
+    if(f.est){if(String(f.pos).startsWith('mini'))por(f.est,f.cor,A.fr.cx+(f.pos==='mini-d'?-1:1)*(A.miniDx!=null?A.miniDx:miniLado(A)*A.esc),A.fr.ombro+(+f.dist||A.mini[0])*A.esc+aj,'centro','frente',0,f.larg,f.vz);
       else por(f.est,f.cor,A.fr.cx,A.fr.gola+(+f.dist||0)*A.esc+aj,'topo','frente',1,f.larg,f.vz)}
     const bar=p.barra===undefined?(p.sereia===false?'':'sereia'):p.barra;
     if(bar)por(bar,p.barraCor||p.sereiaCor||'BRANCO',(A.fr.ladoB||A.fr.lado)-3.5*A.esc,A.fr.barra-3.5*A.esc+(+p.barraDy||0)*A.esc,'barra','barra',0,p.barraLarg,p.barraVz);
-    if(p.carimbo&&EST[p.carimbo]){const g=A.fr.gola-A.fr.ombro,costura=A.fr.ombro+g*.35,topo=costura+(CAR.dist===''||CAR.dist==null?2:+CAR.dist)*A.esc;por(p.carimbo,p.carimboCor||'BRANCO',A.fr.cx,topo,'topo','carimbo',0,CAR.larg);const e=out[out.length-1];if(e&&e.papel==='carimbo'){e.clip=A.fr.gola-1*A.esc;e.gola={cx:A.fr.cx,cy:A.fr.ombro+g*.15,rx:Math.max(6*A.esc,Math.min(9*A.esc,(A.fr.lado-A.fr.cx)*.34)),ry:(A.fr.gola-.6*A.esc)-(A.fr.ombro+g*.15)}}}
+    if(p.carimbo&&EST[p.carimbo]){const g=A.fr.gola-A.fr.ombro,costura=A.carCos!=null?A.carCos:A.fr.ombro+g*.35,topo=costura+(CAR.dist===''||CAR.dist==null?2:+CAR.dist)*A.esc;por(p.carimbo,p.carimboCor||'BRANCO',A.fr.cx,topo,'topo','carimbo',0,CAR.larg);const e=out[out.length-1];if(e&&e.papel==='carimbo'){e.clip=A.fr.gola-1*A.esc;e.gola={cx:A.fr.cx,cy:A.fr.ombro+g*.15,rx:Math.max(6*A.esc,Math.min(9*A.esc,(A.fr.lado-A.fr.cx)*.34)),ry:(A.fr.gola-.6*A.esc)-(A.fr.ombro+g*.15)}}}
   }else{const f=p.co;if(f.est)por(f.est,f.cor,A.co.cx,A.co.gola+(+f.dist||0)*A.esc,'topo','costas',1,f.larg,f.vz)}
   (p.extras||[]).forEach((x,i)=>{if(x.lado!==lado||!x.est)return;const pt=(A.lugares[lado]||{})[x.onde]||Object.values(A.lugares[lado])[0];if(!pt)return;
     por(x.est,x.cor,pt[0]+(+x.dx||0)*A.esc,pt[1]+(+x.dy||0)*A.esc,'centro','extra'+i,8,x.larg,x.vz)});
@@ -989,10 +1004,10 @@ function fichaHTML0(p){
   // estampas (vermelho): um quadro por estampa, com tipo, tamanho e localização
   const caixa=(x,top,w,it,ih0=110)=>{const lt=String(O(it.id,'loc',it.loc||'')).replace(/\(ARTE COM /gi,'(ARTE '),semTam=/\(ARTE /i.test(lt),tamD=semTam?String(O(it.id,'tam','')):O(it.id,'tam',it.tam||(it.cm?fmtCm(it.cm):tamTxt(it.chave))),ih=Math.min(ih0,it.ihP||91),cpl=Math.floor((w-8)/6.4);
     const tt=String(O(it.id,'tam','')),nt=tt.includes('\n')?tt.split('\n').length:1;
-    const corT=p.deg&&p.deg.on?'COR: DEGRADÊ '+degCores(p).join(' > '):'COR: '+String(it.cor||''),tamV='TAMANHO: '+String(tamD||''),dl=nLinhas(corT.toUpperCase(),w-14,'10.5px Arial')+1+nLinhas(tamV.toUpperCase(),w-14,'10.5px Arial');
+    const corT=p.deg&&p.deg.on?'COR: DEGRADÊ '+degCores(p).join(' > '):'COR: '+(/^SEM COR$/i.test(String(it.cor||''))?'ILUSTRADA':String(it.cor||'')),tamV='TAMANHO: '+String(tamD||''),dl=nLinhas(corT.toUpperCase(),w-14,'10.5px Arial')+1+nLinhas(tamV.toUpperCase(),w-14,'10.5px Arial');
     const hh=(it.titulo?18:0)+ih+12+dl*14+10+(lt?nLinhas(lt.toUpperCase(),w-12,'bold 10px Arial')*13+11:12);
     const html=ab(x,top,w,null,'cx',`${it.titulo?`<div class="vm" style="padding:3px 2px 0">${esc(it.titulo)}</div>`:''}<div class="im" style="height:${ih}px"><img src="${pretoURL(it.chave)}" alt=""></div>
-      <div class="dd"><div>COR: ${ed(`b:${it.id}.cor`,O(it.id,'cor',p.deg&&p.deg.on?`DEGRADÊ ${degCores(p).map(c=>String(c).toUpperCase()).join(' > ')}`:String(it.cor).toUpperCase()))}</div><div>TIPO: ${ed(`b:${it.id}.tipo`,it.tipo||'ESTAMPA')}</div><div>TAMANHO: ${ed(`b:${it.id}.tam`,tamD)}</div></div><div class="vm lc ed" contenteditable="true" data-c="b:${it.id}.loc">${esc(lt)}</div>`);
+      <div class="dd"><div>COR: ${ed(`b:${it.id}.cor`,O(it.id,'cor',p.deg&&p.deg.on?`DEGRADÊ ${degCores(p).map(c=>String(c).toUpperCase()).join(' > ')}`:(/^SEM COR$/i.test(String(it.cor||''))?'ILUSTRADA':String(it.cor).toUpperCase())))}</div><div>TIPO: ${ed(`b:${it.id}.tipo`,it.tipo||'ESTAMPA')}</div><div>TAMANHO: ${ed(`b:${it.id}.tam`,tamD)}</div></div><div class="vm lc ed" contenteditable="true" data-c="b:${it.id}.loc">${esc(lt)}</div>`);
     return {html,hh};
   };
   const coluna=(x,w,itens,lado,limite=780,ini=194)=>{
@@ -1079,7 +1094,7 @@ function fichaPNG(raiz,K=3){
   return c;
 }
 function descricaoPeca(q){const tg=String(q.ting||'').split('/')[0].trim(),f=q.fr&&q.fr.est?q.fr:(q.co&&q.co.est?q.co:null);
-  const cor=f?(/ORIGINAL|ILUSTRAD/i.test(f.cor||'')?'ILUSTRADA':String(f.cor||'').split('/')[0].trim()):'';
+  const cor=f?(/ORIGINAL|ILUSTRAD|^SEM COR$/i.test(f.cor||'')?'ILUSTRADA':String(f.cor||'').split('/')[0].trim()):'';
   return [ART[q.artigo]?ART[q.artigo].nome:'',tg,f?nomeEst(f.est):'',cor].filter(Boolean).join(' ').toUpperCase()}
 const nomeFicha=raiz=>{if(raiz&&raiz.id==='mapa')return ('MAPA - '+(mapa.nome||'SEM NOME')).toUpperCase().replace(/[\\/:*?"<>|]+/g,' ').trim()+'.png';const q=pecaDe(raiz)||P;return (([q.ref,descricaoPeca(q)].filter(Boolean).join(' - '))||'FICHA').replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').trim()+'.png'};
 async function salvarFichaPNG(raiz,destino){if(!raiz)return;if(pecaDe(raiz)===P)salvar(true);document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
@@ -1092,9 +1107,10 @@ async function salvarFichaPNG(raiz,destino){if(!raiz)return;if(pecaDe(raiz)===P)
 
 
 // ---------- biblioteca de fichas e mapas (guardadas no aparelho, com espaço grande) ----------
-const IDB={p:null,abrir(){return this.p||(this.p=new Promise((ok,er)=>{const r=indexedDB.open('estudio-santacosta',2);r.onupgradeneeded=()=>{const d=r.result;for(const n of['fichas','mapas','imgs'])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)}))},
+window.__IDB=null;const IDB={p:null,abrir(){return this.p||(this.p=new Promise((ok,er)=>{const r=indexedDB.open('jottas-aline',2);r.onupgradeneeded=()=>{const d=r.result;for(const n of['fichas','mapas','imgs'])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)}))},
   async op(st,modo,fn){const d=await this.abrir();return new Promise((ok,er)=>{const t=d.transaction(st,modo),r=fn(t.objectStore(st));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>er(t.error)})},
   put(st,v){return this.op(st,'readwrite',s=>s.put(v))},get(st,id){return this.op(st,'readonly',s=>s.get(id))},del(st,id){return this.op(st,'readwrite',s=>s.delete(id))},todos(st){return this.op(st,'readonly',s=>s.getAll())}};
+window.__IDB=IDB;
 const dataBR=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
 /* peça do pedido que virou salva: se já existe a mesma peça (mesma REF + descrição), atualiza aquela; senão vira peça nova */
 function fixarRascunho(q){delete q.rascunho;const ch=chavePeca(q);const o=pecas.find(p=>p!==q&&!p.rascunho&&chavePeca(p)===ch);
@@ -1140,7 +1156,7 @@ async function guardarMapa(avisar){try{const nome=(mapa.nome||'MAPA').toUpperCas
 /* ---------- levar a Biblioteca de um endereço para outro: Exportar tudo / Importar ---------- */
 async function exportarTudo(){
   try{
-    const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('sc_'))ls[k]=localStorage.getItem(k)}
+    const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('al_'))ls[k]=localStorage.getItem(k)}
     const idb={};for(const n of['fichas','mapas','imgs'])idb[n]=(await IDB.todos(n))||[];
     const arq={app:'estudio-santacosta',versao:VERSAO,data:new Date().toISOString(),ls,idb};
     const blob=new Blob([JSON.stringify(arq)],{type:'application/json'});
@@ -1157,18 +1173,19 @@ function mesclarDados(a,b){
   if(typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){
     for(const k of Object.keys(b))a[k]=(k in a)?mesclarDados(a[k],b[k]):b[k];return a}
   return a}
-async function importarTudo(arq){
-  let d;try{d=JSON.parse(await arq.text())}catch(e){d=null}
+async function importarTudo(arq){let d;try{d=JSON.parse(await arq.text())}catch(e){d=null}return importarDados(d,false)}
+async function importarDados(d,migracao){
+  if(d&&d.ls){const l2={};for(const k in d.ls)l2[k.replace(/^sc_/,'al_')]=d.ls[k];d.ls=l2}
   if(!d||d.app!=='estudio-santacosta'||!d.ls||!d.idb){toast('Este arquivo não é uma Biblioteca exportada do Estúdio');return}
   const JUNTAR=['pecas','ups','artx','estinfo','medidas','linhas','cores2'],r={pecas:0,fichas:0,mapas:0,imagens:0};
   try{
     const saida={};
     for(const k of Object.keys(d.ls)){
-      if(!k.startsWith('sc_')||k==='sc_corMig1')continue;const nome=k.slice(3);let novo;try{novo=JSON.parse(d.ls[k])}catch(e){continue}
+      if(!k.startsWith('al_')||k==='al_corMig1')continue;const nome=k.slice(3);let novo;try{novo=JSON.parse(d.ls[k])}catch(e){continue}
       const atualTxt=localStorage.getItem(k);
       if(!JUNTAR.includes(nome)){if(atualTxt===null)saida[k]=d.ls[k];continue}
       let atual=null;try{atual=JSON.parse(atualTxt)}catch(e){}
-      if(nome==='linhas'&&!d.ls.sc_linMig2&&novo)for(const a in novo){const o=novo[a];for(const kk in o){const v=o[kk];if(/^b/.test(kk)&&Array.isArray(v)&&v[0]>=790&&v[0]<=1040&&v[1]>=255&&v[1]<=600)o[kk]=[v[0]+60,v[1]+13]}} /* cópia de antes da v68: setas das costas vão para o lugar novo */
+      if(nome==='linhas'&&!d.ls.al_linMig2&&novo)for(const a in novo){const o=novo[a];for(const kk in o){const v=o[kk];if(/^b/.test(kk)&&Array.isArray(v)&&v[0]>=790&&v[0]<=1040&&v[1]>=255&&v[1]<=600)o[kk]=[v[0]+60,v[1]+13]}} /* cópia de antes da v68: setas das costas vão para o lugar novo */
       if(nome==='pecas'&&Array.isArray(novo)){const ids=new Set((Array.isArray(atual)?atual:[]).map(x=>x.id));r.pecas=novo.filter(x=>x&&!x.rascunho&&!ids.has(x.id)).length}
       saida[k]=JSON.stringify(mesclarDados(atual,novo))}
     for(const k of Object.keys(saida))localStorage.setItem(k,saida[k]);
@@ -1181,8 +1198,10 @@ async function importarTudo(arq){
         if(porId.has(x.id)){if(st==='imgs')continue;x.id=x.id+'-i'+Date.now().toString(36)+Math.floor(Math.random()*1000)}
         await IDB.put(st,x);porId.add(x.id);jaTem.add(c);if(st==='fichas')r.fichas++;else if(st==='mapas')r.mapas++;else r.imagens++}}
   }catch(e){toast('Não consegui importar tudo. O que já estava salvo continua aqui.');return}
-  try{sessionStorage.setItem('sc_msg','Importado: '+r.pecas+' peça(s), '+r.fichas+' ficha(s), '+r.mapas+' mapa(s). O que já existia foi mantido.')}catch(e){}
+  try{sessionStorage.setItem('al_msg','Importado: '+r.pecas+' peça(s), '+r.fichas+' ficha(s), '+r.mapas+' mapa(s). O que já existia foi mantido.')}catch(e){}
+  if(window.NUVEM&&NUVEM.on)await NUVEM.depoisDeImportar(migracao);
   location.reload()}
+window.__importarDados=importarDados;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dados]');if(!b)return;
   if(b.dataset.dados==='exp'){exportarTudo();return}
   const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.style.display='none';document.body.appendChild(i);
@@ -1212,7 +1231,7 @@ function ir(t,voltando){
   $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t||(b.hasAttribute('data-bib')&&naBib)));
   if(naBib){const sec=$('#t-'+t);let sn=sec.querySelector('.subnav');if(!sn){sn=document.createElement('div');sn.className='subnav naoimprime';sec.prepend(sn);
       }
-    sn.innerHTML=BIB.map(([k,n])=>`<button data-t="${k}" class="${k===t?'on':''}">${n}</button>`).join('')+'<button data-dados="exp" style="margin-left:auto">Exportar tudo</button><button data-dados="imp">Importar</button>'}
+    sn.innerHTML=BIB.map(([k,n])=>`<button data-t="${k}" class="${k===t?'on':''}">${n}</button>`).join('')+'<button data-dados="exp" style="margin-left:auto">Exportar tudo</button><button data-dados="imp">Importar</button>'+(window.NUVEM&&NUVEM.email==='jottap1605@gmail.com'?'<button data-nv="acesso">Acesso</button>':'')+'<button data-nv="sair" title="'+(window.NUVEM?NUVEM.email:'')+'">Sair</button>'}
   $$('.tela').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
   if(t==='ficha')$('#ficha').innerHTML=fichaHTML(P);
   if(t==='mapa'){$('#m-nome').value=mapa.nome;$('#m-texto').value=mapa.texto;$('#m-lado').value=mapa.lado;$('#mapa').innerHTML=mapaHTML();listarMapa()}
@@ -1488,7 +1507,7 @@ $('#mk-lista').addEventListener('click',e=>{const b=e.target.closest('[data-mdv]
 function redesenharMed(id){const c=[...document.querySelectorAll('[data-mkmedc]')].find(x=>x.dataset.mkmedc===id);if(c)c.innerHTML=mdCorpo(id)}
 
 // ---------- mockups (artigos) ----------
-function salvarArtx(){try{localStorage.setItem('sc_artx',JSON.stringify(ARTX));gravar('x',0);return true}catch(e){toast('Foto grande demais para guardar neste aparelho');return false}}
+function salvarArtx(){try{localStorage.setItem('al_artx',JSON.stringify(ARTX));gravar('x',0);return true}catch(e){toast('Foto grande demais para guardar neste aparelho');return false}}
 let mkAba='n';
 function abaMockups(a){mkAba=a;$('#mk-aba-n').className=a==='n'?'btn':'btn claro';$('#mk-aba-d').className=a==='d'?'btn':'btn claro';$('#mk-novo').textContent=a==='d'?'+ Novo produto diferenciado':'+ Novo mockup';$('#mk-aviso-d').hidden=a!=='d';$('#mk-aviso-n').hidden=a==='d';listarMockups()}
 function listarMockups(){const q=semAcento($('#mk-busca').value||'').trim(),dif=mkAba==='d';$('#mk-padrao').hidden=dif;
@@ -1545,7 +1564,7 @@ function linPrep(){const fr=linImg('frente'),co=linImg('costas'),k=artAberto,a=A
   if(fr){LIN_G.frente=(!artImgs.frente&&a.fr&&a.fr.lado)?{...a.fr}:(()=>{const g=medirPNG(cv(fr),peito,ehSemManga(nome));return {cx:g.cx,gola:g.gola,ombro:g.ombro,lado:g.lado,barra:g.barra,ladoB:g.sem?g.ladoB:undefined}})();
     const f=LIN_G.frente;if(f.ombro==null)f.ombro=Math.max(0,f.gola-60);if(f.barra==null)f.barra=(fr.naturalHeight||fr.height)-5}
   if(co){LIN_G.costas=(!artImgs.costas&&a.co&&a.co.gola!=null)?{...a.co}:(()=>{const g=medirPNG(cv(co),peito);return {cx:g.cx,gola:g.gola}})()}
-  $('#da-lin').hidden=false;$('#da-lin-fco').hidden=!co;linDesenhar()}
+  $('#da-lin').hidden=true;$('#da-lin-fco').hidden=!co;linDesenhar()} /* as linhas saíram da tela: a localização agora se ajusta na aba Peça (retângulos); o site continua achando a peça sozinho */
 function linDesenhar(){if(!LIN_G)return;for(const l of['frente','costas']){const im=linImg(l),c=$('#da-lin-'+l),G=LIN_G[l];if(!im||!G||!c)continue;
   const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,larg=Math.min(LIN_G.costas&&l==='frente'||l==='costas'?220:300,(c.parentElement.parentElement.clientWidth||300)-10),esc=larg/W,dpr=devicePixelRatio||1;
   c.style.width=larg+'px';c.style.height=Math.round(H*esc)+'px';c.width=Math.round(larg*dpr);c.height=Math.round(H*esc*dpr);c._esc=esc;c._l=l;
@@ -1566,6 +1585,62 @@ function linDesenhar(){if(!LIN_G)return;for(const l of['frente','costas']){const
   const fim=()=>{arr=null};
   for(const l of['frente','costas']){const c=$('#da-lin-'+l);c.addEventListener('pointerdown',ini);c.addEventListener('pointermove',mov);c.addEventListener('pointerup',fim);c.addEventListener('pointercancel',fim)}}
 $('#da-peito-cm').addEventListener('input',()=>{LIN_M=true});
+/* ---------- onde ficam as estampas (aba Peça): retângulos sobre o mockup + grade de 1 cm ----------
+   FRONTAL = estampa de 26 cm (define a escala); MINI, CARIMBO, SEREIA (barra) e NUCA só mudam de lugar.
+   Ao guardar, vira a "forma" do artigo (gola, ombro, lateral, barra) e vale para todas as peças, ficha e mapa (só o desenho). */
+let LOC=null;
+const LOC_FR=26,LOC_NOME={fr:'FRONTAL',mini:'MINI',car:'CARIMBO',bar:'SEREIA',nuca:'NUCA'};
+function locIni(k){const A=ART[k];if(!A)return null;const e=A.esc,aj=(A.ajY||0)*e,S={k,esc:e,esc0:e,b:{}};
+  const q={...novaPeca(),artigo:k,ting:'BRANCO',fr:{est:'',pos:'frontal',cor:'BRANCO',dist:A.frontal},co:{est:EST['sereia-santacosta']?'sereia-santacosta':'',pos:'nuca',cor:'BRANCO',dist:A.nuca},barra:'sereia',carimbo:EST['brava-carimbo']?'brava-carimbo':'',extras:[]};
+  if(A.fr&&IMG[`${k}-frente-peca`]){S.b.fr={l:'frente',x:A.fr.cx,y:A.fr.gola+A.frontal*e+aj,w:LOC_FR,h:12,a:'topo'};
+    S.b.mini={l:'frente',x:A.fr.cx+(A.miniDx!=null?A.miniDx:miniLado(A)*e),y:A.fr.ombro+A.mini[0]*e+aj,w:8,h:8,a:'centro'};
+    const fe=posicoes(q,'frente'),c=fe.find(z=>z.papel==='carimbo'),b=fe.find(z=>z.papel==='barra');
+    if(c)S.b.car={l:'frente',x:c.x+c.w/2,y:c.y,w:c.w/e,h:c.h/e,a:'topo',so:'y'};
+    if(b)S.b.bar={l:'frente',x:b.x+b.w,y:b.y+b.h,w:Math.max(2,b.w/e),h:Math.max(2,b.h/e),a:'barra'}}
+  if(A.co&&IMG[`${k}-costas-peca`]){const z=posicoes(q,'costas').find(z=>z.papel==='costas');S.b.nuca={l:'costas',x:z?z.x+z.w/2:A.co.cx,y:z?z.y:A.co.gola+A.nuca*e,w:z?z.w/e:8,h:z?z.h/e:2,a:'topo'}}
+  return Object.keys(S.b).length?S:null}
+function locRet(b){const e=LOC.esc,w=b.w*e,h=b.h*e;return b.a==='centro'?[b.x-w/2,b.y-h/2,w,h]:b.a==='barra'?[b.x-w,b.y-h,w,h]:[b.x-w/2,b.y,w,h]}
+function locDesenhar(){if(!LOC)return;const k=LOC.k,wrap=$('#dlg-loc .loc-wrap'),duas=!!(LOC.b.nuca&&LOC.b.fr);
+  for(const l of['frente','costas']){const c=$('#dl-'+l),im=IMG[`${k}-${l}-peca`],cab=IMG[`${k}-${l}-cabide`],tem=Object.values(LOC.b).some(b=>b.l===l);$('#dl-f'+(l==='frente'?'fr':'co')).hidden=!tem;if(!tem||!im)continue;
+    const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,ww=(wrap.clientWidth||320)-4,larg=Math.min(duas&&ww>=530?(ww-10)/2:ww,460*W/H,460),esc=larg/W,dpr=devicePixelRatio||1;
+    c.style.width=larg+'px';c.style.height=Math.round(H*esc)+'px';c.width=Math.round(larg*dpr);c.height=Math.round(H*esc*dpr);c._esc=esc;c._l=l;
+    const x=c.getContext('2d');x.setTransform(dpr*esc,0,0,dpr*esc,0,0);x.clearRect(0,0,W,H);x.drawImage(im,0,0,W,H);if(cab)x.drawImage(cab,0,0,W,H);
+    /* grade: 1 cm, mais forte a cada 5 cm, a partir do meio da peça e do topo da FRONTAL (ou da NUCA) */
+    const e=LOC.esc,ref=l==='frente'?LOC.b.fr:LOC.b.nuca,ox=ref?ref.x:W/2,oy=ref?ref.y:0,lw=1/esc;
+    if(e*esc>=3){x.lineWidth=lw;for(let i=Math.floor(-ox/e);i<=(W-ox)/e;i++){x.strokeStyle=i%5?'rgba(20,20,40,.10)':'rgba(20,20,40,.28)';x.beginPath();x.moveTo(ox+i*e,0);x.lineTo(ox+i*e,H);x.stroke()}
+      for(let j=Math.floor(-oy/e);j<=(H-oy)/e;j++){x.strokeStyle=j%5?'rgba(20,20,40,.10)':'rgba(20,20,40,.28)';x.beginPath();x.moveTo(0,oy+j*e);x.lineTo(W,oy+j*e);x.stroke()}}
+    x.strokeStyle='rgba(31,111,209,.7)';x.setLineDash([6/esc,4/esc]);x.lineWidth=1.5/esc;x.beginPath();x.moveTo(ox,0);x.lineTo(ox,H);x.stroke();x.setLineDash([]); /* meio da peça */
+    const fs=11/esc;x.font=`700 ${fs}px Jost,sans-serif`;
+    for(const[n,b]of Object.entries(LOC.b)){if(b.l!==l)continue;const[rx,ry,rw,rh]=locRet(b);
+      x.fillStyle='rgba(214,31,31,.16)';x.fillRect(rx,ry,rw,rh);x.strokeStyle='#d61f1f';x.lineWidth=2/esc;x.strokeRect(rx,ry,rw,rh);
+      x.fillStyle='#d61f1f';const t=LOC_NOME[n],tw=x.measureText(t).width;x.fillText(t,Math.max(0,Math.min(W-tw,rx)),ry>fs*1.4?ry-fs*.35:ry+rh+fs*1.1);
+      if(n==='fr'){const s=16/esc;x.fillRect(rx+rw-s/2,ry+rh-s/2,s,s)}}}
+  $('#dl-esc').textContent=LOC.b.fr?`Escala: a FRONTAL está com ${String(LOC_FR).replace('.',',')} cm. A peça fica com uns ${Math.round(2*((ART[k].fr.lado||0)-ART[k].fr.cx)/LOC.esc)} cm de peito no desenho.`:''}
+function abrirLoc(){if(!P||!ART[P.artigo]){toast('Escolha um artigo primeiro');return}LOC=locIni(P.artigo);if(!LOC){toast('Este artigo ainda não tem foto do mockup');return}
+  $('#dl-tit').textContent='Onde ficam as estampas · '+(ART[P.artigo].nome||'');$('#dlg-loc').showModal();requestAnimationFrame(locDesenhar)}
+$('#b-loc').onclick=abrirLoc;
+addEventListener('resize',()=>{if($('#dlg-loc').open)locDesenhar()});
+{let ar=null;const pos=(c,e)=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/c._esc,(e.clientY-r.top)/c._esc]};
+  const ini=e=>{const c=e.target;if(!c._l||!LOC)return;const[px,py]=pos(c,e),tol=10/c._esc;let hit=null;
+    const fr=LOC.b.fr;if(fr&&c._l==='frente'){const[rx,ry,rw,rh]=locRet(fr);if(Math.abs(px-(rx+rw))<tol*1.8&&Math.abs(py-(ry+rh))<tol*1.8)hit={n:'fr',tam:1,w0:fr.w*LOC.esc,px,py,e0:LOC.esc}}
+    if(!hit)for(const n of['car','mini','bar','nuca','fr']){const b=LOC.b[n];if(!b||b.l!==c._l)continue;const[rx,ry,rw,rh]=locRet(b);if(px>=rx-tol&&px<=rx+rw+tol&&py>=ry-tol&&py<=ry+rh+tol){hit={n,px,py,x0:b.x,y0:b.y};break}}
+    if(!hit)return;ar={c,...hit};c.setPointerCapture(e.pointerId);e.preventDefault()};
+  const mov=e=>{if(!ar)return;const[px,py]=pos(ar.c,e),b=LOC.b[ar.n],im=IMG[`${LOC.k}-${ar.c._l}-peca`],W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;
+    if(ar.tam){const w=Math.max(30,Math.min(W,ar.w0+2*(px-ar.px)));LOC.esc=w/LOC_FR}
+    else{const ox=b.x,nx=Math.round(Math.max(0,Math.min(W,ar.x0+px-ar.px))),ny=Math.round(Math.max(0,Math.min(H,ar.y0+py-ar.py)));if(b.so!=='y')b.x=nx;b.y=ny;
+      if(ar.n==='fr'&&LOC.b.car){LOC.b.car.x+=b.x-ox}} /* o carimbo fica sempre no meio, junto com a frontal */
+    locDesenhar()};
+  const fim=()=>{ar=null};
+  for(const l of['frente','costas']){const c=$('#dl-'+l);c.addEventListener('pointerdown',ini);c.addEventListener('pointermove',mov);c.addEventListener('pointerup',fim);c.addEventListener('pointercancel',fim)}}
+$('#dlg-loc').addEventListener('close',()=>{const S=LOC;LOC=null;if(!S||$('#dlg-loc').returnValue!=='ok')return;const k=S.k,A=ART[k];if(!A)return;
+  const x=ARTX[k]=ARTX[k]||{};if(!x.nome)x.nome=A.nome;const e=S.esc,aj=(A.ajY||0)*e,B=S.b;x.esc=e;
+  if(B.fr){const f={...A.fr},cx=B.fr.x;f.cx=cx;f.gola=Math.round(B.fr.y-A.frontal*e-aj);
+    if(B.mini){f.ombro=Math.round(B.mini.y-A.mini[0]*e-aj);x.miniDx=Math.round(Math.abs(B.mini.x-cx))}
+    if(B.car)x.carCos=Math.round(B.car.y-(CAR.dist===''||CAR.dist==null?2:+CAR.dist)*e);
+    if(B.bar){f.ladoB=Math.round(B.bar.x+3.5*e);f.barra=Math.round(B.bar.y+3.5*e)}
+    x.geoFr=f;x.peito=Math.round(2*(f.lado-cx)/e*2)/2}
+  if(B.nuca)x.geoCo={...A.co,cx:B.nuca.x,gola:Math.round(B.nuca.y-A.nuca*e)};
+  x.geoV2=1;x.geoV3=1;x.locV=1;if(!salvarArtx())return;aplicarArtx();for(const k2 in miniCache)delete miniCache[k2];vistaCache.clear();atualizarTudo();toast('Guardado: vale para todas as peças deste artigo')});
 const ehSemManga=n=>{n=String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();return /regata|nadador|alca|\bfio\b|ribana|friso|machao|cavad/.test(n)&&!/manga/.test(n)};
 function medirPNG(c,peitoCm,semManga){ // acha gola, ombro, lados e barra numa foto de peça com fundo transparente
   const x=c.getContext('2d'),W=c.width,H=c.height,d=x.getImageData(0,0,W,H).data,op=(i,j)=>d[(j*W+i)*4+3]>40;
@@ -2160,20 +2235,241 @@ function migrar(q){if(!q)return q;const up=v=>v?(/ORIGINAL/i.test(String(v))?'SE
   ['fr','co'].forEach(k=>{if(q[k])q[k].cor=up(q[k].cor)});q.sereiaCor=up(q.sereiaCor);q.carimboCor=up(q.carimboCor);(q.extras||[]).forEach(x=>x.cor=up(x.cor));q.barraCor=up(q.barraCor);if(q.corTodas)q.corTodas=up(q.corTodas);
   if(q.ting&&!cores.ting.some(c=>c.n===q.ting)){const c=acharCor('ting',q.ting);q.ting=c?c.n:up(q.ting)}return q}
 P=migrar(P);pecas.forEach(migrar);
-{let m=false;for(const k in INFO)if(INFO[k]&&/ORIGINAL/i.test(String(INFO[k].cor||''))){INFO[k].cor='SEM COR';m=true}if(m)try{localStorage.setItem('sc_estinfo',JSON.stringify(INFO))}catch(e){}}
-if(!localStorage.getItem('sc_corMig1')){ // cores de tingimento: só COR + CÓDIGOS (sem nome fantasia)
+{let m=false;for(const k in INFO)if(INFO[k]&&/ORIGINAL/i.test(String(INFO[k].cor||''))){INFO[k].cor='SEM COR';m=true}if(m)try{localStorage.setItem('al_estinfo',JSON.stringify(INFO))}catch(e){}}
+if(!localStorage.getItem('al_corMig1')){ // cores de tingimento: só COR + CÓDIGOS (sem nome fantasia)
   const usados=new Set(cores.ting.map(c=>c.n));
   for(const c of cores.ting){const tk=String(c.n).split(/\s+/);const f=FAMS.find(([a])=>a===tk[0]);if(!f)continue;tk.shift();
     let i=tk.length;while(i>0&&(/\d/.test(tk[i-1])||tk[i-1]==='/'))i--;const cod=tk.slice(i).join(' '),fant=tk.slice(0,i).join(' ');
     let novo=cod?f[1]+' '+cod:f[1]+(fant?' '+fant:'');if(usados.has(novo)&&novo!==c.n)novo=[f[1],fant,cod].filter(Boolean).join(' ');
     if(novo!==c.n){const velho=c.n;usados.delete(velho);usados.add(novo);c.al=fant;c.n=novo;trocarNomeCor('ting',velho,novo)}}
-  gravar('cores2',cores);localStorage.setItem('sc_corMig1','1')}
+  gravar('cores2',cores);localStorage.setItem('al_corMig1','1')}
 // linhas da ficha: o jeito que ele ajusta vira o padrão daquele artigo
 for(const q of[...pecas,P])if(q&&q.pts&&Object.keys(q.pts).length){LIN[q.artigo]=Object.assign(LIN[q.artigo]||{},q.pts);delete q.pts}
 gravar('linhas',LIN);gravar('atual',P);gravar('pecas',pecas);
 montarForm();desenharExtras();preencher();
-preparar().then(()=>{try{const U=ART['camiseta-unissex'].costura;const fix=q=>{if(q&&q.artigo&&q.artigo!=='camiseta-unissex'&&ART[q.artigo]&&q.costura===U&&ART[q.artigo].costura!==U){q.costura=ART[q.artigo].costura||'';return 1}};let n=0;pecas.forEach(q=>{n+=fix(q)||0});if(n)gravar('pecas',pecas);if(fix(P))gravar('atual',P)}catch(e){}if(!ler('miniPadrao',null))guardarMiniPadrao();preencher();pintarEditor();ir(location.hash.slice(1)||'peca');try{const m=sessionStorage.getItem('sc_msg');if(m){sessionStorage.removeItem('sc_msg');ir('salvas');toast(m);clearTimeout(toast.t);toast.t=setTimeout(()=>{$('#toast').style.opacity=0},8000)}}catch(e){}});
+preparar().then(()=>{try{const U=ART['camiseta-unissex'].costura;const fix=q=>{if(q&&q.artigo&&q.artigo!=='camiseta-unissex'&&ART[q.artigo]&&q.costura===U&&ART[q.artigo].costura!==U){q.costura=ART[q.artigo].costura||'';return 1}};let n=0;pecas.forEach(q=>{n+=fix(q)||0});if(n)gravar('pecas',pecas);if(fix(P))gravar('atual',P)}catch(e){}if(!ler('miniPadrao',null))guardarMiniPadrao();preencher();pintarEditor();ir(location.hash.slice(1)||'peca');window.__pronto&&window.__pronto();try{const m=sessionStorage.getItem('al_msg');if(m){sessionStorage.removeItem('al_msg');ir('salvas');toast(m);clearTimeout(toast.t);toast.t=setTimeout(()=>{$('#toast').style.opacity=0},8000)}}catch(e){}});
+window.__base={artx:Object.keys(ART0),medidas:MED0.map(m=>m.id),estinfo:Object.keys(EST),cores2:[...TING0.map(c=>'ting~'+c[0]),...PANT0.map(c=>'pant~'+c[0])]};
 }
+</script>
+<script>
+/* ===== NUVEM: login Google + dados na nuvem (Firebase) + imagens (Cloudinary) =====
+   Como funciona (02/12/2026):
+   - Antes do site abrir, pede o login. Só entra quem está liberado (lista em /acesso, cuidada pelo dono).
+   - Puxa da nuvem: padrões de todos (/p) + o que é de cada um (/u/<uid>) e grava no aparelho (chaves al_*).
+   - Depois abre o site normal. Cada vez que o site grava algo no aparelho, sobe para a nuvem.
+   - Padrão (estampas, mockups, cores, medidas): item novo vai para todos; mudar um que já existe vale só
+     para quem mudou (fica em /u/<uid>/meus) e antes aparece um aviso.
+*/
+(function(){
+const DONO='jottap1605@gmail.com';
+const FB={apiKey:"AIzaSyDyA5gp756quFg_8Bxa9YKtEob_rm1hqVU",authDomain:"jottas-aline.firebaseapp.com",databaseURL:"https://jottas-aline-default-rtdb.firebaseio.com",projectId:"jottas-aline",storageBucket:"jottas-aline.firebasestorage.app",messagingSenderId:"172618488125",appId:"1:172618488125:web:2feefd5f379f1bedd7cd54"};
+const CLD={nuvem:'wzjgmszm',preset:'jotta_site',pasta:'aline'};
+const PFX='al_';
+const COMP=['ups','estinfo','artx','medidas','cores2'];          /* de todos */
+const ITENS={pecas:'id',ups:'k',linhas:'obj',artx:'obj',medidas:'obj',estinfo:'obj',cores2:'cores'};
+const NAO_SOBE=new Set(['x']);
+const enc=s=>encodeURIComponent(String(s)).replace(/\./g,'%2E'),dec=s=>decodeURIComponent(s);
+const emailKey=e=>String(e||'').toLowerCase().replace(/\./g,',');
+const LS=Storage.prototype,setOrig=LS.setItem,remOrig=LS.removeItem;
+const lsSet=(k,v)=>setOrig.call(localStorage,k,v);
+const lsGet=k=>localStorage.getItem(k);
+const J=t=>{try{return JSON.parse(t)}catch(e){return null}};
+
+const N=window.NUVEM={padVal:{},on:false,uid:null,email:null,iniciando:true,migrando:false,pad:{},ok:new Set(),fila:Promise.resolve(),pendentes:0};
+let db=null,auth=null;
+
+/* ---------- tela de entrada ---------- */
+const tela=document.createElement('div');tela.id='nuvem-tela';
+tela.innerHTML=`<div class="nv-caixa"><img src="arquivos/logo-clara.png" alt="Jotta's Aline" width="564" height="311"><p id="nv-msg">Carregando…</p><button id="nv-entrar" hidden>Entrar com Google</button><button id="nv-sair" class="nv-claro" hidden>Sair</button><button id="nv-levar" hidden>Levar os dados deste aparelho para a nuvem</button><button id="nv-pular" class="nv-claro" hidden>Agora não</button><div id="nv-barra" hidden><i></i></div></div>`;
+const css=document.createElement('style');css.textContent=`#nuvem-tela{position:fixed;inset:0;z-index:9999;background:#17150f;display:flex;align-items:center;justify-content:center;padding:24px;font-family:Jost,system-ui,sans-serif}
+#nuvem-tela .nv-caixa{max-width:380px;width:100%;text-align:center;color:#f3f0ea}#nuvem-tela img{width:200px;height:auto;margin:0 auto 18px;display:block}
+#nuvem-tela p{font-size:16px;line-height:1.5;margin:0 0 16px;color:#d8d3c8}#nuvem-tela button{display:block;width:100%;min-height:48px;margin:8px 0;border-radius:999px;border:0;background:#f3f0ea;color:#17150f;font:600 16px Jost,system-ui,sans-serif;cursor:pointer}
+#nuvem-tela button.nv-claro{background:transparent;color:#f3f0ea;border:1px solid #6b665b}#nv-barra{height:8px;border-radius:4px;background:#3a362d;overflow:hidden;margin-top:12px}#nv-barra i{display:block;height:100%;width:0;background:#f3f0ea;transition:width .3s}
+#nuvem-tela [hidden]{display:none!important}
+#nv-aviso{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9998;background:#17150f;color:#f3f0ea;padding:8px 14px;border-radius:999px;font:500 13px Jost,system-ui,sans-serif;display:none}`;
+document.head.appendChild(css);document.body.appendChild(tela);
+const $n=id=>document.getElementById(id);
+const msg=t=>{$n('nv-msg').textContent=t};
+const mostra=(...ids)=>{for(const id of['nv-entrar','nv-sair','nv-levar','nv-pular','nv-barra'])$n(id).hidden=!ids.includes(id)};
+const barra=f=>{$n('nv-barra').hidden=false;$n('nv-barra').firstChild.style.width=Math.round(f*100)+'%'};
+const aviso=document.createElement('div');aviso.id='nv-aviso';document.body.appendChild(aviso);
+function avisar(t,ms){aviso.textContent=t;aviso.style.display='block';clearTimeout(avisar.t);if(ms)avisar.t=setTimeout(()=>{aviso.style.display='none'},ms)}
+
+/* ---------- itens: transforma cada chave em lista de itens com id ---------- */
+function itens(k,v){const m={};if(v==null)return m;const t=ITENS[k];
+  if(t==='obj'){for(const id in v)m[id]=JSON.stringify(v[id])}
+  else if(t==='cores'){for(const tipo of['ting','pant'])for(const c of(v[tipo]||[]))m[tipo+'~'+c.n]=JSON.stringify(c)}
+  else if(t){for(const x of(Array.isArray(v)?v:[]))if(x&&x[t]!=null)m[x[t]]=JSON.stringify(x)}
+  return m}
+function montar(k,m){const t=ITENS[k],vals=Object.entries(m);
+  if(t==='obj'){const o={};for(const[id,s]of vals){const x=J(s);if(x!==null)o[id]=x}return o}
+  if(t==='cores'){const o={ting:[],pant:[]};for(const[id,s]of vals){const i=id.indexOf('~'),tipo=id.slice(0,i),x=J(s);if(x&&o[tipo])o[tipo].push(x)}
+    for(const tipo in o)o[tipo].sort((a,b)=>String(a.n).localeCompare(String(b.n),'pt'));return o}
+  return vals.map(([,s])=>J(s)).filter(Boolean).sort((a,b)=>String(a[t]).localeCompare(String(b[t]),'pt',{numeric:true}))}
+function ehPadrao(k,id){if((N.pad[k]||new Set()).has(id))return true;const b=(window.__base||{})[k];return !!(b&&b.includes(id))}
+const nomeItem=(k,id,s)=>{const x=J(s)||{};return String(x.nome||x.n||id).toUpperCase()};
+
+/* ---------- gravar no aparelho → marcar para subir (e avisar antes de mudar um padrão) ---------- */
+const sujo=()=>new Set(J(lsGet('al__sujo'))||[]);
+function marcar(k){const s=sujo();s.add(k);lsSet('al__sujo',JSON.stringify([...s]));agendar()}
+LS.setItem=function(k,v){
+  if(this!==localStorage||!N.on||typeof k!=='string'||!k.startsWith(PFX))return setOrig.call(this,k,v);
+  const nome=k.slice(PFX.length);if(NAO_SOBE.has(nome))return setOrig.call(this,k,v);
+  if(COMP.includes(nome)){const antes=itens(nome,J(lsGet(k))),depois=itens(nome,J(v));
+    const mudou=[...new Set([...Object.keys(antes),...Object.keys(depois)])].filter(id=>antes[id]!==depois[id]&&ehPadrao(nome,id));
+    if(N.iniciando){ /* mudanças automáticas ao abrir: ficam só neste aparelho */
+      setOrig.call(this,k,v);const b=itens(nome,J(lsGet('al__b_'+nome)));for(const id of mudou){if(depois[id]!==undefined)b[id]=depois[id];else delete b[id]}
+      setOrig.call(this,'al__b_'+nome,JSON.stringify(montar(nome,b)));if(Object.keys(depois).some(id=>antes[id]!==depois[id]&&!ehPadrao(nome,id)))marcar(nome);return}
+    const novos=mudou.filter(id=>!N.ok.has(nome+'|'+id));
+    if(novos.length&&!N.migrando){const nomes=novos.slice(0,3).map(id=>nomeItem(nome,id,depois[id]||antes[id])).join(', ');
+      const ok=window.confirm('Você está mudando um padrão do site ('+nomes+(novos.length>3?'…':'')+').\n\nA mudança vale só na sua conta: as outras pessoas continuam vendo o padrão.\n\nContinuar?');
+      if(!ok){setTimeout(()=>location.reload(),30);return}
+      novos.forEach(id=>N.ok.add(nome+'|'+id))}}
+  setOrig.call(this,k,v);marcar(nome)};
+LS.removeItem=function(k){remOrig.call(this,k);if(this===localStorage&&N.on&&typeof k==='string'&&k.startsWith(PFX)&&!k.startsWith('al__'))marcar(k.slice(PFX.length))};
+
+/* ---------- subir ---------- */
+let tSubir=0;function agendar(){clearTimeout(tSubir);tSubir=setTimeout(()=>N.subir(),900)}
+async function subirChave(k){
+  const raw=lsGet(PFX+k),cur=J(raw),up={},u='u/'+N.uid;
+  if(ITENS[k]){const a=itens(k,J(lsGet('al__b_'+k))),b=itens(k,cur);
+    for(const id of new Set([...Object.keys(a),...Object.keys(b)])){if(a[id]===b[id])continue;
+      if(COMP.includes(k)){const semente=N.migrando&&!((N.padIni||{})[k]||new Set()).has(id);
+        if(!ehPadrao(k,id)||semente){if(b[id]!==undefined){up[`p/${k}/${enc(id)}`]=b[id];(N.pad[k]=N.pad[k]||new Set()).add(id);(N.padVal[k]=N.padVal[k]||{})[id]=b[id]}}
+        else if(N.migrando){/* já existe na nuvem: fica o da nuvem */}
+        else if(N.ok.has(k+'|'+id))up[`${u}/meus/${k}/${enc(id)}`]=b[id]===undefined?'{"__x":1}':((N.padVal[k]||{})[id]===b[id]?null:b[id]); /* igual ao padrão = sem cópia própria */
+        /* senão: mudança automática do site num padrão — fica só neste aparelho */}
+      else up[`${u}/i/${k}/${enc(id)}`]=b[id]!==undefined?b[id]:null}}
+  else up[`${u}/ls/${enc(k)}`]=raw;
+  if(Object.keys(up).length)await db.ref().update(up);
+  if(ITENS[k])lsSet('al__b_'+k,raw===null?'null':raw)}
+N.subir=function(){N.fila=N.fila.then(async()=>{if(!N.on||!navigator.onLine)return;const s=sujo();if(!s.size)return;
+  for(const k of[...s]){try{await subirChave(k);const s2=sujo();s2.delete(k);lsSet('al__sujo',JSON.stringify([...s2]))}catch(e){console.error('subir',k,e)}}}).catch(e=>console.error(e));return N.fila};
+
+/* imagens, fichas e mapas (IndexedDB) */
+const idbSujo=()=>J(lsGet('al__sujoIdb'))||[];
+function marcarIdb(st,id,op){const l=idbSujo().filter(x=>!(x.st===st&&x.id===id));l.push({st,id,op});lsSet('al__sujoIdb',JSON.stringify(l));agendarIdb()}
+let tIdb=0;function agendarIdb(){clearTimeout(tIdb);tIdb=setTimeout(()=>N.subirIdb(),600)}
+async function cloud(src,pasta){const f=new FormData();f.append('file',src);f.append('upload_preset',CLD.preset);f.append('folder',CLD.pasta+'/'+pasta);
+  const r=await fetch(`https://api.cloudinary.com/v1_1/${CLD.nuvem}/image/upload`,{method:'POST',body:f});const j=await r.json();if(!j.secure_url)throw new Error('cloudinary '+JSON.stringify(j.error||j));return j.secure_url}
+N.subirIdb=function(){N.fila=N.fila.then(async()=>{if(!N.on||!navigator.onLine)return;const IDB=window.__IDB,u='u/'+N.uid;
+  for(const x of idbSujo()){N.pendentes=idbSujo().length;try{
+    if(x.st==='imgs'){if(x.op==='del'){if(!ehPadrao('imgs',x.id))await db.ref(`${u}/meus/imgs/${enc(x.id)}`).remove()}
+      else{const v=await IDB.__get('imgs',x.id);if(v&&v.src){const url=v.src.startsWith('http')?v.src:await cloud(v.src,'imgs');
+        if(ehPadrao('imgs',x.id))await db.ref(`${u}/meus/imgs/${enc(x.id)}`).set(url);else{await db.ref(`p/imgs/${enc(x.id)}`).set(url);(N.pad.imgs=N.pad.imgs||new Set()).add(x.id)}
+        const m=J(lsGet('al__imgurl'))||{};m[x.id]=url;lsSet('al__imgurl',JSON.stringify(m))}}}
+    else if(x.st==='fichas'){if(x.op==='del')await db.ref().update({[`${u}/fi/${enc(x.id)}`]:null,[`${u}/fh/${enc(x.id)}`]:null});
+      else{const v=await IDB.__get('fichas',x.id);if(v){const {html,...meta}=v;await db.ref().update({[`${u}/fi/${enc(x.id)}`]:JSON.stringify(meta),[`${u}/fh/${enc(x.id)}`]:html||''})}}}
+    else if(x.st==='mapas'){if(x.op==='del')await db.ref(`${u}/ma/${enc(x.id)}`).remove();else{const v=await IDB.__get('mapas',x.id);if(v)await db.ref(`${u}/ma/${enc(x.id)}`).set(JSON.stringify(v))}}
+    lsSet('al__sujoIdb',JSON.stringify(idbSujo().filter(y=>!(y.st===x.st&&y.id===x.id&&y.op===x.op))))
+  }catch(e){console.error('subirIdb',x,e)}}N.pendentes=idbSujo().length}).catch(e=>console.error(e));return N.fila};
+N.esvaziar=async function(cb){for(let i=0;i<200;i++){await N.subir();await N.subirIdb();const n=idbSujo().length+sujo().size;if(cb)cb(n);if(!n)return true;if(!navigator.onLine)return false;await new Promise(r=>setTimeout(r,500))}return false};
+function ligarIdb(){const IDB=window.__IDB;if(!IDB||IDB.__ligado)return;IDB.__ligado=1;
+  IDB.__put=IDB.put.bind(IDB);IDB.__del=IDB.del.bind(IDB);IDB.__get=IDB.get.bind(IDB);
+  IDB.put=async function(st,v){const r=await IDB.__put(st,v);if(N.on&&v&&v.id!=null)marcarIdb(st,v.id,'put');return r};
+  IDB.del=async function(st,id){const r=await IDB.__del(st,id);if(N.on)marcarIdb(st,id,'del');return r}}
+
+/* ---------- puxar ---------- */
+function abrirIdb(){return new Promise((ok,er)=>{const r=indexedDB.open('jottas-aline',2);r.onupgradeneeded=()=>{const d=r.result;for(const n of['fichas','mapas','imgs'])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)})}
+function idbOp(d,st,modo,fn){return new Promise((ok,er)=>{const t=d.transaction(st,modo),r=fn(t.objectStore(st));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>er(t.error)})}
+const comTempo=(p,ms)=>Promise.race([p,new Promise((_,er)=>setTimeout(()=>er(new Error('tempo')),ms))]);
+async function puxar(){
+  const u='u/'+N.uid;msg('Trazendo os dados da nuvem…');
+  const [sp,su]=await comTempo(Promise.all([db.ref('p').once('value'),db.ref(u).child('ls').once('value').then(async ls=>({ls:ls.val(),i:(await db.ref(u+'/i').once('value')).val(),meus:(await db.ref(u+'/meus').once('value')).val(),fi:(await db.ref(u+'/fi').once('value')).val(),ma:(await db.ref(u+'/ma').once('value')).val(),mig:(await db.ref(u+'/migrou').once('value')).val()}))]),25000);
+  const P=sp.val()||{},S=su;N.migrou=!!S.mig;
+  const pendente=sujo();
+  /* padrões de todos + o que a pessoa mudou */
+  for(const k of COMP){const m={},pk=P[k]||{};N.pad[k]=new Set(Object.keys(pk).map(dec));
+    N.padVal[k]={};for(const e in pk){m[dec(e)]=pk[e];N.padVal[k][dec(e)]=pk[e]}const meus=(S.meus||{})[k]||{};
+    for(const e in meus){const id=dec(e),v=meus[e];if(v==='{"__x":1}')delete m[id];else m[id]=v}
+    lsSet('al__c_'+k,JSON.stringify(montar(k,m))); /* como está na nuvem */
+    if(pendente.has(k))continue;
+    if(Object.keys(m).length||lsGet(PFX+k)!==null){const val=JSON.stringify(montar(k,m));lsSet(PFX+k,val);lsSet('al__b_'+k,val)}}
+  N.pad.imgs=new Set(Object.keys(P.imgs||{}).map(dec));
+  /* o que é de cada um */
+  for(const k of Object.keys(ITENS).filter(k=>!COMP.includes(k))){if(pendente.has(k))continue;const it=(S.i||{})[k];if(!it&&lsGet(PFX+k)===null)continue;
+    const m={};for(const e in(it||{}))m[dec(e)]=it[e];const val=JSON.stringify(montar(k,m));lsSet(PFX+k,val);lsSet('al__b_'+k,val)}
+  for(const e in(S.ls||{})){const k=dec(e);if(!pendente.has(k)&&S.ls[e]!=null)lsSet(PFX+k,S.ls[e])}
+  /* imagens, fichas, mapas */
+  const d=await abrirIdb(),urls=J(lsGet('al__imgurl'))||{},imgs={};for(const e in(P.imgs||{}))imgs[dec(e)]=P.imgs[e];
+  const mi=(S.meus||{}).imgs||{};for(const e in mi)imgs[dec(e)]=mi[e];
+  const pendIdb=new Set(idbSujo().map(x=>x.st+'|'+x.id));
+  const baixar=Object.entries(imgs).filter(([id,url])=>urls[id]!==url&&!pendIdb.has('imgs|'+id));
+  let n=0;for(const[id,url]of baixar){msg('Trazendo imagens… '+(++n)+' de '+baixar.length);barra(n/baixar.length);
+    try{const b=await (await fetch(url)).blob();const src=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
+      await idbOp(d,'imgs','readwrite',s=>s.put({id,src}));urls[id]=url;lsSet('al__imgurl',JSON.stringify(urls))}catch(e){console.error('img',id,e)}}
+  const fi=S.fi||{},locais=new Set(await idbOp(d,'fichas','readonly',s=>s.getAllKeys()));
+  const faltam=Object.keys(fi).map(dec).filter(id=>!locais.has(id));n=0;
+  for(const id of faltam){msg('Trazendo fichas… '+(++n)+' de '+faltam.length);barra(n/faltam.length);
+    try{const h=(await db.ref(`${u}/fh/${enc(id)}`).once('value')).val();const meta=J(fi[enc(id)])||{};await idbOp(d,'fichas','readwrite',s=>s.put({...meta,id,html:h||''}))}catch(e){console.error('ficha',id,e)}}
+  for(const id of locais)if(!(enc(id)in fi)&&!pendIdb.has('fichas|'+id))await idbOp(d,'fichas','readwrite',s=>s.delete(id));
+  const ma=S.ma||{};for(const e in ma){const v=J(ma[e]);if(v)await idbOp(d,'mapas','readwrite',s=>s.put(v))}
+  const mloc=await idbOp(d,'mapas','readonly',s=>s.getAllKeys());for(const id of mloc)if(!(enc(id)in ma)&&!pendIdb.has('mapas|'+id))await idbOp(d,'mapas','readwrite',s=>s.delete(id));
+  d.close()}
+
+/* ---------- levar os dados deste aparelho (site antigo: sc_* + banco estudio-santacosta) ---------- */
+function temDadosAntigos(){const n=k=>{const v=J(lsGet('sc_'+k));return v?(Array.isArray(v)?v.length:Object.keys(v).length):0};return n('pecas')+n('ups')+n('artx')+n('estinfo')+n('medidas')>0}
+async function lerAntigos(){const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('sc_'))ls[k]=localStorage.getItem(k)}
+  const idb={fichas:[],mapas:[],imgs:[]};try{const d=await new Promise((ok,er)=>{const r=indexedDB.open('estudio-santacosta');r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)});
+    for(const st of Object.keys(idb))if(d.objectStoreNames.contains(st))idb[st]=await idbOp(d,st,'readonly',s=>s.getAll());d.close()}catch(e){}
+  return {app:'estudio-santacosta',ls,idb}}
+
+/* ---------- abrir o site ---------- */
+function abrirSite(){
+  const s=document.getElementById('principal');if(!s||s.dataset.foi)return;s.dataset.foi=1;
+  window.__pronto=()=>{setTimeout(()=>{N.iniciando=false;N.subir();N.subirIdb();
+    if(N.levarDepois){const d=N.levarDepois;N.levarDepois=null;N.padIni={};for(const k in N.pad)N.padIni[k]=new Set(N.pad[k]);N.migrando=true;
+    for(const k of COMP){lsSet('al__b_'+k,lsGet('al__c_'+k)||'null');marcar(k)} /* tudo o que está neste aparelho e não está na nuvem sobe */window.__importarDados&&window.__importarDados(d,true)}},1500)};
+  const n=document.createElement('script');n.textContent=s.textContent;document.body.appendChild(n);ligarIdb();
+  if(!N.levarDepois)tela.style.display='none';else msg('Juntando os dados…');
+  window.addEventListener('online',()=>{N.subir();N.subirIdb()});
+  setInterval(()=>{if(sujo().size||idbSujo().length){avisar(navigator.onLine?'Salvando na nuvem…':'Sem internet: salvo neste aparelho, sobe quando voltar')}else aviso.style.display='none'},2000)}
+
+async function entrou(user){
+  N.uid=user.uid;N.email=String(user.email||'').toLowerCase();
+  msg('Conferindo o acesso…');
+  let liberado=N.email===DONO;
+  if(!liberado){try{liberado=(await comTempo(db.ref('acesso/'+emailKey(N.email)).once('value'),15000)).val()===true}catch(e){liberado=lsGet('al__lib')===N.email}}
+  if(!liberado){msg('O e-mail '+N.email+' ainda não foi liberado. Peça ao João Pedro para liberar e entre de novo.');mostra('nv-sair');return}
+  lsSet('al__lib',N.email);
+  if(lsGet('al__dono')&&lsGet('al__dono')!==N.uid){ /* outra pessoa neste aparelho: limpa o que era da anterior */
+    for(const k of Object.keys(localStorage))if(k.startsWith(PFX))remOrig.call(localStorage,k);try{indexedDB.deleteDatabase('jottas-aline')}catch(e){}}
+  lsSet('al__dono',N.uid);N.on=true;
+  try{await puxar()}catch(e){console.error(e);if(!lsGet('al__b_artx')&&!lsGet(PFX+'atual')){msg('Não consegui falar com a nuvem. Confira a internet e tente de novo.');mostra('nv-sair');return}avisar('Sem internet: abrindo o que está neste aparelho',5000)}
+  if(!lsGet('al__levou')&&temDadosAntigos()){ /* pergunta em cada aparelho que tem o site antigo */
+    msg('Este aparelho tem peças, fichas, estampas e mockups do site antigo. Quer levar tudo para a sua conta na nuvem? Nada é apagado daqui.');mostra('nv-levar','nv-pular');
+    $n('nv-levar').onclick=async()=>{mostra('nv-barra');msg('Juntando os dados…');N.levarDepois=await lerAntigos();abrirSite()};
+    $n('nv-pular').onclick=()=>{lsSet('al__levou','pulou');abrirSite()};return}
+  abrirSite()}
+
+/* chamado pelo site depois de importar: espera subir tudo e marca que já levou */
+N.depoisDeImportar=async function(migracao){tela.style.display='flex';mostra('nv-barra');msg('Subindo para a nuvem…');
+  const ok=await N.esvaziar(n=>{msg('Subindo para a nuvem… faltam '+n);});
+  if(migracao&&ok){lsSet('al__levou',String(Date.now()));await db.ref('u/'+N.uid+'/migrou').set(Date.now())}N.migrando=false;
+  msg(ok?'Pronto! Tudo está na nuvem.':'Parte ficou neste aparelho e sobe quando a internet voltar.')}
+
+N.sair=async function(){if((sujo().size||idbSujo().length)&&!confirm('Ainda tem coisa subindo para a nuvem. Sair mesmo assim?'))return;await auth.signOut();location.reload()};
+
+/* lista de e-mails liberados (só o dono) */
+N.acesso=async function(){if(N.email!==DONO)return;const dl=document.createElement('dialog');dl.id='nv-acesso';
+  const desenhar=async()=>{const v=(await db.ref('acesso').once('value')).val()||{};const l=Object.keys(v).filter(k=>v[k]===true).map(k=>k.replace(/,/g,'.')).sort();
+    dl.innerHTML=`<h3>Quem pode entrar</h3><p class="aviso">Você sempre entra. Adicione o e-mail Google de cada pessoa.</p>
+      <div>${l.map(e=>`<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><span style="flex:1;word-break:break-all">${e}</span><button class="btn perigo" data-tira="${e}">Tirar</button></div>`).join('')||'<p class="aviso">Ninguém além de você ainda.</p>'}</div>
+      <label style="margin-top:12px">E-mail<input type="email" id="nv-novo" placeholder="nome@gmail.com" autocomplete="off"></label>
+      <div class="botoes" style="margin-top:10px"><button class="btn" id="nv-add">Liberar</button><button class="btn claro" id="nv-fechar">Fechar</button></div>`;
+    dl.querySelector('#nv-add').onclick=async()=>{const e=dl.querySelector('#nv-novo').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){dl.querySelector('#nv-novo').focus();return}await db.ref('acesso/'+emailKey(e)).set(true);desenhar()};
+    dl.querySelector('#nv-fechar').onclick=()=>{dl.close();dl.remove()};
+    dl.querySelectorAll('[data-tira]').forEach(b=>b.onclick=async()=>{await db.ref('acesso/'+emailKey(b.dataset.tira)).remove();desenhar()})};
+  document.body.appendChild(dl);await desenhar();dl.showModal()};
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-nv]');if(!b)return;if(b.dataset.nv==='sair')N.sair();if(b.dataset.nv==='acesso')N.acesso()});
+/* ---------- começar ---------- */
+try{firebase.initializeApp(FB);auth=firebase.auth();db=firebase.database()}catch(e){msg('Não consegui carregar o login. Confira a internet e recarregue a página.');return}
+$n('nv-entrar').onclick=()=>{msg('Abrindo o Google…');auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{msg(e&&e.code==='auth/popup-blocked'?'O navegador bloqueou a janela do Google. Toque de novo em Entrar.':'Não deu para entrar ('+(e&&e.code||'erro')+'). Tente de novo.');mostra('nv-entrar')})};
+$n('nv-sair').onclick=()=>auth.signOut().then(()=>location.reload());
+auth.onAuthStateChanged(u=>{if(u)entrou(u);else{msg('Entre com a sua conta Google para usar o Jotta\'s Aline.');mostra('nv-entrar')}});
+})();
+
 </script>
 </body>
 </html>
