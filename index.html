@@ -5,7 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Jotta's Aline</title>
-<script>var VERSAO="71";</script>
+<script>var VERSAO="72";</script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17150f">
+<link rel="apple-touch-icon" href="arquivos/icones/apple-icone-180.png">
+<link rel="icon" type="image/png" href="arquivos/icones/icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jotta's Aline">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script>
+/* sem internet: guarda uma cópia do site no aparelho (ver sw.js) e pede para o navegador não apagar os dados */
+if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(e=>console.warn('sw',e));try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}});
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Archivo+Narrow:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -2286,7 +2298,7 @@ const css=document.createElement('style');css.textContent=`#nuvem-tela{position:
 #nuvem-tela p{font-size:16px;line-height:1.5;margin:0 0 16px;color:#d8d3c8}#nuvem-tela button{display:block;width:100%;min-height:48px;margin:8px 0;border-radius:999px;border:0;background:#f3f0ea;color:#17150f;font:600 16px Jost,system-ui,sans-serif;cursor:pointer}
 #nuvem-tela button.nv-claro{background:transparent;color:#f3f0ea;border:1px solid #6b665b}#nv-barra{height:8px;border-radius:4px;background:#3a362d;overflow:hidden;margin-top:12px}#nv-barra i{display:block;height:100%;width:0;background:#f3f0ea;transition:width .3s}
 #nuvem-tela [hidden]{display:none!important}
-#nv-aviso{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9998;background:#17150f;color:#f3f0ea;padding:8px 14px;border-radius:999px;font:500 13px Jost,system-ui,sans-serif;display:none}`;
+#nv-aviso{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9998;background:#17150f;color:#f3f0ea;padding:8px 14px;border-radius:999px;font:500 13px Jost,system-ui,sans-serif;display:none;white-space:nowrap}`;
 document.head.appendChild(css);document.body.appendChild(tela);
 const $n=id=>document.getElementById(id);
 const msg=t=>{$n('nv-msg').textContent=t};
@@ -2373,9 +2385,11 @@ function ligarIdb(){const IDB=window.__IDB;if(!IDB||IDB.__ligado)return;IDB.__li
 function abrirIdb(){return new Promise((ok,er)=>{const r=indexedDB.open('jottas-aline',2);r.onupgradeneeded=()=>{const d=r.result;for(const n of['fichas','mapas','imgs'])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)})}
 function idbOp(d,st,modo,fn){return new Promise((ok,er)=>{const t=d.transaction(st,modo),r=fn(t.objectStore(st));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>er(t.error)})}
 const comTempo=(p,ms)=>Promise.race([p,new Promise((_,er)=>setTimeout(()=>er(new Error('tempo')),ms))]);
+/* este aparelho já tem os dados desta pessoa? (então dá para abrir sem internet) */
+function temLocal(){return lsGet('al__dono')===N.uid&&!!(lsGet('al__b_artx')||lsGet(PFX+'atual'))}
 async function puxar(){
   const u='u/'+N.uid;msg('Trazendo os dados da nuvem…');
-  const [sp,su]=await comTempo(Promise.all([db.ref('p').once('value'),db.ref(u).child('ls').once('value').then(async ls=>({ls:ls.val(),i:(await db.ref(u+'/i').once('value')).val(),meus:(await db.ref(u+'/meus').once('value')).val(),fi:(await db.ref(u+'/fi').once('value')).val(),ma:(await db.ref(u+'/ma').once('value')).val(),mig:(await db.ref(u+'/migrou').once('value')).val()}))]),25000);
+  const [sp,su]=await comTempo(Promise.all([db.ref('p').once('value'),db.ref(u).child('ls').once('value').then(async ls=>({ls:ls.val(),i:(await db.ref(u+'/i').once('value')).val(),meus:(await db.ref(u+'/meus').once('value')).val(),fi:(await db.ref(u+'/fi').once('value')).val(),ma:(await db.ref(u+'/ma').once('value')).val(),mig:(await db.ref(u+'/migrou').once('value')).val()}))]),temLocal()?8000:25000);
   const P=sp.val()||{},S=su;N.migrou=!!S.mig;
   const pendente=sujo();
   /* padrões de todos + o que a pessoa mudou */
@@ -2423,18 +2437,20 @@ function abrirSite(){
   const n=document.createElement('script');n.textContent=s.textContent;document.body.appendChild(n);ligarIdb();
   if(!N.levarDepois)tela.style.display='none';else msg('Juntando os dados…');
   window.addEventListener('online',()=>{N.subir();N.subirIdb()});
-  setInterval(()=>{if(sujo().size||idbSujo().length){avisar(navigator.onLine?'Salvando na nuvem…':'Sem internet: salvo neste aparelho, sobe quando voltar')}else aviso.style.display='none'},2000)}
+  setInterval(()=>{if(sujo().size||idbSujo().length){avisar(navigator.onLine?'Salvando na nuvem…':'Sem internet · salvo no aparelho')}else if(!navigator.onLine)avisar('Sem internet');else aviso.style.display='none'},2000)}
 
 async function entrou(user){
   N.uid=user.uid;N.email=String(user.email||'').toLowerCase();
   msg('Conferindo o acesso…');
   let liberado=N.email===DONO;
-  if(!liberado){try{liberado=(await comTempo(db.ref('acesso/'+emailKey(N.email)).once('value'),15000)).val()===true}catch(e){liberado=lsGet('al__lib')===N.email}}
+  if(!liberado&&!navigator.onLine&&lsGet('al__lib')===N.email)liberado=true; /* sem internet: vale o que já foi conferido neste aparelho */
+  if(!liberado){try{liberado=(await comTempo(db.ref('acesso/'+emailKey(N.email)).once('value'),temLocal()?6000:15000)).val()===true}catch(e){liberado=lsGet('al__lib')===N.email}}
   if(!liberado){msg('O e-mail '+N.email+' ainda não foi liberado. Peça ao João Pedro para liberar e entre de novo.');mostra('nv-sair');return}
   lsSet('al__lib',N.email);
   if(lsGet('al__dono')&&lsGet('al__dono')!==N.uid){ /* outra pessoa neste aparelho: limpa o que era da anterior */
     for(const k of Object.keys(localStorage))if(k.startsWith(PFX))remOrig.call(localStorage,k);try{indexedDB.deleteDatabase('jottas-aline')}catch(e){}}
   lsSet('al__dono',N.uid);N.on=true;
+  if(!navigator.onLine&&temLocal()){avisar('Sem internet: abrindo o que está neste aparelho',5000);abrirSite();return}
   try{await puxar()}catch(e){console.error(e);if(!lsGet('al__b_artx')&&!lsGet(PFX+'atual')){msg('Não consegui falar com a nuvem. Confira a internet e tente de novo.');mostra('nv-sair');return}avisar('Sem internet: abrindo o que está neste aparelho',5000)}
   if(!lsGet('al__levou')&&temDadosAntigos()){ /* pergunta em cada aparelho que tem o site antigo */
     msg('Este aparelho tem peças, fichas, estampas e mockups do site antigo. Quer levar tudo para a sua conta na nuvem? Nada é apagado daqui.');mostra('nv-levar','nv-pular');
@@ -2464,10 +2480,10 @@ N.acesso=async function(){if(N.email!==DONO)return;const dl=document.createEleme
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nv]');if(!b)return;if(b.dataset.nv==='sair')N.sair();if(b.dataset.nv==='acesso')N.acesso()});
 /* ---------- começar ---------- */
-try{firebase.initializeApp(FB);auth=firebase.auth();db=firebase.database()}catch(e){msg('Não consegui carregar o login. Confira a internet e recarregue a página.');return}
+try{firebase.initializeApp(FB);auth=firebase.auth();db=firebase.database()}catch(e){msg(navigator.onLine?'Não consegui carregar o login. Confira a internet e recarregue a página.':'Sem internet. Abra o site uma vez com internet neste aparelho para ele funcionar sem internet depois.');return}
 $n('nv-entrar').onclick=()=>{msg('Abrindo o Google…');auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{msg(e&&e.code==='auth/popup-blocked'?'O navegador bloqueou a janela do Google. Toque de novo em Entrar.':'Não deu para entrar ('+(e&&e.code||'erro')+'). Tente de novo.');mostra('nv-entrar')})};
 $n('nv-sair').onclick=()=>auth.signOut().then(()=>location.reload());
-auth.onAuthStateChanged(u=>{if(u)entrou(u);else{msg('Entre com a sua conta Google para usar o Jotta\'s Aline.');mostra('nv-entrar')}});
+auth.onAuthStateChanged(u=>{if(u)entrou(u);else{msg(navigator.onLine?'Entre com a sua conta Google para usar o Jotta\'s Aline.':'Sem internet. Para usar sem internet, entre uma vez com internet neste aparelho.');mostra('nv-entrar')}});
 })();
 
 </script>
