@@ -2268,7 +2268,8 @@ async function subirChave(k){
     for(const id of new Set([...Object.keys(a),...Object.keys(b)])){if(a[id]===b[id])continue;
       if(COMP.includes(k)){const semente=N.migrando&&!((N.padIni||{})[k]||new Set()).has(id);
         if(!ehPadrao(k,id)||semente){if(b[id]!==undefined){up[`p/${k}/${enc(id)}`]=b[id];(N.pad[k]=N.pad[k]||new Set()).add(id);(N.padVal[k]=N.padVal[k]||{})[id]=b[id]}}
-        else if(N.migrando||N.ok.has(k+'|'+id))up[`${u}/meus/${k}/${enc(id)}`]=b[id]===undefined?'{"__x":1}':((N.padVal[k]||{})[id]===b[id]?null:b[id]); /* igual ao padrão = sem cópia própria */
+        else if(N.migrando){/* já existe na nuvem: fica o da nuvem */}
+        else if(N.ok.has(k+'|'+id))up[`${u}/meus/${k}/${enc(id)}`]=b[id]===undefined?'{"__x":1}':((N.padVal[k]||{})[id]===b[id]?null:b[id]); /* igual ao padrão = sem cópia própria */
         /* senão: mudança automática do site num padrão — fica só neste aparelho */}
       else up[`${u}/i/${k}/${enc(id)}`]=b[id]!==undefined?b[id]:null}}
   else up[`${u}/ls/${enc(k)}`]=raw;
@@ -2367,16 +2368,16 @@ async function entrou(user){
     for(const k of Object.keys(localStorage))if(k.startsWith(PFX))remOrig.call(localStorage,k);try{indexedDB.deleteDatabase('jottas-aline')}catch(e){}}
   lsSet('al__dono',N.uid);N.on=true;
   try{await puxar()}catch(e){console.error(e);if(!lsGet('al__b_artx')&&!lsGet(PFX+'atual')){msg('Não consegui falar com a nuvem. Confira a internet e tente de novo.');mostra('nv-sair');return}avisar('Sem internet: abrindo o que está neste aparelho',5000)}
-  if(!N.migrou&&temDadosAntigos()){
+  if(!lsGet('al__levou')&&temDadosAntigos()){ /* pergunta em cada aparelho que tem o site antigo */
     msg('Este aparelho tem peças, fichas, estampas e mockups do site antigo. Quer levar tudo para a sua conta na nuvem? Nada é apagado daqui.');mostra('nv-levar','nv-pular');
     $n('nv-levar').onclick=async()=>{mostra('nv-barra');msg('Juntando os dados…');N.levarDepois=await lerAntigos();abrirSite()};
-    $n('nv-pular').onclick=()=>{db.ref('u/'+N.uid+'/migrou').set('pulou');abrirSite()};return}
+    $n('nv-pular').onclick=()=>{lsSet('al__levou','pulou');abrirSite()};return}
   abrirSite()}
 
 /* chamado pelo site depois de importar: espera subir tudo e marca que já levou */
 N.depoisDeImportar=async function(migracao){tela.style.display='flex';mostra('nv-barra');msg('Subindo para a nuvem…');
   const ok=await N.esvaziar(n=>{msg('Subindo para a nuvem… faltam '+n);});
-  if(migracao&&ok)await db.ref('u/'+N.uid+'/migrou').set(Date.now());N.migrando=false;
+  if(migracao&&ok){lsSet('al__levou',String(Date.now()));await db.ref('u/'+N.uid+'/migrou').set(Date.now())}N.migrando=false;
   msg(ok?'Pronto! Tudo está na nuvem.':'Parte ficou neste aparelho e sobe quando a internet voltar.')}
 
 N.sair=async function(){if((sujo().size||idbSujo().length)&&!confirm('Ainda tem coisa subindo para a nuvem. Sair mesmo assim?'))return;await auth.signOut();location.reload()};
