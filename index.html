@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Jotta's Aline</title>
-<script>var VERSAO="72";</script>
+<script>var VERSAO="73";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17150f">
 <link rel="apple-touch-icon" href="arquivos/icones/apple-icone-180.png">
@@ -558,7 +558,8 @@ dialog::backdrop{background:#0006}
     <h3 style="margin-top:0" id="da-tit">Mockup</h3>
     <label>Nome (PEÇA + MODELAGEM/DETALHE)<input type="text" id="da-nome" placeholder="EX.: CROPPED REGATA A FIO"></label>
     <label class="btn claro" style="flex-direction:row;justify-content:center;color:var(--ink);margin-top:10px">Foto da peça (frente e costas lado a lado)<input type="file" id="da-foto" accept="image/png,image/*" hidden></label>
-    <p class="aviso" style="margin:4px 0 0">Foto da peça com a frente à esquerda e as costas à direita, lado a lado. Tire o cabide, se der.</p>
+    <p class="aviso" style="margin:4px 0 0">Foto da peça com a frente à esquerda e as costas à direita, lado a lado. O site separa sozinho. Se não separar certo, mande uma foto de cada lado:</p>
+    <div class="botoes" style="margin-top:6px"><label class="btn claro" style="flex:1;justify-content:center;color:var(--ink)">Só a frente<input type="file" id="da-foto-fr" accept="image/png,image/*" hidden></label><label class="btn claro" style="flex:1;justify-content:center;color:var(--ink)">Só as costas<input type="file" id="da-foto-co" accept="image/png,image/*" hidden></label></div>
     <div id="da-prev" style="display:flex;gap:8px;justify-content:center;margin:10px 0;min-height:90px;background:#faf8f5;border-radius:10px;padding:6px"></div>
     <div id="da-lin" hidden>
       <div class="mk-sec" style="margin-top:6px">CONFIRA AS LINHAS</div>
@@ -567,7 +568,7 @@ dialog::backdrop{background:#0006}
       <label style="margin-top:10px">Peito da peça, de lado a lado (cm)<input type="text" inputmode="decimal" id="da-peito-cm" placeholder="EX.: 50"></label>
       <p class="aviso" style="margin:4px 0 0">É a largura da peça na altura da linha verde. Ela define o tamanho das estampas no desenho (a ficha técnica não muda).</p>
     </div>
-    <p class="aviso" id="da-av-loc" style="margin:6px 0 0">Para acertar onde ficam as estampas neste mockup: abra uma peça com ele na aba <b>Peça</b> e toque em <b>Ajustar onde ficam as estampas neste artigo</b>.</p>
+    <p class="aviso" id="da-av-loc" style="margin:6px 0 0">Para acertar onde ficam as estampas: depois de guardar, toque em <b>Ajustar onde ficam as estampas</b> dentro deste mockup (ou na aba <b>Peça</b>, embaixo do desenho).</p>
     <input type="hidden" id="da-peito"><input type="hidden" id="da-frontal"><input type="hidden" id="da-nuca"><input type="hidden" id="da-larg">
     <p class="aviso" id="da-av-med" style="margin:6px 0 0">Depois de guardar, as medidas de cada estampa ficam dentro do próprio mockup.</p>
     <label style="margin-top:10px"><span id="da-cost-t">Notas de costura padrão (uma por linha)</span><textarea id="da-cost"></textarea></label>
@@ -1546,7 +1547,7 @@ function abrirMk(d){const k=d.dataset.k,c=d.querySelector('.mk-corpo');if(!c)ret
   const foto=l=>{const im=IMG[`${k}-${l}-peca`];if(!im)return '';const cv=desenhar(q,l,Math.min(1,400/(im.width||400)));return `<figure><img src="${cv.toDataURL()}" width="${cv.width}" height="${cv.height}" alt="">${l.toUpperCase()}</figure>`};
   const fotos=foto('frente')+foto('costas');
   c.innerHTML=`<div class="mk-sec">FOTOS</div><div class="mk-fotos">${fotos||'<span class="aviso">Sem foto ainda</span>'}</div>
-    <div class="botoes" style="margin-top:8px"><button type="button" class="btn claro" data-art="${esc(k)}">Trocar foto ou nome</button></div>
+    <div class="botoes" style="margin-top:8px"><button type="button" class="btn claro" data-art="${esc(k)}">Trocar foto ou nome</button>${fotos?`<button type="button" class="btn claro" data-loc="${esc(k)}">Ajustar onde ficam as estampas</button>`:''}</div>
     <div class="mk-sec">NOTAS DE COSTURA</div>${!dif&&k!=='camiseta-unissex'?`<label class="check" style="margin-bottom:6px"><input type="checkbox" data-mkcpad="${esc(k)}" style="width:22px;height:22px;flex:none"${costPad?' checked':''}> Usar notas de costura padrão (as mesmas da CAMISETA UNISSEX)</label>`:''}<label>${dif?'Só deste produto':costPad?'Notas da CAMISETA UNISSEX (para mudar, desmarque acima)':'Notas deste artigo'} (uma por linha)<textarea data-mkcost="${esc(k)}" rows="5"${costPad?' disabled':''}>${esc(a.costura||'')}</textarea></label>
     ${dif?'':`<label class="check" style="margin-top:10px"><input type="checkbox" data-mkusa="${esc(k)}" style="width:22px;height:22px;flex:none"${comMed?' checked':''}> Usar medidas padrão de estampa (frontal, mini, nuca)</label>
     <div data-mkmedw="${esc(k)}"${comMed?'':' hidden'}><div class="mk-sec">MEDIDAS DE CADA ESTAMPA</div><div data-mkmedc="${esc(k)}">${comMed?mdCorpo(k):''}</div></div>`}`}
@@ -1628,9 +1629,10 @@ function locDesenhar(){if(!LOC)return;const k=LOC.k,wrap=$('#dlg-loc .loc-wrap')
       x.fillStyle='#d61f1f';const t=LOC_NOME[n],tw=x.measureText(t).width;x.fillText(t,Math.max(0,Math.min(W-tw,rx)),ry>fs*1.4?ry-fs*.35:ry+rh+fs*1.1);
       if(n==='fr'){const s=16/esc;x.fillRect(rx+rw-s/2,ry+rh-s/2,s,s)}}}
   $('#dl-esc').textContent=LOC.b.fr?`Escala: a FRONTAL está com ${String(LOC_FR).replace('.',',')} cm. A peça fica com uns ${Math.round(2*((ART[k].fr.lado||0)-ART[k].fr.cx)/LOC.esc)} cm de peito no desenho.`:''}
-function abrirLoc(){if(!P||!ART[P.artigo]){toast('Escolha um artigo primeiro');return}LOC=locIni(P.artigo);if(!LOC){toast('Este artigo ainda não tem foto do mockup');return}
-  $('#dl-tit').textContent='Onde ficam as estampas · '+(ART[P.artigo].nome||'');$('#dlg-loc').showModal();requestAnimationFrame(locDesenhar)}
-$('#b-loc').onclick=abrirLoc;
+function abrirLoc(k){if(typeof k!=='string')k=P&&P.artigo;if(!k||!ART[k]){toast('Escolha um artigo primeiro');return}LOC=locIni(k);if(!LOC){toast('Este artigo ainda não tem foto do mockup');return}
+  $('#dl-tit').textContent='Onde ficam as estampas · '+(ART[k].nome||'');$('#dlg-loc').showModal();requestAnimationFrame(locDesenhar)}
+$('#b-loc').onclick=()=>abrirLoc();
+$('#mk-lista').addEventListener('click',e=>{const b=e.target.closest('[data-loc]');if(b)abrirLoc(b.dataset.loc)}); /* também dentro de cada mockup, em Biblioteca → Mockups */
 addEventListener('resize',()=>{if($('#dlg-loc').open)locDesenhar()});
 {let ar=null;const pos=(c,e)=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/c._esc,(e.clientY-r.top)/c._esc]};
   const ini=e=>{const c=e.target;if(!c._l||!LOC)return;const[px,py]=pos(c,e),tol=10/c._esc;let hit=null;
@@ -1652,7 +1654,7 @@ $('#dlg-loc').addEventListener('close',()=>{const S=LOC;LOC=null;if(!S||$('#dlg-
     if(B.bar){f.ladoB=Math.round(B.bar.x+3.5*e);f.barra=Math.round(B.bar.y+3.5*e)}
     x.geoFr=f;x.peito=Math.round(2*(f.lado-cx)/e*2)/2}
   if(B.nuca)x.geoCo={...A.co,cx:B.nuca.x,gola:Math.round(B.nuca.y-A.nuca*e)};
-  x.geoV2=1;x.geoV3=1;x.locV=1;if(!salvarArtx())return;aplicarArtx();for(const k2 in miniCache)delete miniCache[k2];vistaCache.clear();atualizarTudo();toast('Guardado: vale para todas as peças deste artigo')});
+  x.geoV2=1;x.geoV3=1;x.locV=1;if(!salvarArtx())return;aplicarArtx();for(const k2 in miniCache)delete miniCache[k2];vistaCache.clear();atualizarTudo();if($('#t-mockups').classList.contains('on'))try{listarMockups()}catch(e){}toast('Guardado: vale para todas as peças deste artigo')});
 const ehSemManga=n=>{n=String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();return /regata|nadador|alca|\bfio\b|ribana|friso|machao|cavad/.test(n)&&!/manga/.test(n)};
 function medirPNG(c,peitoCm,semManga){ // acha gola, ombro, lados e barra numa foto de peça com fundo transparente
   const x=c.getContext('2d'),W=c.width,H=c.height,d=x.getImageData(0,0,W,H).data,op=(i,j)=>d[(j*W+i)*4+3]>40;
@@ -1706,8 +1708,10 @@ function tirarFundo(c){ // foto com fundo (branco/cinza/colorido), inteira ou co
   for(let p=W;p<W*(H-1);p++)if(!fundo[p]&&op(p)&&(fundo[p-1]||fundo[p+1]||fundo[p-W]||fundo[p+W])&&dif(p,p)===0&&Math.abs(a[p*4]-ref[0])+Math.abs(a[p*4+1]-ref[1])+Math.abs(a[p*4+2]-ref[2])<90)a[p*4+3]=128;
   x.putImageData(im,0,0);return true}
 function separarFoto(c){tirarFundo(c);const W=c.width,H=c.height,d=c.getContext('2d').getImageData(0,0,W,H).data,op=(i,j)=>d[(j*W+i)*4+3]>30;
-  if(W<H*1.4)return {frente:c};let melhor=-1,menor=1e9;
+  if(W<H*.9)return {frente:c};let melhor=-1,menor=1e9;
   for(let i=Math.round(W*.35);i<Math.round(W*.65);i++){let n=0;for(let j=0;j<H;j+=2)if(op(i,j))n++;if(n<menor||(n===menor&&Math.abs(i-W/2)<Math.abs(melhor-W/2))){menor=n;melhor=i}}
+  /* foto larga = frente e costas; foto mais estreita (regata, cropped, bolsa) também separa quando há um vão vazio no meio */
+  if(W<H*1.4&&menor>Math.max(2,H*.005))return {frente:c};
   return {frente:cortar(c,0,melhor),costas:cortar(c,melhor,W)}}
 function soltos(a,b,W,H){ /* pedaços que não encostam no corpo principal da peça passam de a (peça) para b (cabide) */
   const N=W*H,lab=new Int32Array(N),fila=new Int32Array(N);let cor=0,maior=0,tamMaior=0,mud=false;
@@ -1727,6 +1731,10 @@ function tirarCabide(c){const W=c.width,H=c.height,x=c.getContext('2d'),im=x.get
 $('#da-foto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#da-prev').innerHTML='<span class="aviso">Separando frente e costas…</span>';
   const c=await lerFoto(f,2400),p=separarFoto(c);artImgs={};for(const l of['frente','costas'])if(p[l]){const s=Math.min(1,1000/Math.max(p[l].width,p[l].height)),k=document.createElement('canvas');k.width=Math.round(p[l].width*s);k.height=Math.round(p[l].height*s);k.getContext('2d').drawImage(p[l],0,0,k.width,k.height);
     artImgs[l+'Cab']=tirarCabide(k);artImgs[l]=k}prevArt();try{linPrep()}catch(e){console.error(e)}};
+/* uma foto para cada lado (quando a foto lado a lado não separa certo) */
+for(const[id,l]of[['#da-foto-fr','frente'],['#da-foto-co','costas']])$(id).onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  const c=await lerFoto(f,2400);tirarFundo(c);const s=Math.min(1,1000/Math.max(c.width,c.height)),k=document.createElement('canvas');k.width=Math.round(c.width*s);k.height=Math.round(c.height*s);k.getContext('2d').drawImage(c,0,0,k.width,k.height);
+  artImgs[l+'Cab']=tirarCabide(k);artImgs[l]=k;prevArt();try{linPrep()}catch(e){console.error(e)}};
 $('#dlg-art').addEventListener('close',()=>{const k=artAberto,v=$('#dlg-art').returnValue;artAberto=null;if(!k)return;
   if(v==='del'){if(P.artigo===k||pecas.some(p=>p.artigo===k)){toast('Tem peça salva usando este mockup. Troque o artigo dessas peças antes.');return}if(!confirm('Excluir este mockup?'))return;ARTX[k]={apagado:1};salvarArtx();delete ART[k];listarMockups();atualizarTudo();return}
   if(v!=='ok')return;const novo=$('#dlg-art').dataset.novo;if(novo&&!artImgs.frente&&!artImgs.costas){toast('Escolha pelo menos uma foto');return}
