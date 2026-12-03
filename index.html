@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Jotta's Aline</title>
-<script>var VERSAO="84";</script>
+<script>var VERSAO="85";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17150f">
 <link rel="apple-touch-icon" href="arquivos/icones/apple-icone-180.png">
@@ -83,12 +83,14 @@ main{padding:16px max(16px,env(safe-area-inset-left)) 40px;max-width:min(2200px,
 @media(max-width:900px){.palco{position:static}}
 .vistas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .vistas figure{margin:0;text-align:center}
-.vistas canvas{width:100%;height:auto;display:block;cursor:zoom-in}
+.vistas canvas{width:100%;height:auto;display:block;cursor:zoom-in}@media(hover:hover) and (pointer:fine){.vistas canvas{cursor:default}}
 .vistas figcaption{font-size:13px;color:var(--mute);letter-spacing:.06em}
 .painel{display:flex;flex-direction:column;gap:12px}
 .bloco{background:var(--card);border-radius:14px;padding:14px 16px}
 .bloco h3{margin:0 0 10px;font-size:15px;font-weight:600}
 .linha{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+/* campos das estampas na Peça: no tablet e no computador duas colunas largas, no celular um embaixo do outro (antes cortava "Frontal (peitc", "BRAV…") */
+.pest .linha{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:560px){.pest .linha{grid-template-columns:minmax(0,1fr)}}
 label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
 input[type=text],input[type=search],textarea,.cbx-b span,.cbx-p li,.cor,.grade th,.rev .peca b,#pd-rev h3{text-transform:uppercase}
 select,input[type=text],input[type=number],input[type=search],textarea{font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
@@ -127,6 +129,10 @@ nav>*,.subnav>*,.botoes>*{flex-shrink:0;white-space:nowrap}
 .vazio{color:var(--mute);padding:30px;text-align:center;background:var(--card);border-radius:14px}
 /* ---------- folha A4 deitada (ficha e mapa) ---------- */
 .folha-wrap{background:#d9d4cb;border-radius:14px;padding:12px;overflow:auto}
+/* Ampliar (celular/tablet): a folha em tela cheia, no tamanho real; desliza com o dedo e dá para escrever nela */
+.amplia{display:none}@media(max-width:900px){.amplia{display:inline-flex;margin:0 0 10px}}
+.folha-wrap.cheia{position:fixed;inset:0;z-index:55;border-radius:0;padding:64px 12px 12px;overflow:auto;-webkit-overflow-scrolling:touch}
+.folha-wrap.cheia .amplia{display:inline-flex;position:fixed;top:12px;right:12px;z-index:56;margin:0}
 .folha{width:1123px;height:794px;background:#fff;margin:0 auto;position:relative;font-family:"Archivo Narrow","Arial Narrow",Arial,sans-serif;color:#111;transform-origin:top left}
 .fichaA{font-family:Arial,Helvetica,sans-serif;color:#111;text-transform:uppercase}
 .fichaA .ab{position:absolute;box-sizing:border-box}
@@ -297,7 +303,7 @@ dialog::backdrop{background:#0006}
 </section>
 <!-- ================= PEÇA ================= -->
 <section class="tela on" id="t-peca">
- <div class="barra-peca naoimprime"><div><small>Peça aberta</small><b id="pc-nome">—</b></div><div class="botoes"><button class="btn claro" id="b-salvar-topo">Salvar peça</button><button class="btn claro" id="b-dup-atual">Duplicar esta</button><button class="btn" id="b-nova-topo">+ Nova peça</button></div></div>
+ <div class="barra-peca naoimprime"><div><small>Peça aberta</small><b id="pc-nome">—</b></div><div class="botoes"><button class="btn" id="b-salvar-topo">Salvar peça</button><button class="btn claro" id="b-dup-atual">Duplicar esta</button><button class="btn claro" id="b-nova-topo">+ Nova peça</button></div></div>
  <div class="editor">
   <div class="palco">
     <div class="vistas">
@@ -305,7 +311,7 @@ dialog::backdrop{background:#0006}
       <figure><canvas id="cv-costas"></canvas><figcaption>COSTAS</figcaption></figure>
     </div>
     <button class="btn claro naoimprime" id="b-loc" type="button" style="margin-top:8px;width:100%">Ajustar onde ficam as estampas neste artigo</button>
-    <p class="aviso">Arraste a estampa no desenho para subir ou descer. O tamanho muda só na barrinha "Tamanho no desenho". Isso é só o desenho: a ficha técnica segue as medidas da Biblioteca. A medida real se escreve na ficha técnica.</p>
+    <p class="aviso">O tamanho de cada estampa muda só na barrinha "Tamanho no desenho". "Ajustar onde ficam as estampas" muda só o lugar delas, em todas as peças deste artigo (arrastar a estampa aqui no desenho muda a altura só nesta peça). Isso é só o desenho: a medida real se escreve na ficha técnica.</p>
   </div>
   <div class="painel">
     <div class="bloco">
@@ -406,7 +412,7 @@ dialog::backdrop{background:#0006}
     <button class="btn claro" id="b-fx">+ Estampa</button>
   </div>
   <p class="aviso naoimprime" style="margin:0 0 10px">Toque em qualquer texto da ficha para escrever (também a grade e o GRADE TOTAL). Arraste a ponta das linhas (o pontinho) para onde elas devem apontar. Para mudar um quadro de lugar, arraste a bolinha preta ✥ do canto: vai tudo junto. O que você escreve na ficha é só a informação técnica: não muda o desenho da peça. No TAMANHO dá para pôr um tamanho por grade, um por linha (ex.: PP/P: 20 CM ↵ M/G: 22 CM).</p>
-  <div class="folha-wrap"><div class="folha-espaco"><div class="folha" id="ficha"></div></div></div>
+  <div class="folha-wrap"><button type="button" class="btn claro amplia naoimprime">Ampliar</button><div class="folha-espaco"><div class="folha" id="ficha"></div></div></div>
 </section>
 <!-- ================= MAPA ================= -->
 <section class="tela" id="t-mapa">
@@ -427,7 +433,7 @@ dialog::backdrop{background:#0006}
     <div class="mlista" id="m-lista"></div>
     <p class="aviso">No mapa, arraste cada peça para onde quiser e puxe a bolinha ↘ para aumentar ou diminuir. “Arrumar sozinho” volta para a grade.</p>
   </div>
-  <div class="folha-wrap"><div class="folha-espaco"><div class="folha mapa" id="mapa"></div></div></div>
+  <div class="folha-wrap"><button type="button" class="btn claro amplia naoimprime">Ampliar</button><div class="folha-espaco"><div class="folha mapa" id="mapa"></div></div></div>
 </section>
 <!-- ================= SALVAS ================= -->
 <section class="tela" id="t-salvas"><div class="bloco" style="margin-bottom:12px"><div class="procura"><label>Procurar peça<input type="search" id="s-busca" placeholder="REFERÊNCIA, NOME, CLIENTE, PEDIDO, COR…"></label><label>Ordenar<select id="s-ord"><option value="az">Nome (A–Z)</option><option value="za">Nome (Z–A)</option><option value="novo">Mais recentes</option><option value="velho">Mais antigas</option><option value="art">Artigo (A–Z)</option></select></label></div></div><div id="lista-salvas"></div></section>
@@ -450,7 +456,7 @@ dialog::backdrop{background:#0006}
 </section>
 <section class="tela" id="t-fichaver">
   <div class="botoes naoimprime" style="margin-bottom:12px"><button class="btn claro" data-ir="fichas">← Fichas</button><button class="btn" id="b-saida-fv">Salvar ficha em PNG / imprimir</button><button class="btn claro" id="b-fv-peca">Abrir a peça desta ficha</button></div>
-  <div class="folha-wrap"><div class="folha-espaco"><div class="folha" id="fv"></div></div></div>
+  <div class="folha-wrap"><button type="button" class="btn claro amplia naoimprime">Ampliar</button><div class="folha-espaco"><div class="folha" id="fv"></div></div></div>
 </section>
 <!-- ================= MAPAS GUARDADOS ================= -->
 <section class="tela" id="t-mapas">
@@ -553,7 +559,7 @@ dialog::backdrop{background:#0006}
 <dialog id="dlg-loc">
   <form method="dialog">
     <h3 style="margin-top:0" id="dl-tit">Onde ficam as estampas</h3>
-    <p class="aviso" style="margin:0 0 8px">Arraste cada quadro vermelho até o lugar da estampa. <b>Cada quadro tem o seu tamanho:</b> puxe o quadradinho do canto dele (os outros não mudam). Embaixo: tire ou ponha estampas neste artigo, crie posições novas (ex.: BUNDA) e gire. A grade tem quadrados de 1 cm (linha mais forte a cada 5 cm), a partir do meio e do topo da peça. Vale para todas as peças deste artigo. É só o desenho: a ficha técnica segue as medidas.</p>
+    <p class="aviso" style="margin:0 0 8px">Arraste cada quadro vermelho até o lugar da estampa. <b>Aqui muda só o lugar:</b> o tamanho de cada estampa muda na barrinha "Tamanho no desenho" da aba Peça. Embaixo: tire ou ponha estampas neste artigo, crie posições novas (ex.: BUNDA) e gire. A grade tem quadrados de 1 cm (linha mais forte a cada 5 cm), a partir do meio e do topo da peça. Vale para todas as peças deste artigo. É só o desenho: a ficha técnica segue as medidas.</p>
     <div class="loc-wrap"><figure id="dl-ffr"><canvas id="dl-frente"></canvas><figcaption>FRENTE</figcaption></figure><figure id="dl-fco"><canvas id="dl-costas"></canvas><figcaption>COSTAS</figcaption></figure></div>
     <div id="dl-painel"></div>
     <div class="botoes" style="margin-top:12px"><button class="btn" value="ok">Guardar</button><button class="btn claro" value="cancel" formnovalidate>Cancelar</button></div>
@@ -704,7 +710,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTim
 // ---------- imagens ----------
 const IMG={};
 let UPS=ler('ups',[]); /* estampas e carimbos que ele sobe: {k,nome,w,h,src,car}. Só os dados pequenos ficam no espaço pequeno; a imagem (src) fica no espaço grande (imgs) */
-function guardarUPS(){localStorage.setItem('al_ups',JSON.stringify(UPS.map(u=>{const {src,semIdb,...r}=u;if(semIdb)return {...r,src};r.idb=1;return r})))}
+function guardarUPS(){try{localStorage.setItem('al_ups',JSON.stringify(UPS.map(u=>{const {src,semIdb,...r}=u;if(semIdb)return {...r,src};r.idb=1;return r})));return true}catch(e){console.error(e);avisoErro('Não consegui guardar a estampa neste aparelho (sem espaço). Ela pode sumir ao recarregar.');return false}}
 function guardarUpImg(u){return IDB.put('imgs',{id:'estampa-'+u.k,src:u.src})}
 async function carregarUPS(){
   let migrou=false;
@@ -870,8 +876,10 @@ function desenhar(p,lado,k=1){
   if(cab)x.drawImage(cab,0,0,W,H);
   return c;
 }
-function pintarEditor(){
-  for(const l of['frente','costas']){const src=desenhar(P,l),cv=$('#cv-'+l);cv.width=src.width;cv.height=src.height;cv.getContext('2d').drawImage(src,0,0)}
+/* travadas: cada desenho leva ~50 ms no computador (bem mais no tablet). Barrinhas e digitação pediam vários por segundo e
+   enfileiravam. Agora junta tudo num desenho só por quadro de tela, sempre com a peça como está naquele momento. */
+function pintarEditor(){if(pintarEditor.r)return;pintarEditor.r=requestAnimationFrame(()=>{pintarEditor.r=0;
+  for(const l of['frente','costas']){const src=desenhar(P,l),cv=$('#cv-'+l),x=cv.getContext('2d');if(cv.width!==src.width||cv.height!==src.height){cv.width=src.width;cv.height=src.height}else x.clearRect(0,0,cv.width,cv.height);x.drawImage(src,0,0)}})
 }
 
 // ---------- formulário ----------
@@ -1208,7 +1216,7 @@ $('#b-saida-ficha').onclick=()=>saida([$('#ficha .fichaA')],'ficha');
 $('#b-saida-lote').onclick=()=>saida([...$$('#lote .fichaA')],'lote');
 $('#b-saida-fv').onclick=()=>saida([$('#fv .fichaA')],'fichaver',false);
 let fichaAberta=null;
-async function listarFichas(){const q=semAcento($('#fg-busca').value||'').trim();let fs=[];try{fs=await IDB.todos('fichas')}catch(e){}
+async function listarFichas(){const q=semAcento($('#fg-busca').value||'').trim();let fs=[];try{fs=await IDB.todos('fichas')}catch(e){console.error(e);avisoErro('Não consegui abrir as fichas guardadas. Recarregue a página.')}
   fs=fs.filter(f=>!q||semAcento([f.ref,f.nome,f.artigo].join(' ')).includes(q));fs=ordenar(fs,'fg-ord',{az:f=>f.ref||f.nome,novo:f=>+f.data||0,art:f=>f.artigo});
   $('#fg-lista').innerHTML=fs.length?fs.map(f=>`<div class="cartao"><img loading="lazy" decoding="async" src="${f.thumb}" alt="" style="aspect-ratio:auto;background:#fff"><b>${esc(f.ref||f.nome||'SEM REF.')}</b><span>${esc([f.nome,f.artigo].filter(Boolean).join(' · '))}<br>Guardada em ${dataBR(f.data)}</span>
     <div class="botoes"><button class="btn" data-fver="${f.id}">Ver</button><button class="btn perigo" data-fdel="${f.id}">Apagar</button></div></div>`).join(''):'<div class="vazio">Nenhuma ficha guardada ainda. Ela entra aqui quando você salva a ficha em PNG ou imprime.</div>'}
@@ -1224,17 +1232,7 @@ async function guardarMapa(avisar){try{const nome=(mapa.nome||'MAPA').toUpperCas
   for(const m of await IDB.todos('mapas')){if(estavel([String(m.nome||'').toUpperCase(),m.mapa])===ch){id=m.id;break}}
   if(!id)id='m'+semAcento(nome).replace(/[^a-z0-9]+/g,'-')+'-'+Date.now().toString(36);
   await IDB.put('mapas',{id,nome,data:Date.now(),mapa:conteudo,thumb:fichaPNG($('#mapa'),.4).toDataURL('image/jpeg',.75)});if(avisar)toast('Mapa guardado na Biblioteca → Mapas')}catch(e){toast('Não consegui guardar o mapa')}}
-/* ---------- levar a Biblioteca de um endereço para outro: Exportar tudo / Importar ---------- */
-async function exportarTudo(){
-  try{
-    const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('al_'))ls[k]=localStorage.getItem(k)}
-    const idb={};for(const n of['fichas','mapas','imgs'])idb[n]=(await IDB.todos(n))||[];
-    const arq={app:'estudio-santacosta',versao:VERSAO,data:new Date().toISOString(),ls,idb};
-    const blob=new Blob([JSON.stringify(arq)],{type:'application/json'});
-    const nome='biblioteca-santacosta-'+new Date().toISOString().slice(0,10)+'.json';
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();
-    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Arquivo baixado: '+nome)
-  }catch(e){toast('Não consegui exportar')}}
+/* ---------- juntar dados (usado ao levar os dados do site antigo para a nuvem; Exportar/Importar saíram na v76) ---------- */
 function mesclarDados(a,b){
   if(a===undefined||a===null)return b;
   const ch=x=>x&&typeof x==='object'?(x.id!==undefined?'id:'+x.id:x.k!==undefined?'k:'+x.k:x.n!==undefined?'n:'+x.n:null):null;
@@ -1244,7 +1242,6 @@ function mesclarDados(a,b){
   if(typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){
     for(const k of Object.keys(b))a[k]=(k in a)?mesclarDados(a[k],b[k]):b[k];return a}
   return a}
-async function importarTudo(arq){let d;try{d=JSON.parse(await arq.text())}catch(e){d=null}return importarDados(d,false)}
 async function importarDados(d,migracao){
   if(d&&d.ls){const l2={};for(const k in d.ls)l2[k.replace(/^sc_/,'al_')]=d.ls[k];d.ls=l2}
   if(!d||d.app!=='estudio-santacosta'||!d.ls||!d.idb){toast('Este arquivo não é uma Biblioteca exportada do Estúdio');return}
@@ -1273,12 +1270,8 @@ async function importarDados(d,migracao){
   if(window.NUVEM&&NUVEM.on)await NUVEM.depoisDeImportar(migracao);
   location.reload()}
 window.__importarDados=importarDados;
-document.addEventListener('click',e=>{const b=e.target.closest('[data-dados]');if(!b)return;
-  if(b.dataset.dados==='exp'){exportarTudo();return}
-  const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.style.display='none';document.body.appendChild(i);
-  i.addEventListener('change',()=>{const f=i.files[0];i.remove();if(f)importarTudo(f)});i.addEventListener('cancel',()=>i.remove());i.click()});
 
-async function listarMapas(){const q=semAcento($('#mg-busca').value||'').trim();let ms=[];try{ms=await IDB.todos('mapas')}catch(e){}
+async function listarMapas(){const q=semAcento($('#mg-busca').value||'').trim();let ms=[];try{ms=await IDB.todos('mapas')}catch(e){console.error(e);avisoErro('Não consegui abrir os mapas guardados. Recarregue a página.')}
   ms=ms.filter(m=>!q||semAcento(m.nome).includes(q));ms=ordenar(ms,'mg-ord',{az:m=>m.nome,novo:m=>+m.data||0});
   $('#mg-lista').innerHTML=ms.length?ms.map(m=>`<div class="cartao"><img loading="lazy" decoding="async" src="${m.thumb}" alt="" style="aspect-ratio:auto;background:#fff"><b>${esc(m.nome)}</b><span>${m.mapa.itens.length} peça(s) · guardado em ${dataBR(m.data)}</span>
     <div class="botoes"><button class="btn" data-mabrir="${m.id}">Abrir</button><button class="btn perigo" data-mdel="${m.id}">Apagar</button></div></div>`).join(''):'<div class="vazio">Nenhum mapa guardado ainda.</div>'}
@@ -1288,13 +1281,18 @@ $('#mg-lista').addEventListener('click',async e=>{const b=e.target.closest('butt
   if(b.dataset.mdel){if(!confirm('Apagar este mapa guardado?'))return;await IDB.del('mapas',b.dataset.mdel);listarMapas()}});
 
 // ---------- telas ----------
+document.addEventListener('click',e=>{const b=e.target.closest('.amplia');if(!b)return;const w=b.parentElement,on=!w.classList.contains('cheia');w.classList.toggle('cheia',on);b.textContent=on?'Fechar':'Ampliar';document.documentElement.style.overflow=on?'hidden':'';encaixar()});
+/* erros que antes ficavam escondidos: mostrar um aviso curto (no máximo 1 a cada 20 s) */
+function avisoErro(m){const t=Date.now();if(t-(avisoErro.t||0)<20000)return;avisoErro.t=t;try{toast(m)}catch(e){}}
+addEventListener('error',e=>{if(e.message&&!/ResizeObserver|Script error/i.test(e.message))avisoErro('Algo não funcionou. Se não salvou, toque em Salvar de novo.')});
+addEventListener('unhandledrejection',()=>avisoErro('Algo não funcionou. Se não salvou, toque em Salvar de novo.'));
 function encaixar(){ // folha A4 cabe na largura da tela
-  $$('.folha-espaco').forEach(w=>{const f=w.firstElementChild;const larg=w.parentElement.clientWidth-24;const s=Math.min(larg/1123,Math.max(1,(innerHeight-100)/794));
+  $$('.folha-espaco').forEach(w=>{const f=w.firstElementChild;const larg=w.parentElement.clientWidth-24;const s=w.parentElement.classList.contains('cheia')?1:Math.min(larg/1123,Math.max(1,(innerHeight-100)/794));
     f.style.margin='0';f.style.transform=`scale(${s})`;w.style.height=(794*s)+'px';w.style.width=(1123*s)+'px';w.style.margin='0 auto'});
 }
 const BIB=[['salvas','Peças salvas'],['fichas','Fichas'],['mapas','Mapas'],['mockups','Mockups'],['estampas','Estampas'],['cores','Cores']];
 let telaAtual=null;const pilha=[];
-function ir(t,voltando){
+function ir(t,voltando){document.querySelectorAll('.folha-wrap.cheia').forEach(w=>{w.classList.remove('cheia');const b=w.querySelector('.amplia');if(b)b.textContent='Ampliar'});document.documentElement.style.overflow='';
   if(t==='medidas')t='mockups'; /* a aba Medidas agora fica dentro de cada mockup */
   if(!voltando&&telaAtual&&telaAtual!==t){pilha.push(telaAtual);try{history.pushState({t},'','#'+t)}catch(e){}}
   telaAtual=t;$('#b-voltar').hidden=!pilha.length;
@@ -1344,7 +1342,11 @@ $('#b-mapa').onclick=()=>{salvar(true);if(!mapa.itens.includes(P.id))mapa.itens.
 $('#b-salvar-topo').onclick=()=>{salvar();$('#pc-nome').textContent=(P.ref||P.nome||'Peça sem referência')+' ✓'};
 $('#b-nova-topo').onclick=()=>$('#b-nova').click();
 $('#b-dup-atual').onclick=()=>{const c=JSON.parse(JSON.stringify(P));c.id='p'+Date.now();c.ref=(P.ref?P.ref+' ':'')+'(CÓPIA)';delete c.rascunho;P=c;gravar('atual',P);desenharExtras();preencher();pintarEditor();guardarP();toast('Cópia aberta — ela só vai para a biblioteca quando você clicar em Salvar')};
-$('#b-nova').onclick=()=>{if(!pecas.some(q=>q.id===P.id&&!q.rascunho)&&confirm('Esta peça ainda não foi salva na Biblioteca. Salvar antes de começar outra?'))salvar(true);const ant=P;P=novaPeca();Object.assign(P,{pedido:ant.pedido,colecao:ant.colecao,nome:ant.nome});guardarP();desenharExtras();preencher();pintarEditor();toast('Nova peça (a anterior foi salva)')};
+$('#b-nova').onclick=()=>{let msg='Nova peça';
+  /* peça não salva: OK = salva e começa outra; Cancelar = pergunta de novo antes de perder o que foi feito (antes ela sumia e o aviso dizia "foi salva") */
+  if(!pecas.some(q=>q.id===P.id&&!q.rascunho)){if(confirm('Esta peça ainda não foi salva na Biblioteca. Salvar antes de começar outra?')){salvar(true);msg='Nova peça (a anterior foi salva)'}
+    else if(confirm('Começar outra peça SEM salvar esta? O que você fez nela vai se perder.'))msg='Nova peça (a anterior não foi salva)';else return}
+  const ant=P;P=novaPeca();Object.assign(P,{pedido:ant.pedido,colecao:ant.colecao,nome:ant.nome});guardarP();desenharExtras();preencher();pintarEditor();toast(msg)};
 $('#b-png').onclick=()=>{
   const a=desenhar(P,'frente'),b=desenhar(P,'costas'),c=document.createElement('canvas');c.width=a.width+b.width+40;c.height=Math.max(a.height,b.height);
   const x=c.getContext('2d');x.drawImage(a,0,0);x.drawImage(b,a.width+40,0);
@@ -1683,7 +1685,7 @@ $('#da-peito-cm').addEventListener('input',()=>{LIN_M=true});
    FRONTAL = estampa de 26 cm (define a escala); MINI, CARIMBO, SEREIA (barra) e NUCA só mudam de lugar.
    Ao guardar, vira a "forma" do artigo (gola, ombro, lateral, barra) e vale para todas as peças, ficha e mapa (só o desenho). */
 let LOC=null;
-/* "Onde ficam as estampas" (03/12): cada quadro tem o seu tamanho (puxe o quadradinho do canto), dá para tirar/pôr
+/* "Onde ficam as estampas": muda SÓ o lugar (desde v85 o tamanho muda só na barrinha da Peça; só a abertura da gola tem quadradinho de tamanho); dá para tirar/pôr
    cada estampa no artigo e criar posições novas; a grade (1 cm) começa no meio e no topo da peça; a escala vem da
    largura da peça em cm. Vale para todos os artigos. */
 const LOC_FR=26,LOC_NOME={gola:'ABERTURA DA GOLA (CARIMBO)',fr:'FRENTE',mini:'FRENTE · MINI',car:'CARIMBO',bar:'BARRA',nuca:'COSTAS'},LOC_GRUPO={fr:'fr',mini:'fr',car:'car',bar:'bar',nuca:'nuca'};
@@ -1767,8 +1769,7 @@ function locDesenhar(semPainel){if(!LOC)return;const k=LOC.k,wrap=$('#dlg-loc .l
     for(const n of Object.keys(LOC.b)){const b=LOC.b[n];if(b.l!==l||!locVe(n))continue;const[rx,ry,rw,rh]=locRet(b),sel=LOC.sel===n,r=(LOC.rot[n]||0)*Math.PI/180;
       if(b.mascara){x.save();x.setLineDash([6/esc,4/esc]);x.strokeStyle='#1f6fd1';x.lineWidth=(sel?3:2)/esc;x.fillStyle='rgba(31,111,209,.12)';x.beginPath();x.ellipse(b.x,b.y,rw/2,Math.max(1,rh),0,0,Math.PI);x.closePath();x.fill();x.stroke();x.restore();x.fillStyle='#1f6fd1';const t=locNome(n),tw=x.measureText(t).width;x.fillText(t,Math.max(0,Math.min(W-tw,rx)),ry-fs*.35);const[hx,hy]=locCanto(b),s=14/esc;x.fillRect(hx-s/2,hy-s/2,s,s);continue}
       x.save();x.translate(rx+rw/2,ry+rh/2);x.rotate(r);x.fillStyle=sel?'rgba(214,31,31,.28)':'rgba(214,31,31,.16)';x.fillRect(-rw/2,-rh/2,rw,rh);x.strokeStyle='#d61f1f';x.lineWidth=(sel?3:2)/esc;x.strokeRect(-rw/2,-rh/2,rw,rh);x.restore();
-      x.fillStyle='#d61f1f';const t=locNome(n),tw=x.measureText(t).width;x.fillText(t,Math.max(0,Math.min(W-tw,rx)),ry>fs*1.4?ry-fs*.35:ry+rh+fs*1.1);
-      const[hx,hy]=locCanto(b),s=16/esc;x.fillRect(hx-s/2,hy-s/2,s,s)}}
+      x.fillStyle='#d61f1f';const t=locNome(n),tw=x.measureText(t).width;x.fillText(t,Math.max(0,Math.min(W-tw,rx)),ry>fs*1.4?ry-fs*.35:ry+rh+fs*1.1)}}
   if(!semPainel)locPainel()}
 function locPainel(){if(!LOC)return;const A=ART[LOC.k],ch=[];const f1=v=>String(Math.round(v*10)/10).replace('.',',');
   if(LOC.temF)ch.push(['fr','FRENTE'],['bar','BARRA'],['car','CARIMBO']);if(LOC.temC)ch.push(['nuca','COSTAS']);
@@ -1814,7 +1815,7 @@ $('#dlg-loc').addEventListener('input',e=>{if(!LOC)return;
   if(e.target.id==='dl-rot'&&LOC.sel){LOC.rot[LOC.sel]=+e.target.value;const v=$('#dl-rot-v');if(v)v.textContent=e.target.value;locDesenhar(true)}});
 {let ar=null;const pos=(c,e)=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/c._esc,(e.clientY-r.top)/c._esc]};
   const ini=e=>{const c=e.target;if(!c._l||!LOC)return;const[px,py]=pos(c,e),tol=10/c._esc;let hit=null;const ns=Object.keys(LOC.b).filter(n=>LOC.b[n].l===c._l&&locVe(n)).reverse();
-    for(const n of ns){const b=LOC.b[n],[hx,hy]=locCanto(b);if(Math.abs(px-hx)<tol*1.8&&Math.abs(py-hy)<tol*1.8){hit={n,tam:1,w0:b.w,h0:b.h,px,py};break}}
+    for(const n of ns){const b=LOC.b[n];if(!b.mascara)continue;const[hx,hy]=locCanto(b);if(Math.abs(px-hx)<tol*1.8&&Math.abs(py-hy)<tol*1.8){hit={n,tam:1,w0:b.w,h0:b.h,px,py};break}}
     if(!hit)for(const n of ns){const b=LOC.b[n],[rx,ry,rw,rh]=locRet(b);if(px>=rx-tol&&px<=rx+rw+tol&&py>=ry-tol&&py<=ry+rh+tol){hit={n,px,py,x0:b.x,y0:b.y};break}}
     if(!hit)return;LOC.sel=hit.n;ar={c,...hit};c.setPointerCapture(e.pointerId);e.preventDefault();locDesenhar()};
   const mov=e=>{if(!ar)return;const[px,py]=pos(ar.c,e),b=LOC.b[ar.n],im=IMG[`${LOC.k}-${ar.c._l}-peca`],W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;
@@ -2335,7 +2336,7 @@ $('#pd-ler').onclick=()=>{
   revisar(G)};
 let lote=ler('lote',[]);
 function mostrarLote(){const ps=lote.map(id=>pecas.find(p=>p.id===id)).filter(Boolean);
-  $('#lote').innerHTML=ps.length?ps.map(p=>`<div class="lote-f"><div class="botoes naoimprime" style="margin-bottom:6px"><button class="btn claro" data-abrirl="${p.id}">Editar esta peça</button><button class="btn claro" data-pngl="${p.id}">Salvar PNG / imprimir</button></div><div class="folha-wrap"><div class="folha-espaco"><div class="folha">${fichaHTML(p)}</div></div></div></div>`).join(''):'<div class="vazio">Nenhum pedido lido ainda.</div>'}
+  $('#lote').innerHTML=ps.length?ps.map(p=>`<div class="lote-f"><div class="botoes naoimprime" style="margin-bottom:6px"><button class="btn claro" data-abrirl="${p.id}">Editar esta peça</button><button class="btn claro" data-pngl="${p.id}">Salvar PNG / imprimir</button></div><div class="folha-wrap"><button type="button" class="btn claro amplia naoimprime">Ampliar</button><div class="folha-espaco"><div class="folha">${fichaHTML(p)}</div></div></div></div>`).join(''):'<div class="vazio">Nenhum pedido lido ainda.</div>'}
 $('#lote').addEventListener('click',e=>{const b=e.target.closest('[data-abrirl]');if(!b)return;P=JSON.parse(JSON.stringify(pecas.find(p=>p.id===b.dataset.abrirl)));gravar('atual',P);desenharExtras();preencher();pintarEditor();ir('peca')});
 $('#lote').addEventListener('click',e=>{const b=e.target.closest('[data-pngl]');if(b)saida([b.closest('.lote-f').querySelector('.fichaA')],'lote')});
 $('#b-lote-mapa').onclick=()=>{lote.forEach(id=>{if(!mapa.itens.includes(id))mapa.itens.push(id)});gravar('mapa',mapa);toast('Peças no mapa')};
@@ -2451,7 +2452,7 @@ for(const lado of['frente','costas']){const cv=$('#cv-'+lado);let ar=null,raf=0;
     if(!raf)raf=requestAnimationFrame(()=>{raf=0;const src=desenhar(P,lado);cv.getContext('2d').clearRect(0,0,cv.width,cv.height);cv.getContext('2d').drawImage(src,0,0)})});
   const fim=e=>{if(!ar)return;const a=ar;ar=null;if(a.moveu){const p=a.hit.papel;if(p==='carimbo')gravar('carPadrao',CAR);
       guardarP();if(p==='frente')guardarMiniPadrao();preencher();desenharExtras();pintarEditor();toast('Altura mudada só no desenho (a ficha não muda)')}
-    else if(e.type==='pointerup')abrirZoom(lado)};
+    else if(e.type==='pointerup'&&e.pointerType!=='mouse')abrirZoom(lado)}; /* no computador não abre (ele clicava sem querer); no tablet/celular continua */
   cv.addEventListener('pointerup',fim);cv.addEventListener('pointercancel',fim)}
 $('#zoom').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;const d=+b.dataset.z;
   if(!d){$('#zoom').hidden=true;$('#z-img').removeAttribute('src');return}
@@ -2486,6 +2487,7 @@ gravar('linhas',LIN);gravar('atual',P);gravar('pecas',pecas);
 montarForm();desenharExtras();preencher();
 preparar().then(()=>{try{const U=ART['camiseta-unissex'].costura;const fix=q=>{if(q&&q.artigo&&q.artigo!=='camiseta-unissex'&&ART[q.artigo]&&q.costura===U&&ART[q.artigo].costura!==U){q.costura=ART[q.artigo].costura||'';return 1}};let n=0;pecas.forEach(q=>{n+=fix(q)||0});if(n)gravar('pecas',pecas);if(fix(P))gravar('atual',P)}catch(e){}if(!ler('miniPadrao',null))guardarMiniPadrao();preencher();pintarEditor();ir(location.hash.slice(1)||'peca');window.__pronto&&window.__pronto();try{const m=sessionStorage.getItem('al_msg');if(m){sessionStorage.removeItem('al_msg');ir('salvas');toast(m);clearTimeout(toast.t);toast.t=setTimeout(()=>{$('#toast').style.opacity=0},8000)}}catch(e){}});
 window.__base={artx:Object.keys(ART0),medidas:MED0.map(m=>m.id),estinfo:Object.keys(EST),cores2:[...TING0.map(c=>'ting~'+c[0]),...PANT0.map(c=>'pant~'+c[0])]};
+window.__t=()=>({ART,ARTX,IMG,P,pecas}); /* só para o check-up (testes/checkup.py) ler o estado do site */
 }
 </script>
 <script>
@@ -2581,7 +2583,7 @@ async function subirChave(k){
   if(Object.keys(up).length)await db.ref().update(up);
   if(ITENS[k])lsSet('al__b_'+k,raw===null?'null':raw)}
 N.subir=function(){N.fila=N.fila.then(async()=>{if(!N.on||!navigator.onLine)return;const s=sujo();if(!s.size)return;
-  for(const k of[...s]){try{await subirChave(k);const s2=sujo();s2.delete(k);lsSet('al__sujo',JSON.stringify([...s2]))}catch(e){console.error('subir',k,e)}}}).catch(e=>console.error(e));return N.fila};
+  for(const k of[...s]){try{await subirChave(k);const s2=sujo();s2.delete(k);lsSet('al__sujo',JSON.stringify([...s2]))}catch(e){console.error('subir',k,e);window.avisoErro&&avisoErro('Não consegui mandar para a nuvem agora. Está guardado neste aparelho e eu tento de novo.')}}}).catch(e=>console.error(e));return N.fila};
 
 /* imagens, fichas e mapas (IndexedDB) */
 const idbSujo=()=>J(lsGet('al__sujoIdb'))||[];
