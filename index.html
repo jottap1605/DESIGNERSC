@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Jotta's Aline</title>
-<script>var VERSAO="81";</script>
+<script>var VERSAO="82";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17150f">
 <link rel="apple-touch-icon" href="arquivos/icones/apple-icone-180.png">
@@ -100,6 +100,8 @@ textarea{min-height:90px;resize:vertical}
 .cor i{width:32px;height:32px;border-radius:50%;border:1px solid #0002;flex:none}
 .cor.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .botoes{display:flex;flex-wrap:wrap;gap:8px}
+.mk-linha{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,200px) auto;gap:10px;align-items:end;margin-bottom:10px}.mk-linha .botoes{margin:0}@media(max-width:899px){.mk-linha{grid-template-columns:minmax(0,1fr) minmax(130px,190px)}.mk-linha .botoes{grid-column:1/-1}}@media(max-width:560px){.mk-linha{grid-template-columns:minmax(0,1fr)}}
+.md-loc{display:block;margin-top:8px}
 .procura{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,220px);gap:10px;align-items:end}@media(max-width:560px){.procura{grid-template-columns:minmax(0,1fr)}}
 /* fileiras de botões (menu, abas e ações): sempre numa linha só, alinhadas; o que não cabe desliza para o lado */
 nav,.subnav,.botoes{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -433,9 +435,8 @@ dialog::backdrop{background:#0006}
 <section class="tela" id="t-mockups">
   <div class="padrao naoimprime" id="mk-padrao"><b>Medidas padrão de localização</b> (da Ficha de Localização Santacosta). O que você mudar dentro de um artigo vale para as próximas peças. A sereia da barra é sempre: 3,5CM DA COSTURA LATERAL, 3,5CM DA COSTURA DA BARRA, ESTAMPADA DO ESQUERDO DE QUEM VESTE.</div>
   <div class="bloco" style="margin-bottom:12px">
-    <label style="margin-bottom:10px">Procurar artigo<input type="search" id="mk-busca" placeholder="EX.: CROPPED, REGATA, INFANTIL"></label>
-    <div class="botoes" style="margin-bottom:10px"><button class="btn" id="mk-aba-n" data-mkaba="n">Mockups</button><button class="btn claro" id="mk-aba-d" data-mkaba="d">Produtos diferenciados</button></div>
-    <div class="botoes"><button class="btn" id="mk-novo">+ Novo mockup</button></div>
+    <div class="mk-linha"><label>Procurar artigo<input type="search" id="mk-busca" placeholder="EX.: CROPPED, REGATA, INFANTIL"></label><label>Ordenar<select id="mk-ord"><option value="az">Nome (A–Z)</option><option value="za">Nome (Z–A)</option><option value="novo">Mais recentes</option><option value="velho">Mais antigos</option></select></label>
+    <div class="botoes"><button class="btn" id="mk-aba-n" data-mkaba="n">Mockups</button><button class="btn claro" id="mk-aba-d" data-mkaba="d">Produtos diferenciados</button><button class="btn" id="mk-novo">+ Novo mockup</button></div></div>
     <p class="aviso" id="mk-aviso-d" hidden style="margin-bottom:0">Produtos diferenciados não seguem as Medidas padrão nem as notas de costura dos outros mockups: cada um tem só o que você escrever nele.</p>
     <p class="aviso" id="mk-aviso-n" style="margin-bottom:0">Foto da peça com a frente à esquerda e as costas à direita, lado a lado. Tire o cabide, se der. Toque num artigo para abrir: fotos, notas de costura e medidas.</p>
   </div>
@@ -470,7 +471,7 @@ dialog::backdrop{background:#0006}
 <!-- ================= CORES ================= -->
 <section class="tela" id="t-cores">
   <div class="padrao naoimprime"><b>Padrão de nomes.</b> Tingimento: COR + CÓDIGO DA LAVANDERIA (TOM DA COR, COM P) / CÓDIGO DO RUDIMAR (SÓ NÚMEROS). Ex.: AZUL 1449P / 11068.</div>
-  <div class="bloco" style="margin-bottom:12px"><label>Pesquisar cor<input type="search" id="c-busca" placeholder="NOME OU CÓDIGO"></label></div>
+  <div class="bloco" style="margin-bottom:12px"><div class="procura"><label>Pesquisar cor<input type="search" id="c-busca" placeholder="NOME OU CÓDIGO"></label><label>Ordenar<select id="c-ord"><option value="az">Nome (A–Z)</option><option value="za">Nome (Z–A)</option><option value="cart">Ordem da cartela</option></select></label></div></div>
   <div class="bloco" style="margin-bottom:12px">
     <h3>Cores de tingimento</h3>
     <div class="cores" id="c-ting"></div>
@@ -837,7 +838,7 @@ function posicoes(p,lado){ // onde cada estampa cai, em pixels da foto da peça
     if(f.est&&!SEM.includes('fr')){if(String(f.pos).startsWith('mini'))por(f.est,f.cor,A.fr.cx+(f.pos==='mini-d'?-1:1)*(A.miniDx!=null?A.miniDx:miniLado(A)*A.esc),A.fr.ombro+(+f.dist||A.mini[0])*A.esc+aj,'centro','frente',0,f.larg,f.vz);
       else por(f.est,f.cor,A.fr.cx,A.fr.gola+(+f.dist||0)*A.esc+aj,'topo','frente',1,f.larg,f.vz)}
     const bar=p.barra===undefined?(p.sereia===false?'':'sereia'):p.barra;
-    if(bar&&!SEM.includes('bar'))por(bar,p.barraCor||p.sereiaCor||'BRANCO',(A.fr.ladoB||A.fr.lado)-3.5*A.esc,A.fr.barra-3.5*A.esc+(+p.barraDy||0)*A.esc,'barra','barra',0,p.barraLarg,p.barraVz);
+    if(bar&&!SEM.includes('bar'))por(bar,p.barraCor||p.sereiaCor||'BRANCO',(A.fr.ladoB||A.fr.lado)-3.5*A.esc,(A.fr.barraB||A.fr.barra)-3.5*A.esc+(+p.barraDy||0)*A.esc,'barra','barra',0,p.barraLarg,p.barraVz);
     if(p.carimbo&&EST[p.carimbo]&&!SEM.includes('car')){const g=A.fr.gola-A.fr.ombro,costura=A.carCos!=null?A.carCos:A.fr.ombro+g*.35,topo=costura+(CAR.dist===''||CAR.dist==null?2:+CAR.dist)*A.esc;por(p.carimbo,p.carimboCor||'BRANCO',A.fr.cx,topo,'topo','carimbo',0,CAR.larg);const e=out[out.length-1];if(e&&e.papel==='carimbo'){e.clip=A.fr.gola-1*A.esc;e.gola={cx:A.fr.cx,cy:A.fr.ombro+g*.15,rx:Math.max(6*A.esc,Math.min(9*A.esc,(A.fr.lado-A.fr.cx)*.34)),ry:(A.fr.gola-.6*A.esc)-(A.fr.ombro+g*.15)}}}
   }else{const f=p.co;if(f.est&&!SEM.includes('nuca'))por(f.est,f.cor,A.co.cx,A.co.gola+(+f.dist||0)*A.esc,'topo','costas',1,f.larg,f.vz)}
   (p.extras||[]).forEach((x,i)=>{if(x.lado!==lado||!x.est)return;
@@ -1089,16 +1090,18 @@ function fichaHTML0(p){
       const al=alvoDe('b'+it.id,it.alvo);if(al)ponto([al[0]<L0+w/2?L0:L0+w,T0+(it.titulo?18:0)+30],al,'#e3201b','b'+it.id)})};
   const meio=e=>[e.x+e.w/2,e.y+e.h/2];
   const itF=posicoes(p,'frente').filter(e=>!e.papel.startsWith('extra')&&e.papel!=='carimbo').map(e=>e.papel==='frente'
-    ?{id:'fr',chave:e.chave,cor:e.cor,tipo:p.fr.tipo,cm:e.cm,tam:tamFrente(p),loc:textoFrente(p),alvo:pf(...meio(e))}
-    :{id:'barra',ihP:89,chave:e.chave,cor:e.cor,cm:e.cm,tipo:p.barraTipo||p.sereiaTipo,loc:medVazia(p.artigo,'bar')?'':'3,5CM DA COSTURA LATERAL\n3,5CM DA COSTURA DA BARRA\nAO LADO ESQUERDO\nDE QUEM VESTE',alvo:pf(...meio(e))});
+    ?{id:'fr',chave:e.chave,cor:e.cor,tipo:p.fr.tipo,cm:e.cm,tam:tamFrente(p),loc:medLoc(p.artigo,'fr')??textoFrente(p),alvo:pf(...meio(e))}
+    :{id:'barra',ihP:89,chave:e.chave,cor:e.cor,cm:e.cm,tipo:p.barraTipo||p.sereiaTipo,loc:medLoc(p.artigo,'bar')??'3,5CM DA COSTURA LATERAL\n3,5CM DA COSTURA DA BARRA\nAO LADO ESQUERDO\nDE QUEM VESTE',alvo:pf(...meio(e))});
   const extra=(lado,ordem,pp)=>posicoes(p,lado).filter(e=>e.papel.startsWith('extra')).map(e=>{const x=p.extras[+e.papel.slice(5)];
-     return x.ordem===ordem?{id:'x'+e.papel.slice(5),chave:e.chave,cor:e.cor,cm:e.cm,tipo:x.tipo,tam:x.tam,loc:(x.loc||'').toUpperCase(),alvo:pp(...meio(e))}:null}).filter(Boolean);
-  itF.splice(0,0,...extra('frente','antes',pf));itF.push(...extra('frente','depois',pf));
+     return (x.ordem||'auto')===ordem?{id:'x'+e.papel.slice(5),chave:e.chave,cor:e.cor,cm:e.cm,tipo:x.tipo,tam:x.tam,loc:(x.loc||(x.onde&&medLoc(p.artigo,'n:'+x.onde))||'').toUpperCase(),alvo:pp(...meio(e))}:null}).filter(Boolean);
+  /* quadros "pela altura": entram na coluna na ordem da altura da estampa, para as linhas não se cruzarem */
+  const porAltura=(lista,novos)=>{for(const it of novos){let i=lista.findIndex(o=>o.alvo&&it.alvo&&o.alvo[1]>it.alvo[1]);if(i<0)i=lista.length;lista.splice(i,0,it)}};
+  itF.splice(0,0,...extra('frente','antes',pf));itF.push(...extra('frente','depois',pf));porAltura(itF,extra('frente','auto',pf));
   /* carimbo interno fica na coluna da frente, logo acima da estampa frontal */
-  if(p.carimbo){const ci={id:'car',chave:p.carimbo,cor:p.carimboCor,tipo:p.carimboTipo,titulo:'CARIMBO INTERNO',ihP:110,loc:medVazia(p.artigo,'car')?'':`${String(A.carimboCm||2).replace('.',',')}cm ABAIXO DA COSTURA DA GOLA`,alvo:(()=>{const e=posicoes(p,'frente').find(e=>e.papel==='carimbo');return e?pf(e.x+e.w/2,Math.min(e.y+e.h/2,e.clip?e.y+(e.clip-e.y)/2:e.y+e.h/2)):pc(A.co?A.co.cx:0,A.co?A.co.gola+2*A.esc:0)})()};const k=itF.findIndex(x=>x.id==='fr');itF.splice(k>=0?k:0,0,ci)}
+  if(p.carimbo){const ci={id:'car',chave:p.carimbo,cor:p.carimboCor,tipo:p.carimboTipo,titulo:'CARIMBO INTERNO',ihP:110,loc:medLoc(p.artigo,'car')??`${String(A.carimboCm||2).replace('.',',')}cm ABAIXO DA COSTURA DA GOLA`,alvo:(()=>{const e=posicoes(p,'frente').find(e=>e.papel==='carimbo');return e?pf(e.x+e.w/2,Math.min(e.y+e.h/2,e.clip?e.y+(e.clip-e.y)/2:e.y+e.h/2)):pc(A.co?A.co.cx:0,A.co?A.co.gola+2*A.esc:0)})()};const k=itF.findIndex(x=>x.id==='fr');itF.splice(k>=0?k:0,0,ci)}
   coluna(430,205,itF,'frente');
-  const itC=posicoes(p,'costas').filter(e=>!e.papel.startsWith('extra')).map(e=>({id:'co',ihP:110,chave:e.chave,cor:e.cor,cm:e.cm,tipo:p.co.tipo,loc:medVazia(p.artigo,'nuca')&&p.co.pos!=='costas'?'':`${num(p.co.pos==='costas'?A.costas:A.nuca)}cm ABAIXO DA COSTURA DA GOLA`,alvo:pc(...meio(e))}));
-  itC.splice(0,0,...extra('costas','antes',pc));itC.push(...extra('costas','depois',pc));
+  const itC=posicoes(p,'costas').filter(e=>!e.papel.startsWith('extra')).map(e=>({id:'co',ihP:110,chave:e.chave,cor:e.cor,cm:e.cm,tipo:p.co.tipo,loc:medLoc(p.artigo,'nuca')??`${num(p.co.pos==='costas'?A.costas:A.nuca)}cm ABAIXO DA COSTURA DA GOLA`,alvo:pc(...meio(e))}));
+  itC.splice(0,0,...extra('costas','antes',pc));itC.push(...extra('costas','depois',pc));porAltura(itC,extra('costas','auto',pc));
   coluna(648,187,itC,'costas',780,195);
   return `<div class="fichaA" data-pid="${p.id}" style="position:absolute;inset:0">${h}<svg viewBox="0 0 1123 794">${linhas.join('')}</svg>${pts.join('')}</div>`;
 }
@@ -1518,8 +1521,8 @@ const MED0=[{"id": "camiseta-unissex", "g": "CAMISETAS", "nome": "CAMISETA UNISS
 let MEDX=ler('medidas',{});
 /* grupos de tamanhos guardados antes com tracinho passam a barra */
 for(const k of Object.keys(MEDX))for(const c of['frG','mini','ass','arteG','arteGm'])if(Array.isArray(MEDX[k][c]))MEDX[k][c].forEach(r=>{if(r&&typeof r[0]==='string')r[0]=r[0].replace(/\s*-\s*/g,' / ')});
-/* produto diferenciado com a medida ainda em branco: a ficha deixa o texto vazio */
-const medVazia=(id,c)=>{if(!(ARTX[id]&&ARTX[id].dif))return false;const v=medDe(id)[c];return v===''||v==null};
+/* produto diferenciado: a medida de cada posição é um texto livre (vai igual para a ficha); em branco = ficha em branco */
+const medLoc=(id,c)=>{if(!(ARTX[id]&&ARTX[id].dif))return null;const L=medDe(id).locs||{};return String(L[c]||'').toUpperCase()};
 const medDe=id=>{if(MEDX[id])return MEDX[id];const m=MED0.find(m=>m.id===id);if(m)return m;const A=ART[id]||{};
   if(ARTX[id]&&ARTX[id].dif)return {id,g:'PRODUTOS DIFERENCIADOS',nome:A.nome||id,fr:'',frG:[],mini:[],ass:[],nuca:'',car:'',bar:'',nota:'',ref:'ABAIXO DA COSTURA DA GOLA'};
   const B=[['PP / P / M',20],['G / 2G',21],['3G / 4G',22]];return {id,g:'MOCKUPS NOVOS',nome:A.nome||id,fr:A.frontal??9,frG:[],mini:B,ass:B,nuca:A.nuca??2,car:2,nota:'',ref:'ABAIXO DA COSTURA DA GOLA'}};
@@ -1536,11 +1539,11 @@ function diagrama(id,tipo,m){const A=ART[id],lado=tipo==='nuca'?'costas':'frente
   x.fillStyle='#efebe4';x.fillRect(0,0,W,H);x.filter='drop-shadow(0 2px 6px rgba(0,0,0,.18))';x.drawImage(base,0,0);x.filter='none';
   const cab=IMG[`${id}-${lado}-cabide`];if(cab)x.drawImage(cab,0,0);
   const caixa=(l,t,w,h)=>{x.save();x.fillStyle='rgba(214,31,31,.12)';x.fillRect(l,t,w,h);x.setLineDash([12,8]);x.lineWidth=5;x.strokeStyle=V;x.strokeRect(l,t,w,h);x.restore()};
-  const seta=(x1,y1,x2,y2,txt,lx,ly)=>{x.save();x.strokeStyle=V;x.fillStyle=V;x.lineWidth=5;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  const DIF=!!(ARTX[id]&&ARTX[id].dif),seta=(x1,y1,x2,y2,txt,lx,ly)=>{if(DIF)return;x.save();x.strokeStyle=V;x.fillStyle=V;x.lineWidth=5;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
     const p=(ax,ay,bx,by)=>{const a=Math.atan2(by-ay,bx-ax);x.beginPath();x.moveTo(bx,by);x.lineTo(bx-16*Math.cos(a-.45),by-16*Math.sin(a-.45));x.lineTo(bx-16*Math.cos(a+.45),by-16*Math.sin(a+.45));x.fill()};
     p(x1,y1,x2,y2);p(x2,y2,x1,y1);
     x.font='bold 44px Arial';const tw=x.measureText(txt).width;x.fillStyle='#fff';x.fillRect(lx-10,ly-30,tw+20,60);x.fillStyle=V;x.textBaseline='middle';x.fillText(txt,lx,ly);x.restore()};
-  const marca=(xx,yy)=>{x.save();x.strokeStyle=V;x.lineWidth=2;x.setLineDash([6,6]);x.beginPath();x.moveTo(xx-60,yy);x.lineTo(xx+60,yy);x.stroke();x.restore()};
+  const marca=(xx,yy)=>{if(DIF)return;x.save();x.strokeStyle=V;x.lineWidth=2;x.setLineDash([6,6]);x.beginPath();x.moveTo(xx-60,yy);x.lineTo(xx+60,yy);x.stroke();x.restore()};
   const cm=v=>(v===''||v==null?'— ':String(v).replace('.',','))+'CM';
   // mesmas posições que o site usa para desenhar as peças
   const q={...novaPeca(),artigo:id,ting:'BRANCO',fr:{est:'txt:itapoá',pos:tipo==='fr'?'frontal':'mini',cor:'BRANCO',larg:tipo==='fr'?'':tipo==='ass'?5:8,dist:tipo==='fr'?(+m.fr||A.frontal):+((tipo==='ass'?m.ass:m.mini)[0]||[0,A.mini[0]])[1]},
@@ -1556,6 +1559,11 @@ function diagrama(id,tipo,m){const A=ART[id],lado=tipo==='nuca'?'costas':'frente
   return cacheDiag[chave]=o.toDataURL('image/jpeg',.82)}
 function figsMed(id,m){const A=ART[id];if(!A)return '';const dif=!!(ARTX[id]&&ARTX[id].dif),SEM=A.sem||[],v=x=>x===''||x==null?'—':String(x).replace('.',','),f=[],fig=(src,cap)=>src?`<figure><img src="${src}" alt=""><figcaption>${cap}</figcaption></figure>`:'';
   if((dif||m.fr!=null&&m.fr!=='')&&A.fr&&!SEM.includes('fr'))f.push(fig(diagrama(id,'fr',m),`ESTAMPA FRONTAL ${v(m.fr)}CM ${esc(m.ref)}, MEDINDO PELA PARTE BAIXA`));
+  if(dif){const L=m.locs||{},t=c=>esc(String(L[c]||'—').toUpperCase());f.length=0;
+    if(A.fr&&!SEM.includes('fr'))f.push(fig(diagrama(id,'fr',m),'FRENTE: '+t('fr')));
+    if(A.co&&!SEM.includes('nuca'))f.push(fig(diagrama(id,'nuca',m),'COSTAS: '+t('nuca')+(SEM.includes('car')?'':' · CARIMBO: '+t('car'))));
+    if(A.fr&&!SEM.includes('bar'))f.push(fig(diagrama(id,'barra',m),'BARRA: '+t('bar')));
+    return f.length?`<div class="md-figs">${f.join('')}</div>`:''}
   if(m.mini.length&&A.fr&&!SEM.includes('fr'))f.push(fig(diagrama(id,'mini',m),`ESTAMPA MINI ABAIXO DO PONTO MAIS ALTO DO OMBRO: ${m.mini.map(r=>esc(r[0])+' '+String(r[1]).replace('.',',')+'CM').join(' · ')}`));
   if(m.ass.length&&A.fr&&!SEM.includes('fr'))f.push(fig(diagrama(id,'ass',m),`ASSINATURA BORDADO ABAIXO DO PONTO MAIS ALTO DO OMBRO: ${m.ass.map(r=>esc(r[0])+' '+String(r[1]).replace('.',',')+'CM').join(' · ')}`));
   if(A.co&&!SEM.includes('nuca'))f.push(fig(diagrama(id,'nuca',m),`ESTAMPA NUCA ${v(m.nuca)}CM ABAIXO DA COSTURA DA GOLA`+(SEM.includes('car')?'':` · CARIMBO INTERNO ${v(m.car)}CM (POR DENTRO)`)));
@@ -1563,6 +1571,13 @@ function figsMed(id,m){const A=ART[id];if(!A)return '';const dif=!!(ARTX[id]&&AR
   return f.length?`<div class="md-figs">${f.join('')}</div>`:''}
 /* medidas de um artigo (antes ficavam na aba Medidas; agora ficam dentro do mockup) */
 function mdCorpo(id){const m0=MED0.find(x=>x.id===id)||medDe(id),m=medDe(id);
+  if(ARTX[id]&&ARTX[id].dif){const A=ART[id]||{},SEM=A.sem||[],L=m.locs||{},pos=[];
+    if(A.fr&&!SEM.includes('fr'))pos.push(['fr','FRENTE','EX.: 8CM ABAIXO DO CÓS, NO MEIO']);if(A.fr&&!SEM.includes('bar'))pos.push(['bar','BARRA','EX.: 3CM DA COSTURA DA BARRA, LADO ESQUERDO']);
+    if(A.co&&!SEM.includes('nuca'))pos.push(['nuca','COSTAS','EX.: 5CM ABAIXO DO CÓS']);if(!SEM.includes('car'))pos.push(['car','CARIMBO','EX.: 2CM ABAIXO DO CÓS, POR DENTRO']);
+    for(const v of A.novas||[])pos.push(['n:'+v.n,v.n,'EX.: 10CM ACIMA DA BARRA']);
+    return `${figsMed(m0.id,m)}<div class="md-t">Onde fica cada estampa (vai assim para a ficha técnica)</div>
+      ${pos.map(([c,n,ex])=>`<label class="md-loc">${esc(n)}<input type="text" data-md="${m0.id}|locs|${esc(c)}" value="${esc(L[c]||'')}" placeholder="${ex}"></label>`).join('')}
+      <label style="margin-top:8px">Observações<textarea data-md="${m0.id}|nota" rows="2">${esc(m.nota)}</textarea></label>`}
   const num=v=>v==null?'':String(v).replace('.',',');
     const linhas=(campo,arr)=>arr.map((r,i)=>`<div class="md-l"><input type="text" data-md="${m0.id}|${campo}|${i}|0" value="${esc(r[0])}"><input type="text" inputmode="decimal" data-md="${m0.id}|${campo}|${i}|1" value="${num(r[1])}"></div>`).join('');
   const SEMm=(ART[m0.id]&&ART[m0.id].sem)||[];
@@ -1579,7 +1594,7 @@ function mdCorpo(id){const m0=MED0.find(x=>x.id===id)||medDe(id),m=medDe(id);
       ${MEDX[m0.id]?`<button type="button" class="btn claro" style="margin-top:8px" data-mdv="${m0.id}">Voltar ao que está na ficha de localização</button>`:''}`}
 $('#mk-lista').addEventListener('change',e=>{const t=e.target;if(!t.dataset.md)return;const[id,campo,i,j]=t.dataset.md.split('|');const m=JSON.parse(JSON.stringify(medDe(id)));
   const v=t.value.trim().toUpperCase(),n=v.replace(',','.');
-  if(i!=null){m[campo][+i][+j]=+j?(n===''?'':+n):v}else m[campo]=campo==='nota'?v:(n===''?null:+n);
+  if(campo==='locs'){m.locs=m.locs||{};m.locs[i]=v}else if(i!=null){m[campo][+i][+j]=+j?(n===''?'':+n):v}else m[campo]=campo==='nota'?v:(n===''?null:+n);
   MEDX[id]=m;gravar('medidas',MEDX);aplicarMed();toast('Medida guardada — vale para as próximas peças');redesenharMed(id)});
 $('#mk-lista').addEventListener('click',e=>{const b=e.target.closest('[data-mdv]');if(!b)return;const id=b.dataset.mdv;delete MEDX[id];gravar('medidas',MEDX);aplicarMed();redesenharMed(id)});
 function redesenharMed(id){const c=[...document.querySelectorAll('[data-mkmedc]')].find(x=>x.dataset.mkmedc===id);if(c)c.innerHTML=mdCorpo(id)}
@@ -1591,8 +1606,8 @@ function abaMockups(a){mkAba=a;$('#mk-aba-n').className=a==='n'?'btn':'btn claro
 function listarMockups(){const q=semAcento($('#mk-busca').value||'').trim(),dif=mkAba==='d';$('#mk-padrao').hidden=dif;
   const abertos=new Set([...document.querySelectorAll('#mk-lista details[open]')].map(d=>d.dataset.k));
   const resumo=(k,a)=>[a.fr?'FRENTE':'',a.co?'COSTAS':''].filter(Boolean).join(' + ')+(dif?'':` · FRONTAL ${String(a.frontal).replace('.',',')} CM · NUCA ${String(a.nuca).replace('.',',')} CM`)+(a.largMax?` · MÁX. ${String(a.largMax).replace('.',',')} CM`:'');
-  let h=Object.entries(ART).filter(([k])=>!!(ARTX[k]&&ARTX[k].dif)===dif).filter(([k,a])=>!q||semAcento(a.nome).includes(q)).sort((a,b)=>a[1].nome.localeCompare(b[1].nome,'pt'))
-    .map(([k,a])=>`<details class="mk-art" data-k="${esc(k)}"${abertos.has(k)?' open':''}><summary><img class="mk-mini" data-mkmini="${esc(k)}" alt=""><div><b>${esc(a.nome)}</b><small>${resumo(k,a)}</small></div></summary><div class="mk-corpo"></div></details>`).join('');
+  let h=Object.entries(ART).filter(([k])=>!!(ARTX[k]&&ARTX[k].dif)===dif).filter(([k,a])=>!q||semAcento(a.nome).includes(q));
+  h=ordenar(h,'mk-ord',{az:([k,a])=>a.nome,novo:([k])=>(ARTX[k]&&ARTX[k].mod)||+((/^art(\d+)/.exec(k)||[])[1]||0)}).map(([k,a])=>`<details class="mk-art" data-k="${esc(k)}"${abertos.has(k)?' open':''}><summary><img class="mk-mini" data-mkmini="${esc(k)}" alt=""><div><b>${esc(a.nome)}</b><small>${resumo(k,a)}</small></div></summary><div class="mk-corpo"></div></details>`).join('');
   if(!dif){const tem=new Set(Object.values(ART).map(a=>{const m=achadoDe(a.nome);return m&&m.id}));const so=MED0.filter(m0=>!ART[m0.id]&&!tem.has(m0.id)&&!(ARTX[m0.id]&&ARTX[m0.id].apagado)).filter(m0=>!q||semAcento(medDe(m0.id).nome+' '+m0.g).includes(q));
     if(so.length)h+=`<div class="md-g" style="margin-top:28px">SEM MOCKUP NO SITE AINDA — SÓ CONSULTA (QUANDO VOCÊ CRIAR O MOCKUP COM ESSE NOME, AS MEDIDAS VÃO JUNTO)</div>`+so.map(m0=>`<details class="mk-art" data-k="${esc(m0.id)}" data-so="1"${abertos.has(m0.id)?' open':''}><summary><span class="mk-mini mk-vazio">SEM<br>FOTO</span><div><b>${esc(medDe(m0.id).nome)}</b><small>${esc(m0.g||'')}</small></div></summary><div class="mk-corpo"></div></details>`).join('')}
   $('#mk-lista').innerHTML=h||'<div class="vazio">Nenhum artigo encontrado.</div>';
@@ -1614,7 +1629,7 @@ function abrirMk(d){const k=d.dataset.k,c=d.querySelector('.mk-corpo');if(!c)ret
   c.innerHTML=`<div class="mk-sec">FOTOS</div><div class="mk-fotos">${fotos||'<span class="aviso">Sem foto ainda</span>'}</div>
     <div class="botoes" style="margin-top:8px"><button type="button" class="btn claro" data-art="${esc(k)}">Trocar foto ou nome</button>${fotos?`<button type="button" class="btn claro" data-loc="${esc(k)}">Ajustar onde ficam as estampas</button>`:''}</div>
     <div class="mk-sec">NOTAS DE COSTURA</div>${k!=='camiseta-unissex'?`<label class="check" style="margin-bottom:6px"><input type="checkbox" data-mkcpad="${esc(k)}" style="width:22px;height:22px;flex:none"${costPad?' checked':''}> Usar notas de costura padrão (as mesmas da CAMISETA UNISSEX)</label>`:''}<label>${costPad?'Notas da CAMISETA UNISSEX (para mudar, desmarque acima)':dif?'Só deste produto':'Notas deste artigo'} (uma por linha)<textarea data-mkcost="${esc(k)}" rows="5"${costPad?' disabled':''}>${esc(a.costura||'')}</textarea></label>
-    ${dif?`<div class="mk-sec">MEDIDAS DE CADA ESTAMPA</div><p class="aviso" style="margin:0 0 6px">Ainda em branco: preencha quando tiver as medidas deste produto.</p><div data-mkmedc="${esc(k)}">${mdCorpo(k)}</div>`:`<label class="check" style="margin-top:10px"><input type="checkbox" data-mkusa="${esc(k)}" style="width:22px;height:22px;flex:none"${comMed?' checked':''}> Usar medidas padrão de estampa (frontal, mini, nuca)</label>
+    ${dif?`<div class="mk-sec">MEDIDAS DE CADA ESTAMPA</div><p class="aviso" style="margin:0 0 6px">${Object.values(medDe(k).locs||{}).some(v=>v)?'Escreva onde fica cada estampa: o texto vai igual para a ficha técnica.':'Ainda em branco: preencha quando tiver as medidas deste produto.'}</p><div data-mkmedc="${esc(k)}">${mdCorpo(k)}</div>`:`<label class="check" style="margin-top:10px"><input type="checkbox" data-mkusa="${esc(k)}" style="width:22px;height:22px;flex:none"${comMed?' checked':''}> Usar medidas padrão de estampa (frontal, mini, nuca)</label>
     <div data-mkmedw="${esc(k)}"${comMed?'':' hidden'}><div class="mk-sec">MEDIDAS DE CADA ESTAMPA</div><div data-mkmedc="${esc(k)}">${comMed?mdCorpo(k):''}</div></div>`}`}
 $('#mk-lista').addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.mk-art')&&d.open)abrirMk(d)},true);
 $('#mk-busca').addEventListener('input',listarMockups);
@@ -1750,7 +1765,7 @@ $('#dlg-loc').addEventListener('close',()=>{const S=LOC;LOC=null;if(!S||$('#dlg-
   if(A.fr&&S.temF){const f={...A.fr};if(B.fr){f.cx=B.fr.x;f.gola=Math.round(B.fr.y-A.frontal*e-aj)}
     if(B.mini){f.ombro=Math.round(B.mini.y-A.mini[0]*e-aj);x.miniDx=Math.round(Math.abs(B.mini.x-f.cx))}
     if(B.car)x.carCos=Math.round(B.car.y-(CAR.dist===''||CAR.dist==null?2:+CAR.dist)*e);
-    if(B.bar){f.ladoB=Math.round(B.bar.x+3.5*e);f.barra=Math.round(B.bar.y+3.5*e)}
+    if(B.bar){f.ladoB=Math.round(B.bar.x+3.5*e);f.barra=Math.round(B.bar.y+3.5*e);delete f.barraB}
     x.geoFr=f}
   if(S.largPx)x.peito=Math.round(S.largPx/e*2)/2;
   if(B.nuca)x.geoCo={...A.co,cx:B.nuca.x,gola:Math.round(B.nuca.y-A.nuca*e)};
@@ -1789,9 +1804,11 @@ function lerPeca(im,peitoCm){const W=im.naturalWidth||im.width,H=im.naturalHeigh
   const b=contorno(im),hg=Math.max(1,b.y1-b.y0),cx=b.cx;let gola=b.y0;for(let j=b.y0;j<b.y1;j++)if(op(cx,j)){gola=j;break}gola=Math.min(gola,Math.round(b.y0+hg*.15));
   const span=j=>{let a=-1,z=-1;for(let i=b.x0;i<=b.x1;i++)if(op(i,j)){if(a<0)a=i;z=i}return a<0?0:z-a};
   let larg=b.x1-b.x0;for(let f=.25;f<=.55;f+=.02){const w=span(Math.round(b.y0+hg*f));if(w>hg*.08&&w<larg)larg=w}
-  const esc=larg/(peitoCm||50);return {cx,gola,ombro:b.y0,lado:Math.round(cx+larg/2),barra:b.y1,esc}}
+  /* canto da barra com a lateral (lado esquerdo de quem veste = direita da foto): o ponto do tecido mais embaixo e à direita */
+  let cb=[b.x1,b.y1],mx=-1;for(let j=Math.round(b.y0+hg*.5);j<=b.y1;j+=2)for(let i=cx;i<=b.x1;i+=2)if(op(i,j)&&i+j>mx){mx=i+j;cb=[i,j]}
+  const esc=larg/(peitoCm||50);return {cx,gola,ombro:b.y0,lado:Math.round(cx+larg/2),barra:b.y1,esc,ladoB:cb[0],barraB:cb[1]}}
 function consertarGeo(X,fi,ci){const peito=X.peito||50;
-  if(fi){const g=lerPeca(fi,peito);X.geoFr={cx:g.cx,gola:g.gola,ombro:g.ombro,lado:g.lado,barra:g.barra};X.esc=g.esc}
+  if(fi){const g=lerPeca(fi,peito);X.geoFr={cx:g.cx,gola:g.gola,ombro:g.ombro,lado:g.lado,barra:g.barra,ladoB:g.ladoB,barraB:g.barraB};X.esc=g.esc}
   if(ci){const g=lerPeca(ci,peito);X.geoCo={cx:g.cx,gola:g.gola};if(!fi)X.esc=g.esc}
   X.geoV2=1;X.geoV3=1;X.leitura=2;X.v52=Object.assign(X.v52||{},{frente:1,costas:1})}
 function lerFoto(f,max=1000){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);r(c)};im.src=fr.result};fr.readAsDataURL(f)})}
@@ -1864,7 +1881,7 @@ $('#dlg-art').addEventListener('close',()=>{const k=artAberto,v=$('#dlg-art').re
   if(v==='del'){if(P.artigo===k||pecas.some(p=>p.artigo===k)){toast('Tem peça salva usando este mockup. Troque o artigo dessas peças antes.');return}if(!confirm('Excluir este mockup?'))return;ARTX[k]={apagado:1};salvarArtx();delete ART[k];listarMockups();atualizarTudo();return}
   if(v!=='ok')return;const novo=$('#dlg-art').dataset.novo;if(novo&&!artImgs.frente&&!artImgs.costas){toast('Escolha pelo menos uma foto');return}
   const x=ARTX[k]=ARTX[k]||{};const num=id=>{const t=$(id).value.replace(',','.');return t===''?null:+t};
-  x.nome=$('#da-nome').value.trim().toUpperCase()||'PEÇA NOVA';x.costura=$('#da-cost').value.toUpperCase();if(novo&&$('#da-cpad').checked)x.costPad=1;
+  x.mod=Date.now();x.nome=$('#da-nome').value.trim().toUpperCase()||'PEÇA NOVA';x.costura=$('#da-cost').value.toUpperCase();if(novo&&$('#da-cpad').checked)x.costPad=1;
   const peitoT=parseFloat(String($('#da-peito-cm').value||'').replace(',','.')),peito=peitoT>5&&peitoT<200?peitoT:50;x.img=x.img||{};x.idb=x.idb||{};const usouLin=!!LIN_G&&(LIN_M||artImgs.frente||artImgs.costas);
   if(artImgs.frente){const g=medirPNG(artImgs.frente,peito,ehSemManga(x.nome));x.esc=g.esc;x.geoFr={cx:g.cx,gola:g.gola,ombro:g.ombro,lado:g.lado,barra:g.barra,ladoB:g.sem?g.ladoB:undefined};x.idb.frente=1;delete x.img.frente;IDB.salvarImg({id:`${k}-frente-peca`,src:artImgs.frente.toDataURL('image/png')});if(artImgs.frenteCab){x.idb.frenteCab=1;IDB.salvarImg({id:`${k}-frente-cabide`,src:artImgs.frenteCab.toDataURL('image/png')})}else delete x.idb.frenteCab}
   if(artImgs.costas){const g=medirPNG(artImgs.costas,peito);if(!x.esc)x.esc=g.esc;x.geoCo={cx:g.cx,gola:g.gola};x.idb.costas=1;delete x.img.costas;IDB.salvarImg({id:`${k}-costas-peca`,src:artImgs.costas.toDataURL('image/png')});if(artImgs.costasCab){x.idb.costasCab=1;IDB.salvarImg({id:`${k}-costas-cabide`,src:artImgs.costasCab.toDataURL('image/png')})}else delete x.idb.costasCab}
@@ -1894,10 +1911,10 @@ function comporCor(tipo){const fam=$('#dc-fam').value,nome=$('#dc-nome').value.t
 ['#dc-fam','#dc-nome','#dc-pan','#dc-cod','#dc-ptn'].forEach(id=>$(id).addEventListener('input',()=>{if(editando)$('#dc-final').textContent=comporCor(editando.tipo)}));
 $('#dc-fam').innerHTML='<option value="">—</option>'+CORES_BASE.map(n=>`<option>${n}</option>`).join('');
 function listarCores(){const q=semAcento($('#c-busca').value||'');
-  for(const t of['ting','pant'])$('#c-'+t).innerHTML=cores[t].map((c,i)=>semAcento(c.n).includes(q)?`<button class="cor" data-ed="${t}|${i}"><i style="background:${esc(c.h)}"></i>${esc(c.n)}${c.pantone?` <small style="opacity:.6">· PANTONE ${esc(c.pantone)}</small>`:''}${c.obs?` <small style="opacity:.6">· ${esc(c.obs)}</small>`:''}</button>`:'').join('');
+  for(const t of['ting','pant']){const l=cores[t].map((c,i)=>[c,i]);$('#c-'+t).innerHTML=(ORD['c-ord']==='cart'?l:ordenar(l,'c-ord',{az:([c])=>c.n})).map(([c,i])=>semAcento(c.n).includes(q)?`<button class="cor" data-ed="${t}|${i}"><i style="background:${esc(c.h)}"></i>${esc(c.n)}${c.pantone?` <small style="opacity:.6">· PANTONE ${esc(c.pantone)}</small>`:''}${c.obs?` <small style="opacity:.6">· ${esc(c.obs)}</small>`:''}</button>`:'').join('')}
 }
 $('#c-busca').addEventListener('input',listarCores);
-for(const[id,fn]of[['s-ord',()=>listar()],['fg-ord',()=>listarFichas()],['mg-ord',()=>listarMapas()],['e-ord',()=>listarEst()]]){const s=$('#'+id);if(!s)continue;s.value=ORD[id]||'az';if(!s.value)s.value='az';s.onchange=()=>{ORD[id]=s.value;gravar('ordem',ORD);fn()}}
+for(const[id,fn]of[['s-ord',()=>listar()],['fg-ord',()=>listarFichas()],['mg-ord',()=>listarMapas()],['e-ord',()=>listarEst()],['mk-ord',()=>listarMockups()],['c-ord',()=>listarCores()]]){const s=$('#'+id);if(!s)continue;s.value=ORD[id]||'az';if(!s.value)s.value='az';s.onchange=()=>{ORD[id]=s.value;gravar('ordem',ORD);fn()}}
 function nomeCor(tipo,nome,cod){nome=nome.trim().toUpperCase();cod=cod.trim().toUpperCase();
   if(tipo==='pant'&&/\d$/.test(cod))cod+='U'; // Pantone: código termina sempre em U
   if(tipo==='pant'&&!cod&&/\d$/.test(nome))nome+='U';
@@ -2003,7 +2020,7 @@ function desenharExtras(){
       <label style="display:none">Ou escreva (só nesta peça)<input type="text" data-x="${i}" data-k="txt" value="${esc(x.est&&x.est.startsWith('txt:')&&!txtSalvo(x.est)?x.est.slice(4).toUpperCase():'')}"></label>
       <label>Cor só desta estampa<select data-x="${i}" data-k="cor" class="selpant">${op(listaCor('pant'),x.cor)}</select></label>
       <label>Tipo<select data-x="${i}" data-k="tipo">${op([['ESTAMPA','Estampa'],['BORDADO','Bordado']],x.tipo)}</select></label>
-      <label>Quadro na ficha<select data-x="${i}" data-k="ordem">${op([['antes','Em cima das outras'],['depois','Embaixo das outras']],x.ordem)}</select></label>
+      <label>Quadro na ficha<select data-x="${i}" data-k="ordem">${op([['auto','Pela altura da estampa'],['antes','Em cima das outras'],['depois','Embaixo das outras']],x.ordem||'auto')}</select></label>
      </div>
      <label style="margin-top:10px">Localização (texto vermelho da ficha)<input type="text" data-x="${i}" data-k="loc" value="${esc(x.loc||'')}" placeholder="EX.: 5CM ABAIXO DA COSTURA DO OMBRO, CENTRALIZADA NA MANGA"></label>
      <label style="margin-top:10px">Tamanho no desenho<input type="range" min="0.2" max="80" step="0.1" data-xr="${i}" value="${(()=>{const el=posicoes(P,x.lado).find(e=>e.papel==='extra'+i);return el?Math.round(el.w/ART[P.artigo].esc*10)/10:5})()}" style="width:100%"><b data-xt="${i}" style="font-size:14px">${(()=>{const el=posicoes(P,x.lado).find(e=>e.papel==='extra'+i);return el?String(Math.round(el.w/ART[P.artigo].esc*10)/10).replace('.',',')+' cm':''})()}</b></label>
@@ -2013,10 +2030,10 @@ function desenharExtras(){
 function fmtCm(c){const f=v=>(Math.round(v*10)/10).toString().replace('.',',');return `${f(c[0])} × ${f(c[1])} CM`}
 function tamTxt(k){garantirTexto(k);const E=EST[k];return E?fmtCm([E.w,E.h]):''}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-extra]');if(!b)return;const lado=b.dataset.extra,A=ART[P.artigo];P.extras=P.extras||[];
-  P.extras.push({lado,onde:Object.keys(A.lugares[lado]||{})[lado==='frente'?1:0]||'',est:'sereia',cor:P.corTodas||'BRANCO',tipo:'ESTAMPA',ordem:'antes',loc:'',tam:''});
+  P.extras.push({lado,onde:Object.keys(A.lugares[lado]||{})[lado==='frente'?1:0]||'',est:'sereia',cor:P.corTodas||'BRANCO',tipo:'ESTAMPA',ordem:'auto',loc:'',tam:''});
   painelSel='x'+(P.extras.length-1);guardarP();desenharExtras();mostrarPainel();pintarEditor()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-nova]');if(!b)return;const v=(ART[P.artigo].novas||[])[+b.dataset.nova];if(!v)return;P.extras=P.extras||[];
-  P.extras.push({lado:v.lado,onde:v.n,est:'',cor:P.corTodas||'BRANCO',tipo:'ESTAMPA',ordem:'antes',loc:'',tam:''});painelSel='x'+(P.extras.length-1);guardarP();desenharExtras();mostrarPainel();pintarEditor()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-npos]');if(!b)return;const v=(ART[P.artigo].novas||[])[+b.dataset.npos];if(!v)return;P.extras=P.extras||[];
+  P.extras.push({lado:v.lado,onde:v.n,est:'',cor:P.corTodas||'BRANCO',tipo:'ESTAMPA',ordem:'auto',loc:'',tam:''});painelSel='x'+(P.extras.length-1);guardarP();desenharExtras();mostrarPainel();pintarEditor()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rx]');if(!b)return;P.extras.splice(+b.dataset.rx,1);painelSel='fr';guardarP();desenharExtras();mostrarPainel();pintarEditor()});
 // ---------- quadradinhos das estampas ----------
 let painelSel='fr';
@@ -2027,7 +2044,7 @@ function tilesEst(){const t=(k,nome,est,sub)=>`<button type="button" class="tile
   if(A.co&&!SEM.includes('nuca'))h+=t('co','Costas',P.co.est,P.co.est?nomeEst(P.co.est):'sem estampa');
   if(!SEM.includes('car'))h+=t('car','Carimbo',P.carimbo,P.carimbo?nomeEst(P.carimbo):'sem carimbo');
   (P.extras||[]).forEach((x,i)=>h+=t('x'+i,(A.novas||[]).some(v=>v.n===x.onde)?esc(x.onde):'Mais '+(i+1),x.est,(x.onde||'').toUpperCase()));
-  (A.novas||[]).forEach((v,i)=>{if(!(P.extras||[]).some(x=>x.onde===v.n&&x.lado===v.lado))h+=`<button type="button" class="tile" data-nova="${i}"><span class="ti"><small>+</small></span><b>${esc(v.n)}</b><small>escolher estampa</small></button>`});
+  (A.novas||[]).forEach((v,i)=>{if(!(P.extras||[]).some(x=>x.onde===v.n&&x.lado===v.lado))h+=`<button type="button" class="tile" data-npos="${i}"><span class="ti"><small>+</small></span><b>${esc(v.n)}</b><small>escolher estampa</small></button>`});
   h+=`<button type="button" class="tile mais" data-extra="${A.fr?'frente':'costas'}" title="Mais uma estampa">+<small style="font-size:10px">mais estampa</small></button>`;
   $('#tiles').innerHTML=h;if(!h.includes(`data-tile="${painelSel}"`)){const m=h.match(/data-tile="([^"]+)"/);if(m){painelSel=m[1];setTimeout(mostrarPainel)}}}
 function mostrarPainel(){const p=painelSel[0]==='x'?'x':painelSel;$$('#b-est .pest').forEach(d=>d.classList.toggle('on',d.dataset.p===p));
