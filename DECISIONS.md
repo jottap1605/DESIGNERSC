@@ -1,0 +1,21 @@
+# Decisões aprovadas — Jotta's Aline
+
+Tudo aqui foi aprovado pelo João Pedro. **Nenhuma mudança pode desfazer uma destas linhas sem perguntar a ele antes.**
+Antes de mexer no site: ler esta lista. Depois de ele aprovar algo visível: acrescentar a linha no topo, no mesmo commit.
+Histórico completo: `knowledge/sites/estudio-santacosta/registro.md` (pasta do projeto).
+
+- 2026-12-03 (v76): menu, abas e fileiras de botões sempre numa linha só, alinhados; o que não cabe desliza para o lado (em todos os tamanhos de tela).
+- 2026-12-03 (v76): sem os botões Exportar tudo / Importar na Biblioteca (os dados ficam na nuvem); sem lembrete de cópia de segurança.
+- 2026-12-03 (v75): carimbo interno sempre GREY 3C (peça, pedido, desenho e ficha); não muda com "muda todas".
+- 2026-12-03 (v74): ficha padronizada: mockups sempre do mesmo tamanho na caixa (frente 250×322, costas 236×308); quadros de estampa em lugar fixo; setas das notas de costura automáticas pela palavra.
+- 2026-12-03 (v73): quadrados de localização ("Ajustar onde ficam as estampas") na aba Peça E dentro de cada mockup; botões "Só a frente" / "Só as costas".
+- 2026-12-02 (v72): funciona sem internet (modo offline, app instalável).
+- 2026-12-02 (v71): login Google + dados na nuvem; estampas, mockups, cores e medidas são de todos; fichas, mapas e peças salvas são de cada um.
+- 2026-12-02 (v70/v71): localização das estampas por retângulos com grade de 1 cm; FRONTAL define a escala; CARIMBO só sobe/desce, sempre no meio.
+- 2026-12-02 (v68): ficha com o layout dele (notas | mockup frente | caixas da frente | caixa das costas | mockup costas), arte grande nas caixas, sem "COM" ("ARTE 19CM").
+- 2026-12-02: cor das estampas: cartela + SEM COR (arte como foi subida); a opção ORIGINAL saiu.
+- 2026-12-02: no tablet em pé, o desenho NÃO fica fixo no alto.
+- Sempre: desenho ≠ ficha (mexer no desenho não muda a ficha); tudo segue o que foi cadastrado.
+- Sempre: salvar nunca sobrescreve (item novo quando REF + descrição mudam); ficha guardada fica congelada; nunca apagar dados salvos.
+- Sempre: interface com poucos botões; "X / Y" num botão é UM botão só.
+- Sempre: publicar só quando ele disser "pode publicar"; rodar `python3 testes/checkup.py` antes.
