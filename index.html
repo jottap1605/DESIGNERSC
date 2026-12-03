@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Jotta's Aline</title>
-<script>var VERSAO="74";</script>
+<script>var VERSAO="75";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17150f">
 <link rel="apple-touch-icon" href="arquivos/icones/apple-icone-180.png">
@@ -343,7 +343,7 @@ dialog::backdrop{background:#0006}
        <div class="linha">
         <label>Carimbo interno<select id="f-carimbo" class="selcar"></select></label>
         <label>Tipo<select id="f-carimbo-tipo"><option value="ESTAMPA">Estampa</option><option value="BORDADO">Bordado</option></select></label>
-        <label>Cor só deste carimbo<select id="f-carimbo-cor" class="selpant"></select></label>
+        <label style="display:none">Cor só deste carimbo<select id="f-carimbo-cor" class="selpant"></select></label><label>Cor do carimbo<input type="text" value="GREY 3C" disabled></label>
        </div>
        <h4 class="sub">Tamanho no desenho (vale para todas as peças)</h4>
        <div class="linha">
@@ -814,7 +814,7 @@ function posicoes(p,lado){ // onde cada estampa cai, em pixels da foto da peça
       else por(f.est,f.cor,A.fr.cx,A.fr.gola+(+f.dist||0)*A.esc+aj,'topo','frente',1,f.larg,f.vz)}
     const bar=p.barra===undefined?(p.sereia===false?'':'sereia'):p.barra;
     if(bar)por(bar,p.barraCor||p.sereiaCor||'BRANCO',(A.fr.ladoB||A.fr.lado)-3.5*A.esc,A.fr.barra-3.5*A.esc+(+p.barraDy||0)*A.esc,'barra','barra',0,p.barraLarg,p.barraVz);
-    if(p.carimbo&&EST[p.carimbo]){const g=A.fr.gola-A.fr.ombro,costura=A.carCos!=null?A.carCos:A.fr.ombro+g*.35,topo=costura+(CAR.dist===''||CAR.dist==null?2:+CAR.dist)*A.esc;por(p.carimbo,p.carimboCor||'BRANCO',A.fr.cx,topo,'topo','carimbo',0,CAR.larg);const e=out[out.length-1];if(e&&e.papel==='carimbo'){e.clip=A.fr.gola-1*A.esc;e.gola={cx:A.fr.cx,cy:A.fr.ombro+g*.15,rx:Math.max(6*A.esc,Math.min(9*A.esc,(A.fr.lado-A.fr.cx)*.34)),ry:(A.fr.gola-.6*A.esc)-(A.fr.ombro+g*.15)}}}
+    if(p.carimbo&&EST[p.carimbo]){const g=A.fr.gola-A.fr.ombro,costura=A.carCos!=null?A.carCos:A.fr.ombro+g*.35,topo=costura+(CAR.dist===''||CAR.dist==null?2:+CAR.dist)*A.esc;por(p.carimbo,'GREY 3C',A.fr.cx,topo,'topo','carimbo',0,CAR.larg);const e=out[out.length-1];if(e&&e.papel==='carimbo'){e.clip=A.fr.gola-1*A.esc;e.gola={cx:A.fr.cx,cy:A.fr.ombro+g*.15,rx:Math.max(6*A.esc,Math.min(9*A.esc,(A.fr.lado-A.fr.cx)*.34)),ry:(A.fr.gola-.6*A.esc)-(A.fr.ombro+g*.15)}}}
   }else{const f=p.co;if(f.est)por(f.est,f.cor,A.co.cx,A.co.gola+(+f.dist||0)*A.esc,'topo','costas',1,f.larg,f.vz)}
   (p.extras||[]).forEach((x,i)=>{if(x.lado!==lado||!x.est)return;const pt=(A.lugares[lado]||{})[x.onde]||Object.values(A.lugares[lado])[0];if(!pt)return;
     por(x.est,x.cor,pt[0]+(+x.dx||0)*A.esc,pt[1]+(+x.dy||0)*A.esc,'centro','extra'+i,8,x.larg,x.vz)});
@@ -900,9 +900,9 @@ function ler_form(e){
   if(id==='f-co-pos'||id==='f-artigo'){P.co.dx=0}
   if(id==='f-co-pos'||id==='f-artigo')P.co.dist=P.co.pos==='nuca'?A.nuca:A.costas;
   P.barra=$('#f-barra').value;P.barraCor=$('#f-barra-cor').value;P.barraTipo=$('#f-barra-tipo').value;{const lg=$('#f-barra-larg').value;P.barraLarg=lg}
-  P.carimbo=$('#f-carimbo').value;P.carimboCor=$('#f-carimbo-cor').value;P.carimboTipo=$('#f-carimbo-tipo').value;
+  P.carimbo=$('#f-carimbo').value;P.carimboCor='GREY 3C';P.carimboTipo=$('#f-carimbo-tipo').value;
   if(P.barra!==estAntes.barra&&INFO[P.barra]){const I=INFO[P.barra];if(I.cor)P.barraCor=I.cor;if(I.tipo)P.barraTipo=I.tipo}
-  if(P.carimbo!==estAntes.car&&INFO[P.carimbo]){const I=INFO[P.carimbo];if(I.cor)P.carimboCor=I.cor;if(I.tipo)P.carimboTipo=I.tipo}
+  if(P.carimbo!==estAntes.car&&INFO[P.carimbo]){const I=INFO[P.carimbo];P.carimboCor='GREY 3C';if(I.tipo)P.carimboTipo=I.tipo}
   P.ov=P.ov||{};for(const k of['fr','co'])if(P[k].est!==estAntes[k])for(const c of['tam','cor','loc','tipo'])delete P.ov[k+'.'+c];
   if(P.barra!==estAntes.barra)for(const c of['tam','cor'])delete P.ov['barra.'+c];if(P.carimbo!==estAntes.car)for(const c of['tam','cor'])delete P.ov['car.'+c];
   if(id==='f-artigo'&&artigoAntes!==P.artigo)for(const k in P.ov)if(k.endsWith('.loc'))delete P.ov[k];
@@ -914,7 +914,7 @@ function ler_form(e){
 $('#t-peca').addEventListener('change',e=>{if(e.target.closest('.grade')||e.target.dataset.xr!=null)return;
   if(e.target.id==='f-car-dist'||e.target.id==='f-car-larg'){CAR={dist:$('#f-car-dist').value,larg:$('#f-car-larg').value};gravar('carPadrao',CAR);pintarEditor();return}
   if(e.target.id==='f-cor-todas'||e.target.closest('#dg-w')){if(e.target.closest('#dg-w'))return;if(e.target.value&&e.target.value.startsWith('__'))return;const c=$('#f-cor-todas').value;
-    if(e.target.id==='f-cor-todas'){P.corTodas=c;const pt=(o,k)=>{o[k]=c};pt(P.fr,'cor');pt(P.co,'cor');pt(P,'barraCor');pt(P,'carimboCor');(P.extras||[]).forEach(x=>pt(x,'cor'));P.ov=P.ov||{};for(const k in P.ov)if(k.endsWith('.cor'))delete P.ov[k]}
+    if(e.target.id==='f-cor-todas'){P.corTodas=c;const pt=(o,k)=>{o[k]=c};pt(P.fr,'cor');pt(P.co,'cor');pt(P,'barraCor'); /* o carimbo interno não muda junto: é sempre GREY 3C */(P.extras||[]).forEach(x=>pt(x,'cor'));P.ov=P.ov||{};for(const k in P.ov)if(k.endsWith('.cor'))delete P.ov[k]}
     guardarP();desenharExtras();preencher();pintarEditor();return}if(mudouExtra(e)){if(['txt','est'].includes(e.target.dataset.k))novaEstampaTalvez(P.extras[+e.target.dataset.x].est);return}ler_form(e);{const m=(e.target.id||'').match(/^f-(fr|co)-(txt|est)$/);if(m)setTimeout(()=>novaEstampaTalvez(P[m[1]].est),50);if(e.target.id==='f-barra')setTimeout(()=>novaEstampaTalvez(P.barra),50)}preencher();if(e.target.id==='f-artigo'){(P.extras||[]).forEach(x=>{const L=ART[P.artigo].lugares[x.lado]||{};if(!L[x.onde])x.onde=Object.keys(L)[0]});desenharExtras()}pintarEditor()});
 $('#t-peca').addEventListener('input',e=>{if(e.target.dataset.xr!=null){const i=+e.target.dataset.xr,x=P.extras[i],A=ART[P.artigo];const el=posicoes(P,x.lado).find(q=>q.papel==='extra'+i);if(!el)return;const v=+e.target.value,f=v/(el.w/A.esc);if(f>0&&isFinite(f))x.vz=Math.round((+x.vz||1)*f*1000)/1000;const t=$(`[data-xt="${i}"]`);if(t)t.textContent=String(v).replace('.',',')+' cm';guardarP();pintarEditor();return}if(e.target.dataset.x!=null){mudouExtra(e);return}if(e.target.matches('#f-grade input')){ler_form(e);somar()}else if(e.target.matches('input[type=text],textarea')&&!/-txt$/.test(e.target.id))ler_form(e)});
 
@@ -1062,7 +1062,7 @@ function fichaHTML0(p){
      return x.ordem===ordem?{id:'x'+e.papel.slice(5),chave:e.chave,cor:e.cor,cm:e.cm,tipo:x.tipo,tam:x.tam,loc:(x.loc||'').toUpperCase(),alvo:pp(...meio(e))}:null}).filter(Boolean);
   itF.splice(0,0,...extra('frente','antes',pf));itF.push(...extra('frente','depois',pf));
   /* carimbo interno fica na coluna da frente, logo acima da estampa frontal */
-  if(p.carimbo){const ci={id:'car',chave:p.carimbo,cor:p.carimboCor,tipo:p.carimboTipo,titulo:'CARIMBO INTERNO',ihP:110,loc:`${String(A.carimboCm||2).replace('.',',')}cm ABAIXO DA COSTURA DA GOLA`,alvo:(()=>{const e=posicoes(p,'frente').find(e=>e.papel==='carimbo');return e?pf(e.x+e.w/2,Math.min(e.y+e.h/2,e.clip?e.y+(e.clip-e.y)/2:e.y+e.h/2)):pc(A.co?A.co.cx:0,A.co?A.co.gola+2*A.esc:0)})()};const k=itF.findIndex(x=>x.id==='fr');itF.splice(k>=0?k:0,0,ci)}
+  if(p.carimbo){const ci={id:'car',chave:p.carimbo,cor:'GREY 3C',tipo:p.carimboTipo,titulo:'CARIMBO INTERNO',ihP:110,loc:`${String(A.carimboCm||2).replace('.',',')}cm ABAIXO DA COSTURA DA GOLA`,alvo:(()=>{const e=posicoes(p,'frente').find(e=>e.papel==='carimbo');return e?pf(e.x+e.w/2,Math.min(e.y+e.h/2,e.clip?e.y+(e.clip-e.y)/2:e.y+e.h/2)):pc(A.co?A.co.cx:0,A.co?A.co.gola+2*A.esc:0)})()};const k=itF.findIndex(x=>x.id==='fr');itF.splice(k>=0?k:0,0,ci)}
   coluna(430,205,itF,'frente');
   const itC=posicoes(p,'costas').filter(e=>!e.papel.startsWith('extra')).map(e=>({id:'co',ihP:110,chave:e.chave,cor:e.cor,cm:e.cm,tipo:p.co.tipo,loc:`${num(p.co.pos==='costas'?A.costas:A.nuca)}cm ABAIXO DA COSTURA DA GOLA`,alvo:pc(...meio(e))}));
   itC.splice(0,0,...extra('costas','antes',pc));itC.push(...extra('costas','depois',pc));
@@ -2069,7 +2069,7 @@ function mostrarPedido(){
   const op=(l,v)=>l.map(([k,t])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(t)}</option>`).join('');
   $('#pd-rev').innerHTML=`<div class="bloco" style="margin-bottom:10px"><h3>Pedido ${esc(i.cliente||'')} — ${ps.length} peça${ps.length>1?'s':''}</h3>
    <div class="linha" style="margin-top:10px"><label>Carimbo interno (todas as peças)<select id="pd-car" class="selcar">${op([['','ESCOLHER CARIMBO…'],...listaEst(1)],r.carimbo||'')}</select></label>
-   <label>Cor do carimbo<select id="pd-carcor" class="selpant">${op(listaCor('pant'),r.carimboCor||'GREY 3C')}</select></label></div>
+   <label style="display:none">Cor do carimbo<select id="pd-carcor">${op(listaCor('pant'),'GREY 3C')}</select></label><label>Cor do carimbo<input type="text" value="GREY 3C" disabled></label></div>
    </div>
    <div class="rev">${ps.map(p=>{const a=(r.alertas||{})[p.id]||[];return `<div class="peca pd-peca" data-id="${p.id}">
      <div class="vistinhas"><img data-z1="frente" alt="" src="${desenhar(p,'frente').toDataURL()}"><img data-z1="costas" alt="" src="${desenhar(p,'costas').toDataURL()}"><span class="aviso">toque para ver grande</span></div>
@@ -2282,6 +2282,8 @@ if(!localStorage.getItem('al_corMig1')){ // cores de tingimento: só COR + CÓDI
     let novo=cod?f[1]+' '+cod:f[1]+(fant?' '+fant:'');if(usados.has(novo)&&novo!==c.n)novo=[f[1],fant,cod].filter(Boolean).join(' ');
     if(novo!==c.n){const velho=c.n;usados.delete(velho);usados.add(novo);c.al=fant;c.n=novo;trocarNomeCor('ting',velho,novo)}}
   gravar('cores2',cores);localStorage.setItem('al_corMig1','1')}
+/* carimbo interno: sempre GREY 3C (pedido dele, 03/12) */
+for(const q of[...pecas,P])if(q&&q.carimboCor!=='GREY 3C')q.carimboCor='GREY 3C';
 // linhas da ficha: o jeito que ele ajusta vira o padrão daquele artigo
 for(const q of[...pecas,P])if(q&&q.pts&&Object.keys(q.pts).length){LIN[q.artigo]=Object.assign(LIN[q.artigo]||{},q.pts);delete q.pts}
 gravar('linhas',LIN);gravar('atual',P);gravar('pecas',pecas);
