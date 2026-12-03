@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Jotta's Aline</title>
-<script>var VERSAO="80";</script>
+<script>var VERSAO="81";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17150f">
 <link rel="apple-touch-icon" href="arquivos/icones/apple-icone-180.png">
@@ -743,7 +743,20 @@ async function preparar(){
           if(mudou){px.putImageData(A1,0,0);cx2.putImageData(B1,0,0);IMG[`${k}-${l}-cabide`]=cc;IDB.salvarImg({id:`${k}-${l}-cabide`,src:cc.toDataURL('image/png')});p.src=pc.toDataURL('image/png');IDB.salvarImg({id:`${k}-${l}-peca`,src:p.src})}}
         const g=medirPNG(pc,50,ehSemManga(X.nome));if(l==='frente'){X.esc=g.esc;X.geoFr={cx:g.cx,gola:g.gola,ombro:g.ombro,lado:g.lado,barra:g.barra,ladoB:g.sem?g.ladoB:undefined}}else X.geoCo={cx:g.cx,gola:g.gola};
         X.v52=Object.assign(X.v52||{},{[l]:1});salvarArtx();try{aplicarArtx()}catch(e){}}catch(e){console.error(e)}}if(p){let im=await carregar(p.src);const cv=consertarFundo(im,IMG[`${k}-${l}-cabide`],k,l);if(cv){cv.c.fk=claridade(cv.c);im=cv.c;if(cv.cb)IMG[`${k}-${l}-cabide`]=cv.cb}IMG[`${k}-${l}-peca`]=im}}catch(e){}}}
-  {let m=false;for(const k in ARTX){const X=ARTX[k];if(X.apagado||ART0[k]||!geoRuim(X))continue;const fi=IMG[`${k}-frente-peca`],ci=IMG[`${k}-costas-peca`];if(!fi&&!ci)continue;consertarGeo(X,fi,ci);m=true}
+  /* conserto da v78: o "conserto de linhas" da v78 rodou em mockups que estavam bons e trocou a escala
+     (estampa da frente grande nas camisetas adulto, pequena nas infantis). Cada mockup atingido volta:
+     os de base às linhas originais; os criados no site à leitura da foto de quando foram criados.
+     Produtos diferenciados ficam como estão (lá o conserto era necessário). */
+  {let m=false;for(const k in ARTX){const X=ARTX[k],f=X.geoFr;if(X.apagado||X.dif||!f||X.rep80||X.leitura||!X.geoV3)continue;
+    if(Math.abs((f.gola-f.ombro)-Math.round((f.barra-f.ombro)*.06))>1)continue;
+    if(ART0[k]){for(const c of['esc','geoFr','geoCo','geoV2','geoV3'])delete X[c];Object.assign(ART[k],JSON.parse(JSON.stringify(ART0[k])))}
+    else{const fi=IMG[`${k}-frente-peca`],ci=IMG[`${k}-costas-peca`],cv=im=>{const c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;c.getContext('2d').drawImage(im,0,0);return c};
+      try{if(fi){const g=medirPNG(cv(fi),X.peito||50,ehSemManga(X.nome));X.geoFr={cx:g.cx,gola:g.gola,ombro:g.ombro,lado:g.lado,barra:g.barra,ladoB:g.sem?g.ladoB:undefined};if(g.esc>0.5)X.esc=g.esc;else delete X.esc}
+        if(ci){const g=medirPNG(cv(ci),X.peito||50);X.geoCo={cx:g.cx,gola:g.gola};if(!fi){if(g.esc>0.5)X.esc=g.esc;else delete X.esc}}}catch(e){console.error(e);continue}
+      if(!(X.esc>0.5)&&ART[k])ART[k].esc=10}
+    X.rep80=1;m=true}
+    if(m){salvarArtx();try{aplicarArtx()}catch(e){}}}
+  {let m=false;for(const k in ARTX){const X=ARTX[k];if(X.apagado||ART0[k]||X.rep80||!geoRuim(X))continue;const fi=IMG[`${k}-frente-peca`],ci=IMG[`${k}-costas-peca`];if(!fi&&!ci)continue;consertarGeo(X,fi,ci);m=true}
     if(m){salvarArtx();try{aplicarArtx()}catch(e){}}}
   try{ALF=await (await fetch('arquivos/alfabeto.json?v='+VERSAO)).json();ALF.img=await carregar('arquivos/alfabeto.png?v='+VERSAO)}catch(e){ALF=null}
   for(const k in IMG)if(k.endsWith('-peca')&&IMG[k])IMG[k].fk=claridade(IMG[k]);
@@ -1859,7 +1872,7 @@ $('#dlg-art').addEventListener('close',()=>{const k=artAberto,v=$('#dlg-art').re
   if(usouLin){if(LIN_G.frente){const f=LIN_G.frente;x.geoFr={cx:f.cx,gola:f.gola,ombro:f.ombro,lado:f.lado,barra:f.barra,ladoB:f.ladoB};x.esc=2*(f.lado-f.cx)/peito}
     if(LIN_G.costas){x.geoCo={cx:LIN_G.costas.cx,gola:LIN_G.costas.gola};if(!LIN_G.frente&&!x.esc)x.esc=10}x.peito=peito;x.geoV2=1;x.geoV3=1}
   if((artImgs.frente||artImgs.costas)&&!usouLin){x.peito=x.peito||peito;consertarGeo(x,artImgs.frente||IMG[`${k}-frente-peca`],artImgs.costas||IMG[`${k}-costas-peca`])}
-  else if(geoRuim(x))consertarGeo(x,artImgs.frente||IMG[`${k}-frente-peca`],artImgs.costas||IMG[`${k}-costas-peca`]);
+  else if(!ART0[k]&&!x.rep80&&geoRuim(x))consertarGeo(x,artImgs.frente||IMG[`${k}-frente-peca`],artImgs.costas||IMG[`${k}-costas-peca`]);
   if(!salvarArtx())return;
   aplicarArtx();if(usouLin){for(const k2 in miniCache)delete miniCache[k2];vistaCache.clear()}for(const l of['frente','costas'])if(artImgs[l]){const im=artImgs[l];im.fk=claridade(im);IMG[`${k}-${l}-peca`]=im;IMG[`${k}-${l}-cabide`]=artImgs[l+'Cab']||null}
   if($('#dlg-art').dataset.dif)x.dif=1;const comMed=$('#dlg-art').dataset.dif?false:(novo?$('#da-med').checked:!x.semMed);if(comMed)delete x.semMed;else x.semMed=1;salvarArtx();
