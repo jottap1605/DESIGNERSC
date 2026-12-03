@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Jotta's Aline</title>
-<script>var VERSAO="77";</script>
+<script>var VERSAO="79";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17150f">
 <link rel="apple-touch-icon" href="arquivos/icones/apple-icone-180.png">
@@ -100,6 +100,7 @@ textarea{min-height:90px;resize:vertical}
 .cor i{width:32px;height:32px;border-radius:50%;border:1px solid #0002;flex:none}
 .cor.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .botoes{display:flex;flex-wrap:wrap;gap:8px}
+.procura{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,220px);gap:10px;align-items:end}@media(max-width:560px){.procura{grid-template-columns:minmax(0,1fr)}}
 /* fileiras de botões (menu, abas e ações): sempre numa linha só, alinhadas; o que não cabe desliza para o lado */
 nav,.subnav,.botoes{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
 nav::-webkit-scrollbar,.subnav::-webkit-scrollbar,.botoes::-webkit-scrollbar{display:none}
@@ -427,7 +428,7 @@ dialog::backdrop{background:#0006}
   <div class="folha-wrap"><div class="folha-espaco"><div class="folha mapa" id="mapa"></div></div></div>
 </section>
 <!-- ================= SALVAS ================= -->
-<section class="tela" id="t-salvas"><div class="bloco" style="margin-bottom:12px"><label>Procurar peça<input type="search" id="s-busca" placeholder="REFERÊNCIA, NOME, CLIENTE, PEDIDO, COR…"></label></div><div id="lista-salvas"></div></section>
+<section class="tela" id="t-salvas"><div class="bloco" style="margin-bottom:12px"><div class="procura"><label>Procurar peça<input type="search" id="s-busca" placeholder="REFERÊNCIA, NOME, CLIENTE, PEDIDO, COR…"></label><label>Ordenar<select id="s-ord"><option value="az">Nome (A–Z)</option><option value="za">Nome (Z–A)</option><option value="novo">Mais recentes</option><option value="velho">Mais antigas</option><option value="art">Artigo (A–Z)</option><option value="est">Estampa da frente (A–Z)</option></select></label></div></div><div id="lista-salvas"></div></section>
 <!-- ================= MOCKUPS ================= -->
 <section class="tela" id="t-mockups">
   <div class="padrao naoimprime" id="mk-padrao"><b>Medidas padrão de localização</b> (da Ficha de Localização Santacosta). O que você mudar dentro de um artigo vale para as próximas peças. A sereia da barra é sempre: 3,5CM DA COSTURA LATERAL, 3,5CM DA COSTURA DA BARRA, ESTAMPADA DO ESQUERDO DE QUEM VESTE.</div>
@@ -442,7 +443,7 @@ dialog::backdrop{background:#0006}
 </section>
 <!-- ================= FICHAS GUARDADAS ================= -->
 <section class="tela" id="t-fichas">
-  <div class="bloco" style="margin-bottom:12px"><label>Procurar ficha<input type="search" id="fg-busca" placeholder="REFERÊNCIA, NOME, CLIENTE…"></label>
+  <div class="bloco" style="margin-bottom:12px"><div class="procura"><label>Procurar ficha<input type="search" id="fg-busca" placeholder="REFERÊNCIA, NOME, CLIENTE…"></label><label>Ordenar<select id="fg-ord"><option value="az">Nome (A–Z)</option><option value="za">Nome (Z–A)</option><option value="novo">Mais recentes</option><option value="velho">Mais antigas</option><option value="art">Artigo (A–Z)</option></select></label></div>
   <p class="aviso" style="margin-bottom:0">Cada ficha fica guardada do jeito que estava quando você salvou (PNG ou imprimir). Mudar medidas ou a peça depois não mexe nela.</p></div>
   <div class="lista" id="fg-lista"></div>
 </section>
@@ -452,7 +453,7 @@ dialog::backdrop{background:#0006}
 </section>
 <!-- ================= MAPAS GUARDADOS ================= -->
 <section class="tela" id="t-mapas">
-  <div class="bloco" style="margin-bottom:12px"><label>Procurar mapa<input type="search" id="mg-busca" placeholder="NOME DO MAPA"></label>
+  <div class="bloco" style="margin-bottom:12px"><div class="procura"><label>Procurar mapa<input type="search" id="mg-busca" placeholder="NOME DO MAPA"></label><label>Ordenar<select id="mg-ord"><option value="az">Nome (A–Z)</option><option value="za">Nome (Z–A)</option><option value="novo">Mais recentes</option><option value="velho">Mais antigas</option></select></label></div>
   <p class="aviso" style="margin-bottom:0">O mapa fica guardado aqui quando você toca em "Salvar mapa" ou em "Salvar PDF / imprimir" na tela do mapa.</p></div>
   <div class="lista" id="mg-lista"></div>
 </section>
@@ -460,7 +461,7 @@ dialog::backdrop{background:#0006}
 <section class="tela" id="t-estampas">
   <div class="padrao naoimprime"><b>Padrão de nomes.</b> Só o nome da estampa, em caixa alta, sem tamanho nem cor. Esses ficam nas especificações de cada estampa.</div>
   <div class="bloco" style="margin-bottom:12px">
-    <label>Procurar estampa<input type="search" id="e-busca" placeholder="NOME, LOCAL, REFERÊNCIA, CLIENTE…"></label>
+    <div class="procura"><label>Procurar estampa<input type="search" id="e-busca" placeholder="NOME, LOCAL, REFERÊNCIA, CLIENTE…"></label><label>Ordenar<select id="e-ord"><option value="az">Nome (A–Z)</option><option value="za">Nome (Z–A)</option><option value="loc">Local (A–Z)</option><option value="tipo">Tipo (A–Z)</option></select></label></div>
     <div class="botoes" style="margin-top:10px"><button class="btn" id="e-subir">+ Subir estampa</button><button class="btn claro" id="e-escrever">+ Escrever com o alfabeto</button></div>
     <p class="aviso" style="margin-bottom:0">Toque numa estampa para preencher os dados. A largura real vai para o TAMANHO da ficha; cor e tipo viram o padrão quando escolher a estampa numa peça. Estampa nova (escrita com o alfabeto ou arquivo subido) já entra aqui sozinha: o site abre esta ficha para você completar.</p>
   </div>
@@ -551,7 +552,7 @@ dialog::backdrop{background:#0006}
 <dialog id="dlg-loc">
   <form method="dialog">
     <h3 style="margin-top:0" id="dl-tit">Onde ficam as estampas</h3>
-    <p class="aviso" style="margin:0 0 8px">Arraste cada retângulo vermelho até o lugar da estampa nesta peça. Só a <b>FRONTAL</b> muda de tamanho: puxe o quadradinho do canto dela até o tamanho que uma estampa de <b>26 cm</b> de largura teria nesta peça. Cada quadradinho da grade tem 1 cm (a linha mais forte, a cada 5 cm). Vale para todas as peças deste artigo. É só o desenho: a ficha técnica continua com as medidas da Biblioteca.</p>
+    <p class="aviso" style="margin:0 0 8px">Arraste cada retângulo vermelho até o lugar da estampa nesta peça. Os nomes são os mesmos da aba Peça (FRENTE, BARRA, COSTAS, CARIMBO). Só a <b>FRENTE</b> muda de tamanho: puxe o quadradinho do canto dela até o tamanho que uma estampa de <b>26 cm</b> de largura teria nesta peça. Cada quadradinho da grade tem 1 cm (a linha mais forte, a cada 5 cm). Vale para todas as peças deste artigo. É só o desenho: a ficha técnica continua com as medidas da Biblioteca.</p>
     <div class="loc-wrap"><figure id="dl-ffr"><canvas id="dl-frente"></canvas><figcaption>FRENTE</figcaption></figure><figure id="dl-fco"><canvas id="dl-costas"></canvas><figcaption>COSTAS</figcaption></figure></div>
     <p class="aviso" id="dl-esc" style="margin:8px 0 0"></p>
     <div class="botoes" style="margin-top:12px"><button class="btn" value="ok">Guardar</button><button class="btn claro" value="cancel" formnovalidate>Cancelar</button></div>
@@ -739,6 +740,8 @@ async function preparar(){
           if(mudou){px.putImageData(A1,0,0);cx2.putImageData(B1,0,0);IMG[`${k}-${l}-cabide`]=cc;IDB.salvarImg({id:`${k}-${l}-cabide`,src:cc.toDataURL('image/png')});p.src=pc.toDataURL('image/png');IDB.salvarImg({id:`${k}-${l}-peca`,src:p.src})}}
         const g=medirPNG(pc,50,ehSemManga(X.nome));if(l==='frente'){X.esc=g.esc;X.geoFr={cx:g.cx,gola:g.gola,ombro:g.ombro,lado:g.lado,barra:g.barra,ladoB:g.sem?g.ladoB:undefined}}else X.geoCo={cx:g.cx,gola:g.gola};
         X.v52=Object.assign(X.v52||{},{[l]:1});salvarArtx();try{aplicarArtx()}catch(e){}}catch(e){console.error(e)}}if(p){let im=await carregar(p.src);const cv=consertarFundo(im,IMG[`${k}-${l}-cabide`],k,l);if(cv){cv.c.fk=claridade(cv.c);im=cv.c;if(cv.cb)IMG[`${k}-${l}-cabide`]=cv.cb}IMG[`${k}-${l}-peca`]=im}}catch(e){}}}
+  {let m=false;for(const k in ARTX){const X=ARTX[k];if(X.apagado||!geoRuim(X))continue;const fi=IMG[`${k}-frente-peca`],ci=IMG[`${k}-costas-peca`];if(!fi&&!ci)continue;consertarGeo(X,fi,ci);m=true}
+    if(m){salvarArtx();try{aplicarArtx()}catch(e){}}}
   try{ALF=await (await fetch('arquivos/alfabeto.json?v='+VERSAO)).json();ALF.img=await carregar('arquivos/alfabeto.png?v='+VERSAO)}catch(e){ALF=null}
   for(const k in IMG)if(k.endsWith('-peca')&&IMG[k])IMG[k].fk=claridade(IMG[k]);
 }
@@ -1177,7 +1180,7 @@ $('#b-saida-lote').onclick=()=>saida([...$$('#lote .fichaA')],'lote');
 $('#b-saida-fv').onclick=()=>saida([$('#fv .fichaA')],'fichaver',false);
 let fichaAberta=null;
 async function listarFichas(){const q=semAcento($('#fg-busca').value||'').trim();let fs=[];try{fs=await IDB.todos('fichas')}catch(e){}
-  fs=fs.filter(f=>!q||semAcento([f.ref,f.nome,f.artigo].join(' ')).includes(q)).sort((a,b)=>b.data-a.data);
+  fs=fs.filter(f=>!q||semAcento([f.ref,f.nome,f.artigo].join(' ')).includes(q));fs=ordenar(fs,'fg-ord',{az:f=>f.ref||f.nome,novo:f=>+f.data||0,art:f=>f.artigo});
   $('#fg-lista').innerHTML=fs.length?fs.map(f=>`<div class="cartao"><img loading="lazy" decoding="async" src="${f.thumb}" alt="" style="aspect-ratio:auto;background:#fff"><b>${esc(f.ref||f.nome||'SEM REF.')}</b><span>${esc([f.nome,f.artigo].filter(Boolean).join(' · '))}<br>Guardada em ${dataBR(f.data)}</span>
     <div class="botoes"><button class="btn" data-fver="${f.id}">Ver</button><button class="btn perigo" data-fdel="${f.id}">Apagar</button></div></div>`).join(''):'<div class="vazio">Nenhuma ficha guardada ainda. Ela entra aqui quando você salva a ficha em PNG ou imprime.</div>'}
 $('#fg-busca').addEventListener('input',listarFichas);
@@ -1247,7 +1250,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dados]');i
   i.addEventListener('change',()=>{const f=i.files[0];i.remove();if(f)importarTudo(f)});i.addEventListener('cancel',()=>i.remove());i.click()});
 
 async function listarMapas(){const q=semAcento($('#mg-busca').value||'').trim();let ms=[];try{ms=await IDB.todos('mapas')}catch(e){}
-  ms=ms.filter(m=>!q||semAcento(m.nome).includes(q)).sort((a,b)=>b.data-a.data);
+  ms=ms.filter(m=>!q||semAcento(m.nome).includes(q));ms=ordenar(ms,'mg-ord',{az:m=>m.nome,novo:m=>+m.data||0});
   $('#mg-lista').innerHTML=ms.length?ms.map(m=>`<div class="cartao"><img loading="lazy" decoding="async" src="${m.thumb}" alt="" style="aspect-ratio:auto;background:#fff"><b>${esc(m.nome)}</b><span>${m.mapa.itens.length} peça(s) · guardado em ${dataBR(m.data)}</span>
     <div class="botoes"><button class="btn" data-mabrir="${m.id}">Abrir</button><button class="btn perigo" data-mdel="${m.id}">Apagar</button></div></div>`).join(''):'<div class="vazio">Nenhum mapa guardado ainda.</div>'}
 $('#mg-busca').addEventListener('input',listarMapas);
@@ -1298,7 +1301,7 @@ function chavePeca(q){const lado=x=>x&&x.est?String(x.est)+'~'+String(x.cor||'')
 function idNovoPeca(){let n=Date.now();while(pecas.some(p=>p.id==='p'+n))n++;return 'p'+n}
 function trocarIdAtual(novo){const ant=P.id;P.id=novo;document.querySelectorAll('[data-pid]').forEach(e=>{if(e.dataset.pid===ant)e.dataset.pid=novo});gravar('atual',P)}
 function salvar(silencio){
-  ler_form();delete P.rascunho;const ch=chavePeca(P);
+  ler_form();delete P.rascunho;P.mod=Date.now();const ch=chavePeca(P);
   let i=pecas.findIndex(p=>p.id===P.id&&!p.rascunho&&chavePeca(p)===ch);
   if(i<0)i=pecas.findIndex(p=>!p.rascunho&&chavePeca(p)===ch);
   if(i>=0){if(pecas[i].id!==P.id)trocarIdAtual(pecas[i].id)}
@@ -1418,8 +1421,14 @@ function estampasDe(p){const deg=p.deg&&p.deg.on?'DEGRADÊ '+degCores(p).map(c=>
   if(p.barra)r.push(um('Barra',p.barra,p.barraCor));
   if(p.carimbo)r.push(um('Carimbo',p.carimbo,p.carimboCor));
   (p.extras||[]).forEach(x=>{if(x.est)r.push(um('Extra',x.est,x.cor))});return r}
+/* ordem das listas da Biblioteca: sempre alfabética (A–Z), a não ser que ele escolha outra; a escolha fica guardada */
+const ORD=ler('ordem',{}),cmpTxt=(a,b)=>String(a||'').localeCompare(String(b||''),'pt',{numeric:true,sensitivity:'base'});
+function ordenar(lista,id,campos){const m=ORD[id]||'az',f=campos[m==='za'?'az':m==='velho'?'novo':m]||campos.az,inv=m==='za'||m==='velho';
+  return lista.map(x=>[x,f(x)]).sort((a,b)=>{const r=typeof a[1]==='number'?b[1]-a[1]:cmpTxt(a[1],b[1]);return (inv?-r:r)||cmpTxt(campos.az(a[0]),campos.az(b[0]))}).map(x=>x[0])}
+const dataPeca=p=>+p.mod||+String(p.id).replace(/^p/,'').split('_')[0]||0;
 function listar(){const q=semAcento($('#s-busca').value||'').trim();
-  const ps=pecas.filter(p=>!p.rascunho).filter(p=>!q||semAcento([p.ref,p.nome,p.pedido,p.colecao,p.ting,ART[p.artigo].nome,p.obs].join(' ')).includes(q));
+  const ps=ordenar(pecas.filter(p=>!p.rascunho).filter(p=>!q||semAcento([p.ref,p.nome,p.pedido,p.colecao,p.ting,(ART[p.artigo]||{}).nome,p.obs].join(' ')).includes(q)),'s-ord',
+    {az:p=>p.ref||descricaoPeca(p),novo:dataPeca,art:p=>(ART[p.artigo]||{}).nome,est:p=>p.fr&&p.fr.est?nomeEst(p.fr.est):''});
   $('#lista-salvas').innerHTML=!pecas.length?'<div class="vazio">Nenhuma peça salva ainda.</div>':!ps.length?'<div class="vazio">Nenhuma peça encontrada.</div>':`<div class="lista">${ps.map(p=>`<div class="cartao"><img data-vis="${p.id}" alt=""><b>${esc(p.ref||descricaoPeca(p)||'Sem referência')}</b><span>${esc(ART[p.artigo].nome)} · ${esc(p.ting)}</span><span>${estampasDe(p).map(esc).join('<br>')}</span><span>${esc(p.nome)}</span>
    <div class="botoes"><button class="btn" data-abrir="${p.id}">Abrir</button><button class="btn claro" data-dup="${p.id}">Duplicar</button><button class="btn claro" data-pmapa="${p.id}">${mapa.itens.includes(p.id)?'No mapa ✓':'Pôr no mapa'}</button><button class="btn perigo" data-apagar="${p.id}">Apagar</button></div></div>`).join('')}</div>`;
   vistasNaTela($('#lista-salvas'));
@@ -1449,7 +1458,7 @@ const txtSalvo=k=>{const I=INFO[k];return !!I&&!I.apagado&&!!(I.salva||I.ref||I.
 function usosEst(k){const r=[];for(const p of pecas){const ch=[p.fr&&p.fr.est,p.co&&p.co.est,p.barra,p.carimbo,...(p.extras||[]).map(x=>x.est)];if(ch.includes(k))r.push(p.ref||p.nome||'SEM REF.')}return [...new Set(r)]}
 function todasEst(){return [...new Set([...PRONTOS.map(t=>'txt:'+t),...Object.keys(INFO).filter(k=>k.startsWith('txt:')&&txtSalvo(k)),...Object.keys(EST).filter(k=>!k.startsWith('txt:'))])].filter(k=>!(INFO[k]&&INFO[k].apagado))}
 function listarEst(){const q=semAcento($('#e-busca').value||'').trim();
-  const h=todasEst().map(k=>{garantirTexto(k);const I=INFO[k]||{},E=EST[k]||{},us=usosEst(k);
+  const h=ordenar(todasEst(),'e-ord',{az:k=>nomeEst(k),loc:k=>(INFO[k]||{}).loc,tipo:k=>(INFO[k]||{}).tipo}).map(k=>{garantirTexto(k);const I=INFO[k]||{},E=EST[k]||{},us=usosEst(k);
     const tam=I.larg?`${String(I.larg).replace('.',',')} CM DE LARGURA`:(E.w?fmtCm([E.w,E.h]):'');
     const busca=semAcento([nomeEst(k),I.loc,I.tipo,I.ref,I.cli,I.obs,I.cor,us.join(' ')].join(' '));if(q&&!busca.includes(q))return '';
     return `<button class="cest" data-est="${esc(k)}"><div class="im"><img loading="lazy" decoding="async" src="${pretoURL(k)}" alt=""></div><b>${esc(nomeEst(k))}</b>
@@ -1629,7 +1638,7 @@ $('#da-peito-cm').addEventListener('input',()=>{LIN_M=true});
    FRONTAL = estampa de 26 cm (define a escala); MINI, CARIMBO, SEREIA (barra) e NUCA só mudam de lugar.
    Ao guardar, vira a "forma" do artigo (gola, ombro, lateral, barra) e vale para todas as peças, ficha e mapa (só o desenho). */
 let LOC=null;
-const LOC_FR=26,LOC_NOME={fr:'FRONTAL',mini:'MINI',car:'CARIMBO',bar:'SEREIA',nuca:'NUCA'};
+const LOC_FR=26,LOC_NOME={fr:'FRENTE',mini:'FRENTE · MINI',car:'CARIMBO',bar:'BARRA',nuca:'COSTAS'};
 function locIni(k){const A=ART[k];if(!A)return null;const e=A.esc,aj=(A.ajY||0)*e,S={k,esc:e,esc0:e,b:{}};
   const q={...novaPeca(),artigo:k,ting:'BRANCO',fr:{est:'',pos:'frontal',cor:'BRANCO',dist:A.frontal},co:{est:EST['sereia-santacosta']?'sereia-santacosta':'',pos:'nuca',cor:'BRANCO',dist:A.nuca},barra:'sereia',carimbo:EST['brava-carimbo']?'brava-carimbo':'',extras:[]};
   if(A.fr&&IMG[`${k}-frente-peca`]){S.b.fr={l:'frente',x:A.fr.cx,y:A.fr.gola+A.frontal*e+aj,w:LOC_FR,h:12,a:'topo'};
@@ -1655,7 +1664,7 @@ function locDesenhar(){if(!LOC)return;const k=LOC.k,wrap=$('#dlg-loc .loc-wrap')
       x.fillStyle='rgba(214,31,31,.16)';x.fillRect(rx,ry,rw,rh);x.strokeStyle='#d61f1f';x.lineWidth=2/esc;x.strokeRect(rx,ry,rw,rh);
       x.fillStyle='#d61f1f';const t=LOC_NOME[n],tw=x.measureText(t).width;x.fillText(t,Math.max(0,Math.min(W-tw,rx)),ry>fs*1.4?ry-fs*.35:ry+rh+fs*1.1);
       if(n==='fr'){const s=16/esc;x.fillRect(rx+rw-s/2,ry+rh-s/2,s,s)}}}
-  $('#dl-esc').textContent=LOC.b.fr?`Escala: a FRONTAL está com ${String(LOC_FR).replace('.',',')} cm. A peça fica com uns ${Math.round(2*((ART[k].fr.lado||0)-ART[k].fr.cx)/LOC.esc)} cm de peito no desenho.`:''}
+  $('#dl-esc').textContent=LOC.b.fr?`Escala: a FRENTE está com ${String(LOC_FR).replace('.',',')} cm. A peça fica com uns ${Math.round(2*((ART[k].fr.lado||0)-ART[k].fr.cx)/LOC.esc)} cm de peito no desenho.`:''}
 function abrirLoc(k){if(typeof k!=='string')k=P&&P.artigo;if(!k||!ART[k]){toast('Escolha um artigo primeiro');return}LOC=locIni(k);if(!LOC){toast('Este artigo ainda não tem foto do mockup');return}
   $('#dl-tit').textContent='Onde ficam as estampas · '+(ART[k].nome||'');$('#dlg-loc').showModal();requestAnimationFrame(locDesenhar)}
 $('#b-loc').onclick=()=>abrirLoc();
@@ -1697,6 +1706,16 @@ function medirPNG(c,peitoCm,semManga){ // acha gola, ombro, lados e barra numa f
   if(semManga){sem=true;let mx=lado;for(let f=.35;f<=.75;f+=.02){const l=larg(f)[0];if(l>mx)mx=l}lado=mx;ladoB=larg(.94)[0];
     const e0=2*(lado-cx)/(peitoCm||50);if(gola-y0<5.5*e0)gola=Math.round(y0+8*e0)}
   return {cx,gola,ombro:y0,lado,barra:y1,esc:2*(lado-cx)/(peitoCm||50),sem,ladoB}}
+/* quando a leitura da foto falha (peça que não é camiseta, ex.: bermuda), a escala dava 0 e as estampas ficavam invisíveis/minúsculas:
+   então usa o contorno da peça (meio, topo, lados e fundo) e o peito/largura em cm */
+function geoRuim(X){const f=X.geoFr;if(!(X.esc>0.5))return true;return !!(f&&!(f.lado>f.cx+5&&f.barra>f.gola+5))}
+function contorno(im){const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,W,H).data;
+  let x0=W,x1=0,y0=H,y1=0;for(let j=0;j<H;j+=2)for(let i=0;i<W;i+=2)if(d[(j*W+i)*4+3]>40){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
+  if(x1<=x0)return {x0:0,x1:W,y0:0,y1:H,cx:Math.round(W/2)};return {x0,x1,y0,y1,cx:Math.round((x0+x1)/2)}}
+function consertarGeo(X,fi,ci){const peito=X.peito||50;
+  if(fi){const b=contorno(fi);X.geoFr={cx:b.cx,gola:Math.round(b.y0+(b.y1-b.y0)*.06),ombro:b.y0,lado:b.x1,barra:b.y1};X.esc=(b.x1-b.x0)/peito}
+  if(ci){const b=contorno(ci);X.geoCo={cx:b.cx,gola:Math.round(b.y0+(b.y1-b.y0)*.06)};if(!fi)X.esc=(b.x1-b.x0)/peito}
+  X.geoV2=1;X.geoV3=1}
 function lerFoto(f,max=1000){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);r(c)};im.src=fr.result};fr.readAsDataURL(f)})}
 function prevArt(){const k=artAberto,v=l=>artImgs[l]?(()=>{const c=document.createElement('canvas');c.width=artImgs[l].width;c.height=artImgs[l].height;const x=c.getContext('2d');x.drawImage(artImgs[l],0,0);if(artImgs[l+'Cab'])x.drawImage(artImgs[l+'Cab'],0,0);return c.toDataURL()})():(IMG[`${k}-${l}-peca`]?IMG[`${k}-${l}-peca`].src:'');
   $('#da-prev').innerHTML=['frente','costas'].map(l=>v(l)?`<figure style="margin:0;text-align:center;font-size:11px"><img src="${v(l)}" style="height:90px;background:#ccc;border-radius:6px" alt=""><br>${l.toUpperCase()}</figure>`:'').join('')||'<span class="aviso">Sem foto ainda</span>'}
@@ -1773,6 +1792,7 @@ $('#dlg-art').addEventListener('close',()=>{const k=artAberto,v=$('#dlg-art').re
   /* linhas conferidas por ele: valem mais que as achadas sozinhas, e não são medidas de novo ao abrir */
   if(usouLin){if(LIN_G.frente){const f=LIN_G.frente;x.geoFr={cx:f.cx,gola:f.gola,ombro:f.ombro,lado:f.lado,barra:f.barra,ladoB:f.ladoB};x.esc=2*(f.lado-f.cx)/peito}
     if(LIN_G.costas){x.geoCo={cx:LIN_G.costas.cx,gola:LIN_G.costas.gola};if(!LIN_G.frente&&!x.esc)x.esc=10}x.peito=peito;x.geoV2=1;x.geoV3=1}
+  if(geoRuim(x))consertarGeo(x,artImgs.frente||IMG[`${k}-frente-peca`],artImgs.costas||IMG[`${k}-costas-peca`]);
   if(!salvarArtx())return;
   aplicarArtx();if(usouLin){for(const k2 in miniCache)delete miniCache[k2];vistaCache.clear()}for(const l of['frente','costas'])if(artImgs[l]){const im=artImgs[l];im.fk=claridade(im);IMG[`${k}-${l}-peca`]=im;IMG[`${k}-${l}-cabide`]=artImgs[l+'Cab']||null}
   if($('#dlg-art').dataset.dif)x.dif=1;const comMed=$('#dlg-art').dataset.dif?false:(novo?$('#da-med').checked:!x.semMed);if(comMed)delete x.semMed;else x.semMed=1;salvarArtx();
@@ -1797,6 +1817,7 @@ function listarCores(){const q=semAcento($('#c-busca').value||'');
   for(const t of['ting','pant'])$('#c-'+t).innerHTML=cores[t].map((c,i)=>semAcento(c.n).includes(q)?`<button class="cor" data-ed="${t}|${i}"><i style="background:${esc(c.h)}"></i>${esc(c.n)}${c.pantone?` <small style="opacity:.6">· PANTONE ${esc(c.pantone)}</small>`:''}${c.obs?` <small style="opacity:.6">· ${esc(c.obs)}</small>`:''}</button>`:'').join('');
 }
 $('#c-busca').addEventListener('input',listarCores);
+for(const[id,fn]of[['s-ord',()=>listar()],['fg-ord',()=>listarFichas()],['mg-ord',()=>listarMapas()],['e-ord',()=>listarEst()]]){const s=$('#'+id);if(!s)continue;s.value=ORD[id]||'az';s.onchange=()=>{ORD[id]=s.value;gravar('ordem',ORD);fn()}}
 function nomeCor(tipo,nome,cod){nome=nome.trim().toUpperCase();cod=cod.trim().toUpperCase();
   if(tipo==='pant'&&/\d$/.test(cod))cod+='U'; // Pantone: código termina sempre em U
   if(tipo==='pant'&&!cod&&/\d$/.test(nome))nome+='U';
