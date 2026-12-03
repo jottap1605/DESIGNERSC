@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Jotta's Aline</title>
-<script>var VERSAO="86";</script>
+<script>var VERSAO="87";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17150f">
 <link rel="apple-touch-icon" href="arquivos/icones/apple-icone-180.png">
@@ -358,7 +358,7 @@ dialog::backdrop{background:#0006}
        <div class="linha">
         <label>Carimbo interno<select id="f-carimbo" class="selcar"></select></label>
         <label>Tipo<select id="f-carimbo-tipo"><option value="ESTAMPA">Estampa</option><option value="BORDADO">Bordado</option></select></label>
-        <label hidden>Cor só deste carimbo<select id="f-carimbo-cor" class="selpant"></select></label><label>Cor<input type="text" value="GREY 3C (sempre)" disabled></label>
+        <label>Cor só deste carimbo<select id="f-carimbo-cor" class="selpant"></select></label>
        </div>
        <h4 class="sub">Tamanho no desenho (vale para todas as peças)</h4>
        <div class="linha">
@@ -561,7 +561,7 @@ dialog::backdrop{background:#0006}
 <dialog id="dlg-loc">
   <form method="dialog">
     <h3 style="margin-top:0" id="dl-tit">Onde ficam as estampas</h3>
-    <p class="aviso" style="margin:0 0 8px">Arraste cada quadro vermelho até o lugar da estampa. <b>Aqui muda só o lugar:</b> o tamanho de cada estampa muda na barrinha "Tamanho no desenho" da aba Peça. Embaixo: tire ou ponha estampas neste artigo, crie posições novas (ex.: BUNDA) e gire. A grade tem quadrados de 1 cm (linha mais forte a cada 5 cm), a partir do meio e do topo da peça. Vale para todas as peças deste artigo. É só o desenho: a ficha técnica segue as medidas.</p>
+    <p class="aviso" style="margin:0 0 8px">Arraste cada estampa (pela bolinha vermelha do meio) até o lugar dela. <b>Aqui muda só o lugar:</b> as estampas aparecem no tamanho da peça aberta, e o tamanho muda na barrinha "Tamanho no desenho" da aba Peça. Embaixo: tire ou ponha estampas neste artigo, crie posições novas (ex.: BUNDA) e gire. Vale para todas as peças deste artigo. É só o desenho: a ficha técnica segue as medidas.</p>
     <div class="loc-wrap"><figure id="dl-ffr"><canvas id="dl-frente"></canvas><figcaption>FRENTE</figcaption></figure><figure id="dl-fco"><canvas id="dl-costas"></canvas><figcaption>COSTAS</figcaption></figure></div>
     <div id="dl-painel"></div>
     <div class="botoes" style="margin-top:12px"><button class="btn" value="ok">Guardar</button><button class="btn claro" value="cancel" formnovalidate>Cancelar</button></div>
@@ -682,7 +682,8 @@ const nomeEst=k=>String((INFO[k]&&INFO[k].nome)||(k.startsWith('txt:')?k.slice(4
 const rotuloEst=k=>{const E=EST[k],I=INFO[k]||{};const t=I.larg?String(I.larg).replace('.',',')+' CM':(E?String(Math.round(E.w*10)/10).replace('.',',')+' CM':'');return nomeEst(k)+(k.startsWith('txt:')?' (ALFABETO)':'')+(t?' · '+t:'')};
 const GRADE=['PP','P','M','G','2G','3G','4G'], LOJAS=['BRAVA','E-COMM','GUARDA','ITAMIRIM'];
 const TING0=[["AVELÃ", "#c45226"], ["RAMI", "#c8b294"], ["AM AÇAFRÃO 1006P", "#e1be63"], ["AM MANTEIGA 10390", "#ebd394"], ["LJ LARANJA 1228P / 11315", "#ff6b05"], ["CL PÊSSEGO 1430P", "#f57278"], ["VM JELLY NEW", "#b03740"], ["VM RED BERRY", "#d1434a"], ["RS ROSE 10769", "#eb5282"], ["ROSA ARRANJO 11509", "#ffbcbf"], ["LS UNICÓRNIO", "#d4b6d2"], ["RX MÁGICO", "#85539d"], ["PRINCESS BLUE", "#5c3bab"], ["AZ ASTER 1007P / 1139P", "#2796d8"], ["AZ MIRAGE 11462", "#608a9f"], ["AZ ESTERLINO 10818", "#92a6af"], ["VD AZULADO 1439P", "#59b8b8"], ["VD LIMO 10718", "#8be1bd"], ["VD MILITAR 348P", "#365434"], ["VD ULTRAMARINE 1403P", "#188471"], ["VD ESMERALDA 1135P", "#30682b"], ["VD GRAVINHA 323P", "#868b6c"], ["VD LÍRIO 1425P / 10837", "#daffbe"], ["BRANCO", "#ffffff"], ["OFF WHITE 9780", "#ebe3d0"], ["BG NATURAL CLASSIC", "#d1c7aa"], ["CZ GELO 339P / 11711", "#bbb6b6"], ["CZ CHUMBO 1033P / 9669", "#4b4946"], ["PRETO", "#1c1c1c"], ["AZ MARINHO MARMORIZADO", "#1f2b44"], ["PRETO MARMORIZADO", "#2a2a2a"], ["RX VELUDO 507P / 10721", "#322e57"], ["RX GLIXONIA 344P", "#603f64"], ["RX PRISMA 10590", "#5c439b"], ["RX OPULÊNCIA 9732", "#5a4f94"], ["RX AMETISTA 1489P / 55076", "#5f3752"], ["LS MÍSTICO 1408P", "#575266"], ["LS RAPSÓDIA 11739", "#b093bb"], ["RX NEON 848P / 10510", "#c858c1"], ["BO AMORA 10949", "#703048"], ["RS ENCANTO 10647", "#9e5c6a"], ["RS SMOCKINS 10147", "#9f405e"], ["RS FÚCSIA GR-3181", "#630833"], ["RS PINK 10751", "#ff78d1"], ["CL SALMÃO 1073P", "#ff9f89"], ["CL MELÃO 898P / 10753", "#ed7a66"], ["LJ ROCHE 9107", "#904434"], ["LJ DAMASCO 8652", "#db8248"], ["LJ ARTESÃ 10897", "#e19944"], ["LJ MEL 1507P / 8790", "#eda24c"], ["VM CHILLI 10788", "#ab4032"], ["VM SHARON 10684", "#a83d37"], ["CL RECIFE 1117P / 11562", "#ffa979"], ["CL BEIJINHO 10778", "#ffc2b1"], ["CL ROSA-DO-DESERTO 10811", "#fe8a82"], ["VM AURORA 11170", "#db3333"], ["VM ROCOCÓ 1280P / 11166", "#a82b2b"], ["VM AZALÉIA 1294P / 10988", "#803244"], ["VM XAROPE 17839", "#bd2030"], ["BO CHOCOLATE 2768P / 8428", "#491a1a"], ["BO RUBI 10871", "#80233f"], ["RS CARMINE 10897", "#863c53"], ["RS GOIABA 549P / 10647", "#c4768e"], ["RS CAMELIA 10828", "#ff6f98"], ["RS FLORAL 1091P / 10482", "#e4c0ca"], ["RS IOGURTE 1073P", "#ff9a93"], ["AZ CÉU 1449P / 11068", "#3496df"], ["AZ PARAQUEDAS 1503P / 10986", "#065296"], ["AZ MARINHO 1407P / 10974", "#254f70"], ["AZ MASÓLICA 1011P", "#1a2f40"], ["AZ POÇA 325P / 11174", "#1b2934"], ["AZ ÍNDIGO 1174P", "#0d283d"], ["AZ PACÍFICO 1405P / 11407", "#264054"], ["AZ NÓRDICO 1413P / 10229", "#78acd1"], ["AZ DUSK 9480", "#8eadc4"], ["AZ BEBÊ 1509P / 11519", "#76c1d1"], ["AZ TOPÁZIO 1498P / 10143", "#4ca9bd"], ["AZ BÁLTICO 9888", "#4cbdb3"], ["CH GRAFITE 1184P / 11190", "#54565b"], ["CZ GRIFO 1427P", "#7f878c"], ["CH FUMAÇA 1033P", "#434447"], ["CQ TRIGO 10783", "#ad8f63"], ["CQ AREIA 10502", "#c4b591"], ["CQ LINHO 10973", "#b8af97"], ["MR TAUPE 1059P", "#59392a"], ["MR CÂNHAMO 1502P", "#9d7e55"], ["MR AMÊNDOA 10690", "#9b583b"], ["MR CASTANHO 8441P", "#9d4d2b"], ["AM CANÁRIO 987P / 9386", "#ffdf53"], ["AM CÍTRICO 10830", "#ffe881"], ["AM MOSTARDA 1292P", "#e8a251"], ["AM CARAMELO 11236", "#bb7c34"], ["VD BROTO 1511-P / 10671", "#5a8142"], ["VD LIMA 10674 / 1504-P", "#2e5320"], ["VD VERDE BRONZE 1497-P / 58072", "#3d4132"], ["VD CIPRESTE 11278 / 11356", "#4e5042"], ["VD SÁLVIA 10999", "#686a5d"], ["VD FLUORESCENTE 10741", "#a1d66c"], ["VD MENTA 10911", "#68ad6c"], ["VD TURQUESA 10910 / 1432-P", "#7db298"], ["VD JADE 1138-P", "#237161"], ["VD AQUARELA 1439-P", "#488b93"], ["VD PETRÓLEO 1183-P / 11281", "#0f5e6f"], ["VD EXCÊNTRICO 1403-P", "#3e753b"], ["VD 17173", "#a8bc49"], ["VD FRESH 17176", "#a8bc49"], ["VD CACTO 17180", "#394030"]]; // tons da cartela do Canva (Catálogo Projetos Santacosta)
-const CAR_COR='GREY 3C'; /* carimbo interno: sempre GREY 3C (peça, pedido, desenho e ficha), decisão de 03/12 */
+const CAR_COR='GREY 3C'; /* carimbo interno: sempre GREY 3C, a não ser que ele mude na mão em "Cor só deste carimbo" (carimboCorMao) */
+const corCar=p=>p&&p.carimboCorMao&&p.carimboCor?p.carimboCor:CAR_COR;
 const PANT0=[['BRANCO','#ffffff'],['PRETO','#111111'],['OFF WHITE','#efe0c6'],['AZUL 631U','#2bb3d9'],['GREY 3C','#c8c9c7']];
 const CARTELA="OFF WHITE|AZUL ANIS|PRETO|Avelã|Rami|AM Açafrão 1006P|VM Jelly New|RS Rose 10769|Rosa Arranjo 11509|AM Manteiga 10390|VD Limo 10718|VD Militar 348P|VD Ultramarine 1403P|VD Esmeralda 1135P|VD Gravinha 323P|VD Lírio 1425P / 10837|Branco|Off White 9780|BG Natural Classic|CZ Gelo 339P / 11711|CZ Chumbo 1033P / 9669|AZ Marinho Marmorizado|Preto Marmorizado|LJ Laranja 1228P / 11315|CL Pêssego 1430P|VM Red Berry|LS Unicórnio|RX Mágico|Princess Blue|AZ Aster 1007P / 1139P|AZ Mirage 11462|AZ Esterlino 10818|VD Azulado 1439P|RX Veludo 507P / 10721|RX Glixonia 344P|RX Prisma 10590|RX Opulência 9732|RX Ametista 1489P / 55076|LS Místico 1408P|LS Rapsódia 11739|RX Neon 848P / 10510|BO Amora 10949|RS Encanto 10647|RS Smockins 10147|RS Fúcsia GR-3181|RS Pink 10751|CL Melão 898P / 10753|LJ Roche 9107|LJ Damasco 8652|LJ Artesã 10897|LJ Mel 1507P / 8790|VM Sharon 10684|CL Recife 1117P / 11562|CL Beijinho 10778|CL Rosa-Do-Deserto 10811|CL Salmão 1073P|VM Aurora 11170|VM Rococó 1280P / 11166|VM Azaléia 1294P / 10988|VM Chilli 10788|VM Xarope 17839|BO Chocolate 2768P / 8428|BO Rubi 10871|RS Carmine 10897|RS Goiaba 549P / 10647|AZ Masólica 1011P|AZ Marinho 1407P / 10974|AZ Paraquedas 1503P / 10986|AZ Céu 1449P / 11068|AZ Bebê 1509P / 11519|AZ Topázio 1498P / 10143|AZ Báltico 9888|AZ Poça 325P / 11174|AZ Inoigo 1174P|AZ Pacífico 1405P / 11407|AZ Nórdico 1413P / 10229|AZ Dusk 9480|RS Camelia 10828|RS Floral 1091P / 10482|RS Iogurte 1073P|CH Grafite 1184P / 11190|AM Canário 987P / 9386|AM Cítrico 10830|AM Mostarda 1292P|AM Caramelo 11236|MR Castanho 8441P|CZ Grifo 1427P|CH Fumaça 1033P|CQ Trigo 10783|CQ Areia 10502|CQ Linho 10973|MR Taupe 1059P|MR Cânhamo 1502P|MR Amêndoa 10690|VD Broto 1511-P / 10671|VD Lima 10674 / 1504-P|VD Verde bronze 1497-P / 58072|VD Cipreste 11278 / 11356|VD Sálvia 10999|VD Fluorescente 10741|VD Menta 10911|VD Turquesa 10910 / 1432-P|VD Jade 1138-P|VD Aquarela 1439-P|VD Petróleo 1183-P / 11281|VD Excêntrico 1403-P|VD 17173|VD Fresh 17176|VD Cacto 17180".split('|');
 
@@ -825,7 +826,7 @@ function posicoes(p,lado){ // onde cada estampa cai, em pixels da foto da peça
       else por(f.est,f.cor,A.fr.cx,A.fr.gola+(+f.dist||0)*A.esc+aj,'topo','frente',1,f.larg,f.vz)}
     const bar=p.barra===undefined?(p.sereia===false?'':'sereia'):p.barra;
     if(bar&&!SEM.includes('bar'))por(bar,p.barraCor||p.sereiaCor||'BRANCO',(A.fr.ladoB||A.fr.lado)-3.5*A.esc,(A.fr.barraB||A.fr.barra)-3.5*A.esc+(+p.barraDy||0)*A.esc,'barra','barra',0,p.barraLarg,p.barraVz);
-    if(p.carimbo&&EST[p.carimbo]&&!SEM.includes('car')){const g=A.fr.gola-A.fr.ombro,costura=A.carCos!=null?A.carCos:A.fr.ombro+g*.35,topo=costura+(CAR.dist===''||CAR.dist==null?2:+CAR.dist)*A.esc;por(p.carimbo,CAR_COR,A.carX!=null?A.carX:A.fr.cx,topo,'topo','carimbo',0,CAR.larg);const e=out[out.length-1];if(e&&e.papel==='carimbo'&&!(ARTX[p.artigo]&&ARTX[p.artigo].dif)){e.clip=A.fr.gola-1*A.esc;e.gola=A.golaM?{...A.golaM}:golaPadrao(A)}}
+    if(p.carimbo&&EST[p.carimbo]&&!SEM.includes('car')){const g=A.fr.gola-A.fr.ombro,costura=A.carCos!=null?A.carCos:A.fr.ombro+g*.35,topo=costura+(CAR.dist===''||CAR.dist==null?2:+CAR.dist)*A.esc;por(p.carimbo,corCar(p),A.carX!=null?A.carX:A.fr.cx,topo,'topo','carimbo',0,CAR.larg);const e=out[out.length-1];if(e&&e.papel==='carimbo'&&!(ARTX[p.artigo]&&ARTX[p.artigo].dif)){e.clip=A.fr.gola-1*A.esc;e.gola=A.golaM?{...A.golaM}:golaPadrao(A)}}
   }else{const f=p.co;if(f.est&&!SEM.includes('nuca'))por(f.est,f.cor,A.co.cx,A.co.gola+(+f.dist||0)*A.esc,'topo','costas',1,f.larg,f.vz)}
   (p.extras||[]).forEach((x,i)=>{if(x.lado!==lado||!x.est)return;
     const nv=(A.novas||[]).find(v=>v.n===x.onde&&v.lado===lado);if(nv){por(x.est,x.cor,nv.x+(+x.dx||0)*A.esc,nv.y+(+x.dy||0)*A.esc,'centro','extra'+i,0,x.larg||nv.w,x.vz);const e=out[out.length-1];if(e&&e.papel==='extra'+i){const tw=(+String(x.larg||'').replace(',','.')||nv.w)*A.esc*(+x.vz||1),f=tw/e.w;if(f>0&&isFinite(f)){const w=e.w*f,h=e.h*f;e.x+=(e.w-w)/2;e.y+=(e.h-h)/2;e.w=w;e.h=h}if(nv.rot)e.rot=nv.rot}return}
@@ -888,7 +889,7 @@ function preencher(){
   for(const[k,l]of[['fr','frente'],['co','costas']]){const e=posicoes(P,l).find(e=>e.papel===l);$(`#f-${k}-larg`).placeholder=e?String(Math.round(e.wd*10)/10).replace('.',','):''}
   $('#l-fr-dist').firstChild.textContent=String(P.fr.pos).startsWith('mini')?'Distância do ombro, tam. M (cm)':'Distância da gola (cm)';
   garantirOpcao($('#f-barra'),P.barra);$('#f-barra').value=P.barra;garantirOpcao($('#f-barra-cor'),P.barraCor);$('#f-barra-cor').value=P.barraCor;$('#f-barra-tipo').value=P.barraTipo||'ESTAMPA';$('#f-barra-larg').value=P.barraLarg||'';{const e=posicoes(P,'frente').find(e=>e.papel==='barra');$('#f-barra-larg').placeholder=e?String(Math.round(e.wd*10)/10).replace('.',','):''}
-  garantirOpcao($('#f-carimbo'),P.carimbo);$('#f-carimbo').value=P.carimbo||'';garantirOpcao($('#f-carimbo-cor'),P.carimboCor);$('#f-carimbo-cor').value=P.carimboCor;$('#f-carimbo-tipo').value=P.carimboTipo||'ESTAMPA';
+  garantirOpcao($('#f-carimbo'),P.carimbo);$('#f-carimbo').value=P.carimbo||'';garantirOpcao($('#f-carimbo-cor'),corCar(P));$('#f-carimbo-cor').value=corCar(P);$('#f-carimbo-tipo').value=P.carimboTipo||'ESTAMPA';
   for(const k of['ref','pedido','colecao','nome','modelo','tingTexto','obs','costura'])$('#f-'+k).value=P[k]||'';$('#f-costura').value=P.costura||'';
   $('#f-modelo').placeholder=ART[P.artigo].nome;$('#f-tingTexto').placeholder=P.ting.toUpperCase();
   $('#b-volta-pedido').hidden=!(pedido&&pedido.ids&&pedido.ids.includes(P.id));
@@ -920,7 +921,7 @@ function ler_form(e){
   if(id==='f-co-pos'||id==='f-artigo')P.co.dist=P.co.pos==='nuca'?A.nuca:A.costas;
   P.barra=$('#f-barra').value;P.barraCor=$('#f-barra-cor').value;P.barraTipo=$('#f-barra-tipo').value;{const lg=$('#f-barra-larg').value;P.barraLarg=lg}
   if(id==='f-fr-pos'){const mi=String(P.fr.pos).startsWith('mini');if(mi&&P.barra)P.barra='';else if(!mi&&!P.barra)P.barra='sereia'}
-  P.carimbo=$('#f-carimbo').value;P.carimboCor=CAR_COR;P.carimboTipo=$('#f-carimbo-tipo').value;
+  P.carimbo=$('#f-carimbo').value;if(id==='f-carimbo-cor'){P.carimboCor=$('#f-carimbo-cor').value;P.carimboCorMao=P.carimboCor!==CAR_COR?1:0}P.carimboTipo=$('#f-carimbo-tipo').value;
   if(P.barra!==estAntes.barra&&INFO[P.barra]){const I=INFO[P.barra];if(I.cor)P.barraCor=I.cor;if(I.tipo)P.barraTipo=I.tipo}
   if(P.carimbo!==estAntes.car&&INFO[P.carimbo]){const I=INFO[P.carimbo];if(I.tipo)P.carimboTipo=I.tipo} /* a cor do carimbo é sempre GREY 3C: não vem da estampa */
   P.ov=P.ov||{};for(const k of['fr','co'])if(P[k].est!==estAntes[k])for(const c of['tam','cor','loc','tipo'])delete P.ov[k+'.'+c];
@@ -1087,7 +1088,7 @@ function fichaHTML0(p){
   const porAltura=(lista,novos)=>{for(const it of novos){let i=lista.findIndex(o=>o.alvo&&it.alvo&&o.alvo[1]>it.alvo[1]);if(i<0)i=lista.length;lista.splice(i,0,it)}};
   itF.splice(0,0,...extra('frente','antes',pf));itF.push(...extra('frente','depois',pf));porAltura(itF,extra('frente','auto',pf));
   /* carimbo interno fica na coluna da frente, logo acima da estampa frontal */
-  if(p.carimbo){const ci={id:'car',chave:p.carimbo,cor:CAR_COR,tipo:p.carimboTipo,titulo:'CARIMBO INTERNO',ihP:110,loc:medLoc(p.artigo,'car')??`${String(A.carimboCm||2).replace('.',',')}cm ABAIXO DA COSTURA DA GOLA`,alvo:(()=>{const e=posicoes(p,'frente').find(e=>e.papel==='carimbo');return e?pf(e.x+e.w/2,Math.min(e.y+e.h/2,e.clip?e.y+(e.clip-e.y)/2:e.y+e.h/2)):pc(A.co?A.co.cx:0,A.co?A.co.gola+2*A.esc:0)})()};const k=itF.findIndex(x=>x.id==='fr');itF.splice(k>=0?k:0,0,ci)}
+  if(p.carimbo){const ci={id:'car',chave:p.carimbo,cor:corCar(p),tipo:p.carimboTipo,titulo:'CARIMBO INTERNO',ihP:110,loc:medLoc(p.artigo,'car')??`${String(A.carimboCm||2).replace('.',',')}cm ABAIXO DA COSTURA DA GOLA`,alvo:(()=>{const e=posicoes(p,'frente').find(e=>e.papel==='carimbo');return e?pf(e.x+e.w/2,Math.min(e.y+e.h/2,e.clip?e.y+(e.clip-e.y)/2:e.y+e.h/2)):pc(A.co?A.co.cx:0,A.co?A.co.gola+2*A.esc:0)})()};const k=itF.findIndex(x=>x.id==='fr');itF.splice(k>=0?k:0,0,ci)}
   coluna(430,205,itF,'frente');
   const itC=posicoes(p,'costas').filter(e=>!e.papel.startsWith('extra')).map(e=>({id:'co',ihP:110,chave:e.chave,cor:e.cor,cm:e.cm,tipo:p.co.tipo,loc:medLoc(p.artigo,'nuca')??`${num(p.co.pos==='costas'?A.costas:A.nuca)}cm ABAIXO DA COSTURA DA GOLA`,alvo:pc(...meio(e))}));
   itC.splice(0,0,...extra('costas','antes',pc));itC.push(...extra('costas','depois',pc));porAltura(itC,extra('costas','auto',pc));
@@ -1430,7 +1431,7 @@ function estampasDe(p){p=semPos(p);const deg=p.deg&&p.deg.on?'DEGRADÊ '+degCore
   if(p.fr&&p.fr.est)r.push(um('Frente',p.fr.est,p.fr.cor));
   if(p.co&&p.co.est)r.push(um('Costas',p.co.est,p.co.cor));
   if(p.barra)r.push(um('Barra',p.barra,p.barraCor));
-  if(p.carimbo)r.push(um('Carimbo',p.carimbo,CAR_COR));
+  if(p.carimbo)r.push(um('Carimbo',p.carimbo,corCar(p)));
   (p.extras||[]).forEach(x=>{if(x.est)r.push(um('Extra',x.est,x.cor))});return r}
 /* ordem das listas da Biblioteca: sempre alfabética (A–Z), a não ser que ele escolha outra; a escolha fica guardada */
 const ORD=ler('ordem',{}),cmpTxt=(a,b)=>String(a||'').localeCompare(String(b||''),'pt',{numeric:true,sensitivity:'base'});
@@ -1725,6 +1726,13 @@ function locIni(k){const A=ART[k];if(!A)return null;const temF=!!(A.fr&&IMG[`${k
       if(b)S.b.bar={l:'frente',x:b.x+b.w,y:b.y+b.h,w:Math.max(2,b.w/e),h:Math.max(2,b.h/e),a:'barra'}}
     if(temF&&!(ARTX[k]&&ARTX[k].dif)){const G=A.golaM||golaPadrao(A);S.b.gola={l:'frente',x:G.cx,y:G.cy,w:2*G.rx/e,h:Math.max(.5,G.ry/e),a:'topo',livre:1,mascara:1}}
     if(temC){const z=posicoes(q,'costas').find(z=>z.papel==='costas');S.b.nuca={l:'costas',x:z?z.x+z.w/2:A.co.cx,y:z?z.y:A.co.gola+A.nuca*e,w:z?z.w/e:8,h:z?z.h/e:2,a:'topo'}}
+    /* v87: no Ajustar aparece a estampa de verdade, no tamanho da peça aberta (se for deste artigo) ou no padrão; não muda nada guardado */
+    try{const P0=(typeof P!=='undefined'&&P&&P.artigo===k)?P:null,qr=P0?{...P0,extras:[]}:{...q,fr:{...q.fr,est:'txt:brava'}};
+      const ach=(qq,l,pp)=>posicoes(qq,l).find(z=>z.papel===pp),pr=(n,z)=>{if(z&&S.b[n]){S.b[n].rw=z.w;S.b[n].rh=z.h;S.b[n].chave=z.chave}};
+      if(temF){const ehMini=String(qr.fr.pos).startsWith('mini')&&qr.fr.est; /* a estampa da peça aberta vai no lugar dela; o outro lugar mostra a estampa padrão (frente: BRAVA; mini: sereia) */
+        pr('fr',ach({...qr,fr:{...qr.fr,est:!ehMini&&qr.fr.est||'txt:brava',pos:'frontal'}},'frente','frente'));pr('mini',ach({...qr,fr:{...qr.fr,est:ehMini?qr.fr.est:(EST.sereia?'sereia':'txt:brava'),pos:'mini',larg:ehMini?qr.fr.larg:'',vz:ehMini?qr.fr.vz:1}},'frente','frente'));
+        pr('bar',ach({...qr,barra:qr.barra||'sereia'},'frente','barra'));pr('car',ach({...qr,carimbo:qr.carimbo||q.carimbo},'frente','carimbo'))}
+      if(temC)pr('nuca',ach({...qr,co:{...qr.co,est:qr.co.est||q.co.est,pos:'nuca'}},'costas','costas'))}catch(e){console.error(e)}
   }finally{A.sem=semAnt;A.tam=tamAnt}
   for(const n in S.b){const b=S.b[n],f=T[n]||1;b.w0=b.w;b.h0=b.h;b.w*=f;b.h*=f}
   if(S.b.gola){const g=S.b.gola;delete S.b.gola;S.b={gola:g,...S.b}} /* a gola fica por baixo: tocar no carimbo pega o carimbo */
@@ -1733,22 +1741,24 @@ function locIni(k){const A=ART[k];if(!A)return null;const temF=!!(A.fr&&IMG[`${k
   return S}
 const locVe=n=>!!LOC.b[n]&&(/^n\d/.test(n)||!LOC.sem.has(LOC_GRUPO[n]));
 const locNome=n=>LOC_NOME[n]||(LOC.b[n].nome+(LOC.b[n].dentro?' (DENTRO)':''));
-function locRet(b){const e=LOC.esc,mn=b.mascara?0:2.5*e,w=Math.max(b.w*e,mn),h=Math.max(b.h*e,mn); /* quadro pequeno (ex.: carimbo) aparece com pelo menos 2,5 cm para dar para ver e tocar; o tamanho guardado não muda */return b.a==='centro'?[b.x-w/2,b.y-h/2,w,h]:b.a==='barra'?[b.x-w,b.y-h,w,h]:[b.x-w/2,b.y,w,h]}
+function locRet(b){const e=LOC.esc,mn=b.mascara?0:2.5*e,w=b.rw||Math.max(b.w*e,mn),h=b.rh||Math.max(b.h*e,mn); /* quadro pequeno (ex.: carimbo) aparece com pelo menos 2,5 cm para dar para ver e tocar; o tamanho guardado não muda */return b.a==='centro'?[b.x-w/2,b.y-h/2,w,h]:b.a==='barra'?[b.x-w,b.y-h,w,h]:[b.x-w/2,b.y,w,h]}
 function locCanto(b){const[rx,ry,rw,rh]=locRet(b);return b.a==='barra'?[rx,ry]:[rx+rw,ry+rh]}
 function locDesenhar(semPainel){if(!LOC)return;const k=LOC.k,wrap=$('#dlg-loc .loc-wrap'),duas=LOC.temF&&LOC.temC;
   for(const l of['frente','costas']){const c=$('#dl-'+l),im=IMG[`${k}-${l}-peca`],cab=IMG[`${k}-${l}-cabide`],tem=l==='frente'?LOC.temF:LOC.temC;$('#dl-f'+(l==='frente'?'fr':'co')).hidden=!tem;if(!tem||!im)continue;
     const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,ww=(wrap.clientWidth||320)-4,larg=Math.min(duas&&ww>=530?(ww-10)/2:ww,460*W/H,460),esc=larg/W,dpr=devicePixelRatio||1;
     c.style.width=larg+'px';c.style.height=Math.round(H*esc)+'px';c.width=Math.round(larg*dpr);c.height=Math.round(H*esc*dpr);c._esc=esc;c._l=l;
     const x=c.getContext('2d');x.setTransform(dpr*esc,0,0,dpr*esc,0,0);x.clearRect(0,0,W,H);x.drawImage(im,0,0,W,H);if(cab)x.drawImage(cab,0,0,W,H);
-    /* grade: 1 cm, mais forte a cada 5 cm, a partir do meio e do topo da peça (não depende de nenhuma estampa) */
+    /* v87: sem a grade de cm (dependia da medida da peça); só a linha do meio */
     const e=LOC.esc,ox=LOC.meio[l]!=null?LOC.meio[l]:W/2,oy=LOC.topo[l]||0,lw=1/esc;
-    if(e*esc>=3){x.lineWidth=lw;for(let i=Math.floor(-ox/e);i<=(W-ox)/e;i++){x.strokeStyle=i%5?'rgba(20,20,40,.10)':'rgba(20,20,40,.28)';x.beginPath();x.moveTo(ox+i*e,0);x.lineTo(ox+i*e,H);x.stroke()}
-      for(let j=Math.floor(-oy/e);j<=(H-oy)/e;j++){x.strokeStyle=j%5?'rgba(20,20,40,.10)':'rgba(20,20,40,.28)';x.beginPath();x.moveTo(0,oy+j*e);x.lineTo(W,oy+j*e);x.stroke()}}
     x.strokeStyle='rgba(31,111,209,.7)';x.setLineDash([6/esc,4/esc]);x.lineWidth=1.5/esc;x.beginPath();x.moveTo(ox,0);x.lineTo(ox,H);x.stroke();x.setLineDash([]);
     const fs=11/esc;x.font=`700 ${fs}px Jost,sans-serif`;
     for(const n of Object.keys(LOC.b)){const b=LOC.b[n];if(b.l!==l||!locVe(n))continue;const[rx,ry,rw,rh]=locRet(b),sel=LOC.sel===n,r=(LOC.rot[n]||0)*Math.PI/180;
       if(b.mascara){x.save();x.setLineDash([6/esc,4/esc]);x.strokeStyle='#1f6fd1';x.lineWidth=(sel?3:2)/esc;x.fillStyle='rgba(31,111,209,.12)';x.beginPath();x.ellipse(b.x,b.y,rw/2,Math.max(1,rh),0,0,Math.PI);x.closePath();x.fill();x.stroke();x.restore();x.fillStyle='#1f6fd1';const t=locNome(n),tw=x.measureText(t).width;x.fillText(t,Math.max(0,Math.min(W-tw,rx)),ry-fs*.35);const[hx,hy]=locCanto(b),s=14/esc;x.fillRect(hx-s/2,hy-s/2,s,s);continue}
-      x.save();x.translate(rx+rw/2,ry+rh/2);x.rotate(r);x.fillStyle=sel?'rgba(214,31,31,.28)':'rgba(214,31,31,.16)';x.fillRect(-rw/2,-rh/2,rw,rh);x.strokeStyle='#d61f1f';x.lineWidth=(sel?3:2)/esc;x.strokeRect(-rw/2,-rh/2,rw,rh);x.restore();
+      {const ei=b.chave&&IMG['e-'+b.chave];x.save();x.translate(rx+rw/2,ry+rh/2);x.rotate(r);
+        if(ei){x.globalAlpha=.92;x.drawImage(ei,-rw/2,-rh/2,rw,rh);x.globalAlpha=1}else{x.fillStyle='rgba(214,31,31,.16)';x.fillRect(-rw/2,-rh/2,rw,rh)}
+        x.setLineDash([4/esc,3/esc]);x.strokeStyle=sel?'#d61f1f':'rgba(214,31,31,.55)';x.lineWidth=(sel?2:1)/esc;x.strokeRect(-rw/2,-rh/2,rw,rh);x.setLineDash([]);x.restore();
+        const pr=(sel?9:7)/esc;x.beginPath();x.arc(rx+rw/2,ry+rh/2,pr,0,2*Math.PI);x.fillStyle='#d61f1f';x.fill();x.lineWidth=2/esc;x.strokeStyle='#fff';x.stroke();
+        x.beginPath();x.moveTo(rx+rw/2-pr*.5,ry+rh/2);x.lineTo(rx+rw/2+pr*.5,ry+rh/2);x.moveTo(rx+rw/2,ry+rh/2-pr*.5);x.lineTo(rx+rw/2,ry+rh/2+pr*.5);x.stroke()}
       x.fillStyle='#d61f1f';const t=locNome(n),tw=x.measureText(t).width;x.fillText(t,Math.max(0,Math.min(W-tw,rx)),ry>fs*1.4?ry-fs*.35:ry+rh+fs*1.1)}}
   if(!semPainel)locPainel()}
 function locPainel(){if(!LOC)return;const A=ART[LOC.k],ch=[];const f1=v=>String(Math.round(v*10)/10).replace('.',',');
@@ -2238,7 +2248,7 @@ function pecaDoPedido(l,i){
     obs:[...l.notas,...pedido.obs].join('\n').toUpperCase()});
   q.fr={est:A.fr?(l.est||''):'',pos:'frontal',cor:l.cp,dist:A.frontal,tipo:'ESTAMPA'};
   q.co={est:A.co?'sereia-santacosta':'',pos:'nuca',cor:l.cp,dist:A.nuca,tipo:'ESTAMPA'};
-  q.barra=A.fr?'sereia':'';q.barraCor=l.cp;q.barraTipo='ESTAMPA';q.carimbo=pedido.carimbo||'';q.carimboCor=pedido.carimboCor||'GREY 3C';q.extras=[];
+  q.barra=A.fr?'sereia':'';q.barraCor=l.cp;q.barraTipo='ESTAMPA';q.carimbo=pedido.carimbo||'';q.carimboCor=pedido.carimboCor||'GREY 3C';q.carimboCorMao=q.carimboCor!==CAR_COR?1:0;q.extras=[];
   for(const g in l.grade)q.grade['PROJETO|'+g]=String(l.grade[g]);
   return q;
 }
@@ -2273,7 +2283,7 @@ $('#pd-rev').addEventListener('change',e=>{const t=e.target;if(!pedido||(t.value
     if(k==='obs'){pedido.obs=v.split('\n').filter(x=>x.trim());emTodas(q=>q.obs=[...(q.notas||[]),...pedido.obs].join('\n').toUpperCase())}
     else{pedido.info[k]=v;emTodas(q=>{if(k==='cliente')q.nome=[v,q.nome.split(' - ').slice(1).join(' - ')].filter(Boolean).join(' - ');else q[k]=v})}
     salvarPedido();return}
-  if(t.id==='pd-car'||t.id==='pd-carcor'){pedido.carimbo=$('#pd-car').value;pedido.carimboCor=$('#pd-carcor').value;emTodas(q=>{q.carimbo=pedido.carimbo;q.carimboCor=pedido.carimboCor});salvarPedido();return}
+  if(t.id==='pd-car'||t.id==='pd-carcor'){pedido.carimbo=$('#pd-car').value;pedido.carimboCor=$('#pd-carcor').value;emTodas(q=>{q.carimbo=pedido.carimbo;q.carimboCor=pedido.carimboCor;q.carimboCorMao=q.carimboCor!==CAR_COR?1:0});salvarPedido();return}
   const box=t.closest('.pd-peca');if(!box)return;const q=pecaPorId(box.dataset.id),k=t.dataset.pp;if(!q)return;
   if(k==='artigo'){const A=ART[t.value];q.artigo=t.value;q.fr.dist=A.frontal;q.co.dist=A.nuca;q.costura=A.costura;if(!A.fr){q.fr.est='';q.barra=''}if(!A.co)q.co.est='';pedido.alertas[q.id]=(pedido.alertas[q.id]||[]).filter(x=>!x.startsWith('Não reconheci'))}
   if(k==='ref')q.ref=t.value.trim().toUpperCase();
