@@ -100,6 +100,10 @@ textarea{min-height:90px;resize:vertical}
 .cor i{width:32px;height:32px;border-radius:50%;border:1px solid #0002;flex:none}
 .cor.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .botoes{display:flex;flex-wrap:wrap;gap:8px}
+/* fileiras de botões (menu, abas e ações): sempre numa linha só, alinhadas; o que não cabe desliza para o lado */
+nav,.subnav,.botoes{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
+nav::-webkit-scrollbar,.subnav::-webkit-scrollbar,.botoes::-webkit-scrollbar{display:none}
+nav>*,.subnav>*,.botoes>*{flex-shrink:0;white-space:nowrap}
 .btn{background:var(--ink);color:#fff;border:0;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
 .btn.claro{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .btn.perigo{background:#fff;color:#b3261e;border:1px solid #e6b8b4}
@@ -1264,7 +1268,7 @@ function ir(t,voltando){
   $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t||(b.hasAttribute('data-bib')&&naBib)));
   if(naBib){const sec=$('#t-'+t);let sn=sec.querySelector('.subnav');if(!sn){sn=document.createElement('div');sn.className='subnav naoimprime';sec.prepend(sn);
       }
-    sn.innerHTML=BIB.map(([k,n])=>`<button data-t="${k}" class="${k===t?'on':''}">${n}</button>`).join('')+'<button data-dados="exp" style="margin-left:auto">Exportar tudo</button><button data-dados="imp">Importar</button>'+(window.NUVEM&&NUVEM.email==='jottap1605@gmail.com'?'<button data-nv="acesso">Acesso</button>':'')+'<button data-nv="sair" title="'+(window.NUVEM?NUVEM.email:'')+'">Sair</button>'}
+    sn.innerHTML=BIB.map(([k,n])=>`<button data-t="${k}" class="${k===t?'on':''}">${n}</button>`).join('')+(window.NUVEM&&NUVEM.email==='jottap1605@gmail.com'?'<button data-nv="acesso" style="margin-left:auto">Acesso</button>':'')+'<button data-nv="sair" title="'+(window.NUVEM?NUVEM.email:'')+'">Sair</button>'}
   $$('.tela').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
   if(t==='ficha')$('#ficha').innerHTML=fichaHTML(P);
   if(t==='mapa'){$('#m-nome').value=mapa.nome;$('#m-texto').value=mapa.texto;$('#m-lado').value=mapa.lado;$('#mapa').innerHTML=mapaHTML();listarMapa()}
