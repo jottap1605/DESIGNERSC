@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Jotta's Aline</title>
-<script>var VERSAO="73";</script>
+<script>var VERSAO="74";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17150f">
 <link rel="apple-touch-icon" href="arquivos/icones/apple-icone-180.png">
@@ -959,6 +959,20 @@ function semMargem(c){try{const W=c.width,H=c.height,d=c.getContext('2d').getIma
   for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2)if(d[(y*W+x)*4+3]>16){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0)return c;const pd=Math.round(Math.max(x1-x0,y1-y0)*.02)+2;x0=Math.max(0,x0-pd);y0=Math.max(0,y0-pd);x1=Math.min(W-1,x1+pd);y1=Math.min(H-1,y1+pd);
   if(x1-x0>W*.97&&y1-y0>H*.97)return c;const k=document.createElement('canvas');k.width=x1-x0+1;k.height=y1-y0+1;k.getContext('2d').drawImage(c,x0,y0,k.width,k.height,0,0,k.width,k.height);return k}catch(e){return c}} // na ficha a arte vai em preto, como nas fichas da Santacosta
+/* nota de costura sem ponto marcado: a seta vai sozinha para a costura que o texto cita (gola, ombro, manga, cava, lateral, barra), no lado esquerdo da foto, onde ficam as notas */
+function ancoraNota(t,A){const F=A&&A.fr;if(!F)return null;const T=String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase(),w=Math.max(10,F.lado-F.cx),g=Math.max(10,F.gola-F.ombro),hb=Math.max(10,F.barra-F.ombro),sem=ehSemManga(A.nome);
+  if(/OMBRO A OMBRO|TAPE/.test(T))return [F.cx-w*.5,F.ombro+g*.25];
+  if(/GOLA|DECOTE/.test(T))return [F.cx-w*.22,F.ombro+g*.75];
+  if(/CAVA/.test(T)||(sem&&/MANGA/.test(T)))return [F.cx-w*.92,F.ombro+g+hb*.06];
+  if(/MANGA|PUNHO/.test(T))return [F.cx-w*1.3,F.ombro+hb*.28];
+  if(/LATERA|LADO/.test(T))return [F.cx-w,F.ombro+hb*.55];
+  if(/BARRA|BAINHA/.test(T))return [F.cx-w*.55,F.barra-hb*.01];
+  if(/OMBRO/.test(T))return [F.cx-w*.5,F.ombro+g*.25];
+  return null}
+/* contorno da peça (com cabide) na foto do mockup, sem as margens vazias: para a ficha mostrar todos os mockups do mesmo tamanho */
+function bbPeca(im,cab){if(im._bb)return im._bb;const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;try{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0,W,H);if(cab)x.drawImage(cab,0,0,W,H);
+  const d=x.getImageData(0,0,W,H).data;let x0=W,x1=-1,y0=H,y1=-1;for(let j=0;j<H;j+=2)for(let i=0;i<W;i+=2)if(d[(j*W+i)*4+3]>20){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
+  if(x1<0)return im._bb={x:0,y:0,w:W,h:H};x0=Math.max(0,x0-2);y0=Math.max(0,y0-2);x1=Math.min(W-1,x1+2);y1=Math.min(H-1,y1+2);return im._bb={x:x0,y:y0,w:x1-x0+1,h:y1-y0+1}}catch(e){return {x:0,y:0,w:W,h:H}}}
 /* quantas linhas o texto ocupa numa largura, medindo com a fonte da ficha (Arial) */
 const medCtx=document.createElement('canvas').getContext('2d');
 function nLinhas(t,larg,fonte){medCtx.font=fonte;let n=0;for(const par of String(t||'').split('\n')){const ws=par.split(/\s+/).filter(Boolean);if(!ws.length){n++;continue}let lin='';n++;
@@ -973,10 +987,11 @@ function fichaHTML0(p){
   const tab=(tit,cols,val)=>{const tgc=cols.map(c=>[...LOJAS,'PROJETO'].reduce((a,l)=>a+n(l+'|'+c),0));return `<table><tr><th style="width:15%">${tit}</th>${cols.map(c=>`<th>${c}</th>`).join('')}<th>TOTAL</th></tr>${LOJAS.map(l=>`<tr><th>${l}</th>${cols.map(c=>`<td class="ed" contenteditable="true" inputmode="numeric" data-c="g:${l}|${c}">${esc(p.grade[l+'|'+c]||'')}</td>`).join('')}<td>${cols.reduce((a,c)=>a+n(l+'|'+c),0)||''}</td></tr>`).join('')}
     <tr class="gt"><th>GRADE TOTAL</th>${cols.map((c,i)=>`<td class="ed" contenteditable="true" inputmode="numeric" data-c="gt:${c}">${tgc[i]||''}</td>`).join('')}<td>${tgc.reduce((a,b)=>a+b,0)||''}</td></tr></table>`};
   const jpg=c=>{const b=document.createElement('canvas');b.width=c.width;b.height=c.height;const x=b.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,b.width,b.height);x.drawImage(c,0,0);return b.toDataURL('image/jpeg',.92)};
-  const MF={x:165,y:262,w:250},MC={x:860,y:275,w:236}; /* medidas dele (02/12): costas em x860 y275 */
+  const MF={x:165,y:262,w:250,h:322},MC={x:860,y:275,w:236,h:308}; /* medidas dele (02/12): cada mockup cabe inteiro na sua caixa, sempre do mesmo tamanho (03/12) */
   const bf=IMG[`${p.artigo}-frente-peca`],bc=IMG[`${p.artigo}-costas-peca`];
-  const sf=bf?MF.w/bf.width:1,sc=bc?MC.w/bc.width:1;
-  const pf=(bx,by)=>[MF.x+bx*sf,MF.y+by*sf], pc=(bx,by)=>[MC.x+bx*sc,MC.y+by*sc];
+  const enc_=(im,cab,B)=>{if(!im)return {s:1,ox:B.x,oy:B.y,bb:{x:0,y:0,w:1,h:1}};const bb=bbPeca(im,cab),s=Math.min(B.w/bb.w,B.h/bb.h);return {s,bb,ox:B.x+(B.w-bb.w*s)/2,oy:B.y+(B.h-bb.h*s)/2}};
+  const TF=enc_(bf,IMG[`${p.artigo}-frente-cabide`],MF),TC=enc_(bc,IMG[`${p.artigo}-costas-cabide`],MC);
+  const pf=(bx,by)=>[TF.ox+(bx-TF.bb.x)*TF.s,TF.oy+(by-TF.bb.y)*TF.s], pc=(bx,by)=>[TC.ox+(bx-TC.bb.x)*TC.s,TC.oy+(by-TC.bb.y)*TC.s];
   const linhas=[];const L=(a,b,cor)=>linhas.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${cor}" stroke-width="1"/>`);
   const call=(x,y,w,h,chave,cor,txt,ty,tx,tw)=>ab(x,y,w,h,'call',`<div class="im"><img src="${pretoURL(chave)}" alt=""></div><div class="c">COR: ${esc(String(cor).toUpperCase())}</div>`)+(txt?ab(tx??x-10,ty,tw??w+20,null,'vm',esc(txt)):'');
   let h='';
@@ -1000,16 +1015,18 @@ function fichaHTML0(p){
   h+=ab(14,182,1092,598,'bx','');
   h+=ab(290,192,null,null,'rot','FRENTE');h+=ab(918,192,null,null,'rot','COSTAS');
   const falta=`<div style="border:1px dashed #999;color:#777;font-size:12px;padding:40px 10px;text-align:center">Sem imagem desta vista ainda</div>`;
-  h+=ab(MF.x,MF.y,MF.w,null,'',bf?`<img src="${jpg(desenhar(p,'frente',1))}" style="width:100%;display:block" alt="">`:falta);
-  h+=ab(MC.x,MC.y,MC.w,null,'',bc?`<img src="${jpg(desenhar(p,'costas',1))}" style="width:100%;display:block" alt="">`:falta);
-  const PT=Object.assign({},(LIN||{})[p.artigo]||{},p.pts||{}),alvoDe=(k,v)=>PT[k]||v,pts=[];
+  const mk=(l,T)=>{const c=desenhar(p,l,1),b=T.bb,k=document.createElement('canvas');k.width=b.w;k.height=b.h;k.getContext('2d').drawImage(c,b.x,b.y,b.w,b.h,0,0,b.w,b.h);return ab(T.ox,T.oy,b.w*T.s,b.h*T.s,'',`<img src="${jpg(k)}" style="width:100%;height:100%;display:block" alt="">`)};
+  h+=bf?mk('frente',TF):ab(MF.x,MF.y,MF.w,null,'',falta);
+  h+=bc?mk('costas',TC):ab(MC.x,MC.y,MC.w,null,'',falta);
+  const L0_=(LIN||{})[p.artigo]||{},LV=L0_.__v===2?L0_:Object.fromEntries(Object.entries(L0_).filter(([k])=>/^n/.test(k))); /* setas e quadros arrastados antes de 03/12 ficaram de outro tamanho: valem só os novos */
+  const PT=Object.assign({},LV,p.pts||{}),alvoDe=(k,v)=>PT[k]||v,pts=[];
   const ponto=(a,b,cor,k)=>{linhas.push(`<line data-l="${k}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${cor}" stroke-width="1"/><circle data-l="${k}" cx="${b[0]}" cy="${b[1]}" r="2.6" fill="${cor}"/>`);
     pts.push(`<div class="pt naoimprime" data-pt="${k}" style="left:${b[0]-13}px;top:${b[1]-13}px"></div>`)};
   const linhasDe=(t,porLinha)=>t.split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/porLinha)),0);
   // costura (azul): enfileiradas à esquerda, cada uma na altura do ponto, com seta
   let fundo=205;
   (p.costura||'').split('\n').filter(t=>t.trim()).forEach((t,i)=>{
-    const an=(A.ancoras||[])[i],hN=linhasDe(t,19)*14,alvo=alvoDe('c'+i,an?pf(an[0],an[1]):[MF.x+MF.w*.3,fundo+hN/2]);
+    const an=(A.ancoras||[])[i]||ancoraNota(t,A),hN=nLinhas(t.toUpperCase(),138,'11.5px Arial')*14,alvo=alvoDe('c'+i,an?pf(an[0],an[1]):[MF.x+MF.w*.3,fundo+hN/2]);
     const top0=Math.max(fundo,alvo?alvo[1]-hN/2:fundo);fundo=top0+hN+10;const sv=PT['n'+i],L0=sv?sv[0]:18,top=sv?sv[1]:top0;
     h+=ab(L0,top,140,null,'az2',`<div class="ed" contenteditable="true" data-c="cost:${i}">${esc(t)}</div><div class="mv naoimprime" data-mv="n${i}">✥</div>`);
     ponto([alvo&&alvo[0]<L0+70?L0-3:L0+143,top+hN/2],alvo,'#2e3192','c'+i);
@@ -1026,7 +1043,8 @@ function fichaHTML0(p){
   const coluna=(x,w,itens,lado,limite=780,ini=194)=>{
     /* monta a coluna com um tamanho de arte; os quadros que ele arrastou ficam onde ele pôs, mas nunca um por cima do outro */
     const plano=ih=>{let fim=ini;const cs=itens.map(it=>caixa(x,0,w,it,ih)),tops=[],tot=cs.reduce((a,c)=>a+c.hh+10,0),apertado=tot>limite-292;
-      itens.forEach((it,i)=>{const top=fim;tops.push(top);fim=top+cs[i].hh+(apertado?6:10)}); /* quadros empilhados de cima para baixo, como ele marcou (02/12) */
+      const SLOT={car:194,fr:421,barra:604,co:195}; /* lugar fixo de cada quadro (medidas dele, 02/12): toda ficha sai igual */
+      itens.forEach((it,i)=>{const top=Math.max(fim,SLOT[it.id]!=null?SLOT[it.id]:fim);tops.push(top);fim=top+cs[i].hh+(apertado?6:10)});
       let teto=limite;for(let i=itens.length-1;i>=0;i--){tops[i]=Math.max(ini,Math.min(tops[i],teto-cs[i].hh));teto=tops[i]-8}
       const pos=itens.map((it,i)=>{const sv=PT['Q'+it.id];return {i,L:sv?sv[0]:x,T:sv?sv[1]:tops[i]}});
       const ord=[...pos].sort((a,b)=>a.T-b.T);for(let j=1;j<ord.length;j++){const a=ord[j-1],b=ord[j];if(b.T<a.T+cs[a.i].hh+6)b.T=a.T+cs[a.i].hh+6}
@@ -1322,6 +1340,7 @@ $('#m-lista').addEventListener('click',e=>{const b=e.target.closest('button');if
   gravar('mapa',mapa);atualizarMapa()});
 
 // ---------- escrever direto na ficha ----------
+function linV2(o){o=o||{};if(o.__v!==2){for(const k in o)if(!/^n/.test(k))delete o[k];o.__v=2}return o}
 function pecaDe(el){const r=el.closest('[data-pid]');if(!r)return null;const id=r.dataset.pid;return id===P.id?P:pecas.find(p=>p.id===id)}
 function gravarEd(el){
   const q=pecaDe(el);if(!q)return false;const c=el.dataset.c;q.ov=q.ov||{};
@@ -1354,14 +1373,14 @@ document.addEventListener('click',e=>{if(!e.target.closest||e.target.closest('.e
    dp={h,fa,s,x:e.clientX,y:e.clientY,l:h.offsetLeft,t:h.offsetTop,k:h.dataset.pt};h.classList.add('on');h.setPointerCapture(e.pointerId)});
  document.addEventListener('pointermove',e=>{if(!dp)return;const nx=dp.l+(e.clientX-dp.x)/dp.s,ny=dp.t+(e.clientY-dp.y)/dp.s;dp.h.style.left=nx+'px';dp.h.style.top=ny+'px';
    dp.fa.querySelectorAll(`[data-l="${dp.k}"]`).forEach(el=>{if(el.tagName==='line'){el.setAttribute('x2',nx+13);el.setAttribute('y2',ny+13)}else{el.setAttribute('cx',nx+13);el.setAttribute('cy',ny+13)}})});
- const solta=()=>{if(!dp)return;const d=dp;dp=null;d.h.classList.remove('on');const q=pecaDe(d.h);if(!q)return;LIN[q.artigo]=LIN[q.artigo]||{};LIN[q.artigo][d.k]=[d.h.offsetLeft+13,d.h.offsetTop+13];if(q.pts)delete q.pts[d.k];gravar('linhas',LIN);
+ const solta=()=>{if(!dp)return;const d=dp;dp=null;d.h.classList.remove('on');const q=pecaDe(d.h);if(!q)return;LIN[q.artigo]=linV2(LIN[q.artigo]);LIN[q.artigo][d.k]=[d.h.offsetLeft+13,d.h.offsetTop+13];if(q.pts)delete q.pts[d.k];gravar('linhas',LIN);
    if(q===P)guardarP();else gravar('pecas',pecas)};
  document.addEventListener('pointerup',solta);document.addEventListener('pointercancel',solta);}
 {let dm=null; // arrastar um quadro inteiro (título, estampa, textos e medidas juntos)
  document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('.fichaA .mv');if(!h)return;e.preventDefault();const bx=h.parentElement,fa=h.closest('.fichaA'),s=fa.getBoundingClientRect().width/1123;
    dm={h,bx,fa,s,x:e.clientX,y:e.clientY,l:bx.offsetLeft,t:bx.offsetTop,k:h.dataset.mv};bx.style.outline='2px dashed #e3b000';h.setPointerCapture(e.pointerId)});
  document.addEventListener('pointermove',e=>{if(!dm)return;dm.bx.style.left=Math.max(0,Math.min(1123-dm.bx.offsetWidth,dm.l+(e.clientX-dm.x)/dm.s))+'px';dm.bx.style.top=Math.max(0,Math.min(794-dm.bx.offsetHeight,dm.t+(e.clientY-dm.y)/dm.s))+'px'});
- const solta=()=>{if(!dm)return;const d=dm;dm=null;d.bx.style.outline='';const q=pecaDe(d.h);if(!q)return;LIN[q.artigo]=LIN[q.artigo]||{};LIN[q.artigo][d.k]=[d.bx.offsetLeft,d.bx.offsetTop];gravar('linhas',LIN);
+ const solta=()=>{if(!dm)return;const d=dm;dm=null;d.bx.style.outline='';const q=pecaDe(d.h);if(!q)return;LIN[q.artigo]=linV2(LIN[q.artigo]);LIN[q.artigo][d.k]=[d.bx.offsetLeft,d.bx.offsetTop];gravar('linhas',LIN);
    if($('#t-ficha').classList.contains('on'))$('#ficha').innerHTML=fichaHTML(P);if($('#t-lote').classList.contains('on'))mostrarLote();encaixar()};
  document.addEventListener('pointerup',solta);document.addEventListener('pointercancel',solta);}
 
