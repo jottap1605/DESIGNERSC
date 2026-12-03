@@ -931,6 +931,7 @@ function ler_form(e){
   if(id==='f-co-pos'||id==='f-artigo'){P.co.dx=0}
   if(id==='f-co-pos'||id==='f-artigo')P.co.dist=P.co.pos==='nuca'?A.nuca:A.costas;
   P.barra=$('#f-barra').value;P.barraCor=$('#f-barra-cor').value;P.barraTipo=$('#f-barra-tipo').value;{const lg=$('#f-barra-larg').value;P.barraLarg=lg}
+  if(id==='f-fr-pos'){const mi=String(P.fr.pos).startsWith('mini');if(mi&&P.barra)P.barra='';else if(!mi&&!P.barra)P.barra='sereia'}
   P.carimbo=$('#f-carimbo').value;P.carimboCor=$('#f-carimbo-cor').value;P.carimboTipo=$('#f-carimbo-tipo').value;
   if(P.barra!==estAntes.barra&&INFO[P.barra]){const I=INFO[P.barra];if(I.cor)P.barraCor=I.cor;if(I.tipo)P.barraTipo=I.tipo}
   if(P.carimbo!==estAntes.car&&INFO[P.carimbo]){const I=INFO[P.carimbo];if(I.cor)P.carimboCor=I.cor;if(I.tipo)P.carimboTipo=I.tipo}
@@ -1690,8 +1691,9 @@ const LOC_FR=26,LOC_NOME={gola:'ABERTURA DA GOLA (CARIMBO)',fr:'FRENTE',mini:'FR
 /* CARTELA DE LOCALIZAÇÃO (Canva "FICHA DE LOCALIZAÇÃO - SANTACOSTA", medida em 03/12 nas fotos da cartela em alta).
    Para cada modelo: onde fica cada estampa, relativo à peça. u = do meio da peça até a lateral (1 = lateral, medida a 60% da altura);
    v = do topo da peça (0) até a barra no meio (1). fr = [meio, topo, largura]; mini = [meio, meio, largura]; bar = [canto direito, fundo, largura];
-   nuca = [meio, topo, largura]. Só é usada quando ele toca em "Usar posições da cartela" (nada muda sozinho ao abrir o site). */
-const CART_LOC={"CAMISETA UNISSEX":{"fr":[0,0.237,1.25],"bar":[0.821,0.924,0.101],"nuca":[0,0.074,0.539],"mini":[0.554,0.32,0.099]},"CAMISETA MANGA LONGA":{"fr":[0,0.22,0.782],"bar":[0.484,0.947,0.085],"nuca":[0,0.054,0.508],"mini":[0.306,0.335,0.094]},"BABY LOOK ANTIGA":{"fr":[0,0.248,1.401],"bar":[0.994,0.941,0.122],"nuca":[0,0.07,0.589],"mini":[0.668,0.315,0.121]},"BABY LOOK RETA":{"fr":[0,0.268,1.163],"bar":[0.872,0.888,0.11],"nuca":[0,0.102,0.533],"mini":[0.583,0.399,0.124]},"CROPPED COM MANGA":{"fr":[0,0.382,0.854],"bar":[0.69,0.942,0.076],"mini":[0.469,0.522,0.077]},"CROPPED NADADOR":{"fr":[0,0.403,1.175],"bar":[0.924,0.936,0.108],"mini":[0.591,0.461,0.109]},"CROPPED REGATA RIBANA":{"bar":[0.903,0.938,null]},"REGATA MACHÃO":{"fr":[0,0.238,1.05],"bar":[0.875,0.958,0.112],"nuca":[0,0.073,0.45],"mini":[0.347,0.309,0.146]},"REGATA COM FRISO":{"fr":[0,0.255,0.997],"bar":[0.97,0.957,0.096],"mini":[0.467,0.35,0.097]},"REGATA RIBANA":{"bar":[1.033,0.957,null]},"VESTIDO COM MANGA":{"fr":[0,0.241,1.292],"bar":[0.846,0.896,0.154],"nuca":[0,0.076,0.642],"mini":[0.693,0.297,0.156]},"VESTIDO NADADOR":{"fr":[0,0.263,1.202],"bar":[0.794,0.828,0.129],"mini":[0.652,0.32,0.125]},"VESTIDO ALÇA FIO":{"mini":[0.425,0.245,0.137],"nuca":[0,0.06,null]},"BODY BABY":{"fr":[0,0.178,1.025],"bar":[1.022,0.902,0.129],"nuca":[0,0.067,0.712],"mini":[0.442,0.296,0.151]},"CAMISETA INFANTIL":{"fr":[0,0.236,1.251],"bar":[0.822,0.924,0.102],"nuca":[0,0.076,0.535],"mini":[0.562,0.32,0.102]},"MANGA LONGA INFANTIL":{"fr":[0,0.22,0.785],"bar":[0.485,0.948,0.09],"nuca":[0,0.052,0.51],"mini":[0.306,0.335,0.094]},"VESTIDO INFANTIL COM MANGA":{"fr":[0,0.242,1.296],"bar":[0.847,0.895,0.153],"nuca":[0,0.075,0.642],"mini":[0.692,0.298,0.15]}};
+   nuca = [meio, topo, largura] e car (carimbo interno) = [meio, topo]: o topo deles é medido a partir da costura da gola no meio da peça
+   (primeira linha da peça no meio), não do topo da peça. Camiseta unissex sem frontal (ele prefere a de antes). Só é usada quando ele toca em "Usar posições da cartela" (nada muda sozinho ao abrir o site). */
+const CART_LOC={"CAMISETA UNISSEX":{"bar":[0.821,0.924,0.101],"mini":[0.554,0.32,0.099],"nuca":[0,0.039,0.539],"car":[0,0.032]},"CAMISETA MANGA LONGA":{"fr":[0,0.22,0.782],"bar":[0.484,0.947,0.085],"mini":[0.306,0.335,0.094],"nuca":[0,0.054,0.508]},"BABY LOOK ANTIGA":{"fr":[0,0.248,1.401],"bar":[0.994,0.941,0.122],"mini":[0.668,0.315,0.121],"nuca":[0,0.033,0.589],"car":[0,0.031]},"BABY LOOK RETA":{"fr":[0,0.268,1.163],"bar":[0.872,0.888,0.11],"mini":[0.583,0.399,0.124],"nuca":[0,0.053,0.533],"car":[0,0.068]},"CROPPED COM MANGA":{"fr":[0,0.382,0.854],"bar":[0.69,0.942,0.076],"mini":[0.469,0.522,0.077],"nuca":[0,0.06,0.31],"car":[0,0.058]},"CROPPED NADADOR":{"fr":[0,0.403,1.175],"bar":[0.924,0.936,0.108],"mini":[0.591,0.461,0.109],"nuca":[0,0.032,0.4],"car":[0,0.008]},"CROPPED REGATA RIBANA":{"bar":[0.903,0.938,null]},"REGATA MACHÃO":{"fr":[0,0.238,1.05],"bar":[0.875,0.958,0.112],"mini":[0.347,0.309,0.146],"nuca":[0,0.048,0.45],"car":[0,0.038]},"REGATA COM FRISO":{"fr":[0,0.255,0.997],"bar":[0.97,0.957,0.096],"mini":[0.467,0.35,0.097],"nuca":[0,0.037,0.4],"car":[0,0.033]},"REGATA RIBANA":{"bar":[1.033,0.957,null],"car":[0,0.013]},"VESTIDO COM MANGA":{"fr":[0,0.241,1.292],"bar":[0.846,0.896,0.154],"mini":[0.693,0.297,0.156],"nuca":[0,0.032,0.642],"car":[0,0.03]},"VESTIDO NADADOR":{"fr":[0,0.263,1.202],"bar":[0.794,0.828,0.129],"mini":[0.652,0.32,0.125],"nuca":[0,0.021,0.661],"car":[0,0.012]},"VESTIDO ALÇA FIO":{"mini":[0.425,0.245,0.137],"nuca":[0,0.021,null],"car":[0,0.012]},"BODY BABY":{"fr":[0,0.178,1.025],"bar":[1.022,0.902,0.129],"mini":[0.442,0.296,0.151],"nuca":[0,0.052,0.712]},"CAMISETA INFANTIL":{"fr":[0,0.236,1.251],"bar":[0.822,0.924,0.102],"mini":[0.562,0.32,0.102],"nuca":[0,0.04,0.535],"car":[0,0.032]},"MANGA LONGA INFANTIL":{"fr":[0,0.22,0.785],"bar":[0.485,0.948,0.09],"mini":[0.306,0.335,0.094],"nuca":[0,0.052,0.51]},"VESTIDO INFANTIL COM MANGA":{"fr":[0,0.242,1.296],"bar":[0.847,0.895,0.153],"mini":[0.692,0.298,0.15],"nuca":[0,0.032,0.642],"car":[0,0.029]}};
 function cartelaDoNome(n){n=String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();const t=s=>n.includes(s),fio=/\bFIO\b/.test(n);
   if(t('BODY'))return 'BODY BABY';
   if(t('INFANTIL')){if(t('VESTIDO'))return 'VESTIDO INFANTIL COM MANGA';if(t('MANGA LONGA'))return 'MANGA LONGA INFANTIL';return 'CAMISETA INFANTIL'}
@@ -1709,7 +1711,8 @@ function marcosPeca(im){const W=im.naturalWidth||im.width,H=im.naturalHeight||im
   if(top<0||bot<=top)return null;const yy=Math.round(top+.6*(bot-top));let a=-1,b=-1;for(let i=0;i<W;i++)if(op(i,yy)){if(a<0)a=i;b=i}
   if(a<0)return null;const cx=(a+b)/2,hw=Math.max(1,(b-a)/2),i0=Math.round(cx-hw*.5),i1=Math.round(cx+hw*.5);let barra=bot;
   for(let j=bot;j>top;j--){let ok=false;for(let i=i0;i<=i1;i++)if(op(i,j)){ok=true;break}if(ok){barra=j;break}}
-  return {cx,hw,top,barra}}
+  let gm=top;const g0=Math.round(cx-hw*.04),g1=Math.round(cx+hw*.04);for(let j=top;j<bot;j++){let ok=false;for(let i=g0;i<=g1;i++)if(op(i,j)){ok=true;break}if(ok){gm=j;break}}
+  return {cx,hw,top,barra,gm}}
 /* põe os quadros do "Onde ficam as estampas" (LOC) no lugar da cartela; devolve quantos quadros mudaram */
 function locCartela(nome){const C=CART_LOC[nome];if(!LOC||!C)return 0;const k=LOC.k,A=ART[k];if(!A)return 0;const ref={};
   const semAnt=A.sem,tamAnt=A.tam;A.sem=null;A.tam=null;
@@ -1718,9 +1721,11 @@ function locCartela(nome){const C=CART_LOC[nome];if(!LOC||!C)return 0;const k=LO
     if(LOC.temC)for(const z of posicoes(q,'costas'))ref[z.papel]=z.w}finally{A.sem=semAnt;A.tam=tamAnt}
   const M={};for(const l of['frente','costas']){const im=IMG[`${k}-${l}-peca`];if(im&&(l==='frente'?LOC.temF:LOC.temC))M[l]=marcosPeca(im)}
   let n=0;const por=(nb,l,c,papel)=>{const b=LOC.b[nb],m=M[l];if(!b||!m||!c)return;const H=m.barra-m.top;if(!(H>10))return;
-    b.x=Math.round(m.cx+c[0]*m.hw);b.y=Math.round(m.top+c[1]*H);const w=ref[papel];
-    if(c[2]>0&&w>0){const f=c[2]*m.hw/w;if(f>.2&&f<5){b.w=b.w0*f;b.h=b.h0*f}}n++};
-  por('fr','frente',C.fr,'frente');por('mini','frente',C.mini,'mini');por('bar','frente',C.bar,'barra');por('nuca','costas',C.nuca,'costas');
+    b.x=Math.round(m.cx+c[0]*m.hw);b.y=Math.round((nb==='nuca'||nb==='car'?m.gm:m.top)+c[1]*H);const w=ref[papel];
+    if(c.length>2&&c[2]>0&&w>0){const f=c[2]*m.hw/w;if(f>.2&&f<5){b.w=b.w0*f;b.h=b.h0*f}}n++};
+  por('fr','frente',C.fr,'frente');por('mini','frente',C.mini,'mini');por('bar','frente',C.bar,'barra');por('nuca','costas',C.nuca,'costas');por('car','frente',C.car,'carimbo');
+  /* carimbo interno: se a abertura da gola (máscara) esconde o carimbo inteiro (ex.: cropped), a abertura desce até o fim do carimbo (ele ajusta no quadro azul) */
+  {const c=LOC.b.car,g=LOC.b.gola,m=M.frente,e=LOC.esc;if(C.car&&c&&g&&m){const cb=c.y+c.h*e,gb=g.y+g.h*e;if(gb<=c.y+2){g.x=c.x;g.y=Math.min(g.y,m.gm);g.h=Math.max(.5,(cb-g.y)/e);g.w=Math.max(g.w,c.w*1.4)}}}
   if(n)LOC.cartela=nome;return n}
 const CART_CH=['geoFr','geoCo','miniDx','tam','esc','peito','carCos','carX','golaM'];
 function cartelaAntes(k){const x=ARTX[k]=ARTX[k]||{};if(!x.antesCartela){const a={};for(const c of CART_CH)a[c]=x[c]==null?null:JSON.parse(JSON.stringify(x[c]));x.antesCartela=a}}
