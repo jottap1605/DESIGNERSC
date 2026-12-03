@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Jotta's Aline</title>
-<script>var VERSAO="82";</script>
+<script>var VERSAO="83";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17150f">
 <link rel="apple-touch-icon" href="arquivos/icones/apple-icone-180.png">
@@ -251,7 +251,7 @@ dialog::backdrop{background:#0006}
 .mk-corpo{padding:0 14px 14px}
 .mk-sec{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--mute);margin:14px 0 8px}
 .mk-mini{width:56px;height:64px;object-fit:contain;flex:none;background:#faf8f5;border-radius:8px}.mk-vazio{display:grid;place-items:center;font-size:9px;line-height:1.1;text-align:center;color:var(--mute)}
-#dlg-loc{max-width:min(960px,96vw)}.loc-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}.loc-wrap figure{margin:0;text-align:center;font-size:12px;color:var(--mute)}.loc-wrap canvas{touch-action:none;background:#faf8f5;border-radius:8px;display:block;margin:0 auto;cursor:grab;max-width:100%}
+#dlg-loc{max-width:min(960px,96vw)}#dlg-loc canvas,.loc-wrap{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#dl-rot{touch-action:pan-x;width:100%}.loc-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}.loc-wrap figure{margin:0;text-align:center;font-size:12px;color:var(--mute)}.loc-wrap canvas{touch-action:none;background:#faf8f5;border-radius:8px;display:block;margin:0 auto;cursor:grab;max-width:100%}
 .lin-wrap{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.lin-wrap figure{margin:0;text-align:center;font-size:12px;color:var(--mute)}.lin-wrap canvas{touch-action:none;background:#faf8f5;border-radius:8px;display:block;cursor:ns-resize}
 .mk-fotos{display:flex;gap:10px;flex-wrap:wrap}.mk-fotos figure{margin:0;text-align:center;font-size:12px;color:var(--mute)}
 .mk-fotos img{height:180px;width:auto;max-width:100%;background:#faf8f5;border-radius:8px;display:block}
@@ -655,7 +655,7 @@ let ARTX=(()=>{try{return JSON.parse(localStorage.getItem('al_artx'))||{}}catch(
 const ART0=JSON.parse(JSON.stringify(ART));
 function aplicarArtx(){for(const k in ARTX){const x=ARTX[k];if(x.apagado){delete ART[k];continue}
   const a=ART[k]||(ART[k]={nome:k.toUpperCase(),esc:10,fr:null,co:null,frontal:9,mini:[20,21,22],nuca:2,costas:4,costura:'',novo:1});
-  for(const c of['nome','frontal','nuca','largMax','costura','esc','miniDx','carCos'])if(x[c]!=null&&x[c]!=='')a[c]=x[c];
+  for(const c of['nome','frontal','nuca','largMax','costura','esc','miniDx','carCos','carX','golaM'])if(x[c]!=null&&x[c]!=='')a[c]=x[c];
   if(x.geoFr){a.fr=x.geoFr;delete a.ancoras}if(x.geoCo)a.co=x.geoCo;if(x.geoFr||x.geoCo||a.novo)lugaresDe(a);
   a.tam=x.tam||null;a.sem=x.sem&&x.sem.length?x.sem:null;a.rot=x.rot||null;a.novas=x.novas&&x.novas.length?x.novas:null;
   if(a.novas){a.lugares=a.lugares||{frente:{},costas:{}};for(const v of a.novas)(a.lugares[v.lado]=a.lugares[v.lado]||{})[v.n]=[v.x,v.y]}}
@@ -839,7 +839,7 @@ function posicoes(p,lado){ // onde cada estampa cai, em pixels da foto da peça
       else por(f.est,f.cor,A.fr.cx,A.fr.gola+(+f.dist||0)*A.esc+aj,'topo','frente',1,f.larg,f.vz)}
     const bar=p.barra===undefined?(p.sereia===false?'':'sereia'):p.barra;
     if(bar&&!SEM.includes('bar'))por(bar,p.barraCor||p.sereiaCor||'BRANCO',(A.fr.ladoB||A.fr.lado)-3.5*A.esc,(A.fr.barraB||A.fr.barra)-3.5*A.esc+(+p.barraDy||0)*A.esc,'barra','barra',0,p.barraLarg,p.barraVz);
-    if(p.carimbo&&EST[p.carimbo]&&!SEM.includes('car')){const g=A.fr.gola-A.fr.ombro,costura=A.carCos!=null?A.carCos:A.fr.ombro+g*.35,topo=costura+(CAR.dist===''||CAR.dist==null?2:+CAR.dist)*A.esc;por(p.carimbo,p.carimboCor||'BRANCO',A.fr.cx,topo,'topo','carimbo',0,CAR.larg);const e=out[out.length-1];if(e&&e.papel==='carimbo'){e.clip=A.fr.gola-1*A.esc;e.gola={cx:A.fr.cx,cy:A.fr.ombro+g*.15,rx:Math.max(6*A.esc,Math.min(9*A.esc,(A.fr.lado-A.fr.cx)*.34)),ry:(A.fr.gola-.6*A.esc)-(A.fr.ombro+g*.15)}}}
+    if(p.carimbo&&EST[p.carimbo]&&!SEM.includes('car')){const g=A.fr.gola-A.fr.ombro,costura=A.carCos!=null?A.carCos:A.fr.ombro+g*.35,topo=costura+(CAR.dist===''||CAR.dist==null?2:+CAR.dist)*A.esc;por(p.carimbo,p.carimboCor||'BRANCO',A.carX!=null?A.carX:A.fr.cx,topo,'topo','carimbo',0,CAR.larg);const e=out[out.length-1];if(e&&e.papel==='carimbo'&&!(ARTX[p.artigo]&&ARTX[p.artigo].dif)){e.clip=A.fr.gola-1*A.esc;e.gola=A.golaM?{...A.golaM}:golaPadrao(A)}}
   }else{const f=p.co;if(f.est&&!SEM.includes('nuca'))por(f.est,f.cor,A.co.cx,A.co.gola+(+f.dist||0)*A.esc,'topo','costas',1,f.larg,f.vz)}
   (p.extras||[]).forEach((x,i)=>{if(x.lado!==lado||!x.est)return;
     const nv=(A.novas||[]).find(v=>v.n===x.onde&&v.lado===lado);if(nv){por(x.est,x.cor,nv.x+(+x.dx||0)*A.esc,nv.y+(+x.dy||0)*A.esc,'centro','extra'+i,0,x.larg||nv.w,x.vz);const e=out[out.length-1];if(e&&e.papel==='extra'+i){const tw=(+String(x.larg||'').replace(',','.')||nv.w)*A.esc*(+x.vz||1),f=tw/e.w;if(f>0&&isFinite(f)){const w=e.w*f,h=e.h*f;e.x+=(e.w-w)/2;e.y+=(e.h-h)/2;e.w=w;e.h=h}if(nv.rot)e.rot=nv.rot}return}
@@ -1685,7 +1685,9 @@ let LOC=null;
 /* "Onde ficam as estampas" (03/12): cada quadro tem o seu tamanho (puxe o quadradinho do canto), dá para tirar/pôr
    cada estampa no artigo e criar posições novas; a grade (1 cm) começa no meio e no topo da peça; a escala vem da
    largura da peça em cm. Vale para todos os artigos. */
-const LOC_FR=26,LOC_NOME={fr:'FRENTE',mini:'FRENTE · MINI',car:'CARIMBO',bar:'BARRA',nuca:'COSTAS'},LOC_GRUPO={fr:'fr',mini:'fr',car:'car',bar:'bar',nuca:'nuca'};
+const LOC_FR=26,LOC_NOME={gola:'ABERTURA DA GOLA (CARIMBO)',fr:'FRENTE',mini:'FRENTE · MINI',car:'CARIMBO',bar:'BARRA',nuca:'COSTAS'},LOC_GRUPO={fr:'fr',mini:'fr',car:'car',bar:'bar',nuca:'nuca'};
+/* abertura da gola: o carimbo interno só aparece dentro dela (máscara). Ele pode ajustar em "Onde ficam as estampas". */
+function golaPadrao(A){const g=A.fr.gola-A.fr.ombro;return {cx:A.fr.cx,cy:A.fr.ombro+g*.15,rx:Math.max(6*A.esc,Math.min(9*A.esc,(A.fr.lado-A.fr.cx)*.34)),ry:(A.fr.gola-.6*A.esc)-(A.fr.ombro+g*.15)}}
 function locIni(k){const A=ART[k];if(!A)return null;const temF=!!(A.fr&&IMG[`${k}-frente-peca`]),temC=!!(A.co&&IMG[`${k}-costas-peca`]);if(!temF&&!temC)return null;
   const e=A.esc,aj=(A.ajY||0)*e,T=A.tam||{},S={k,esc:e,b:{},sem:new Set(A.sem||[]),rot:{...(A.rot||{})},topo:{},meio:{},largPx:0,sel:null,temF,temC};
   const semAnt=A.sem,tamAnt=A.tam;A.sem=null;A.tam=null;
@@ -1693,19 +1695,21 @@ function locIni(k){const A=ART[k];if(!A)return null;const temF=!!(A.fr&&IMG[`${k
     if(temF){S.b.fr={l:'frente',x:A.fr.cx,y:A.fr.gola+A.frontal*e+aj,w:LOC_FR,h:12,a:'topo'};
       S.b.mini={l:'frente',x:A.fr.cx+(A.miniDx!=null?A.miniDx:miniLado(A)*e),y:A.fr.ombro+A.mini[0]*e+aj,w:8,h:8,a:'centro'};
       const fe=posicoes(q,'frente'),c=fe.find(z=>z.papel==='carimbo'),b=fe.find(z=>z.papel==='barra');
-      if(c)S.b.car={l:'frente',x:c.x+c.w/2,y:c.y,w:c.w/e,h:c.h/e,a:'topo',so:'y'};
+      if(c)S.b.car={l:'frente',x:c.x+c.w/2,y:c.y,w:c.w/e,h:c.h/e,a:'topo'};
       if(b)S.b.bar={l:'frente',x:b.x+b.w,y:b.y+b.h,w:Math.max(2,b.w/e),h:Math.max(2,b.h/e),a:'barra'}}
+    if(temF&&!(ARTX[k]&&ARTX[k].dif)){const G=A.golaM||golaPadrao(A);S.b.gola={l:'frente',x:G.cx,y:G.cy,w:2*G.rx/e,h:Math.max(.5,G.ry/e),a:'topo',livre:1,mascara:1}}
     if(temC){const z=posicoes(q,'costas').find(z=>z.papel==='costas');S.b.nuca={l:'costas',x:z?z.x+z.w/2:A.co.cx,y:z?z.y:A.co.gola+A.nuca*e,w:z?z.w/e:8,h:z?z.h/e:2,a:'topo'}}
   }finally{A.sem=semAnt;A.tam=tamAnt}
   for(const n in S.b){const b=S.b[n],f=T[n]||1;b.w0=b.w;b.h0=b.h;b.w*=f;b.h*=f}
-  (A.novas||[]).forEach((v,i)=>{if(v.lado==='frente'?temF:temC){S.b['n'+i]={l:v.lado,x:v.x,y:v.y,w:+v.w||8,h:+v.h||8,a:'centro',nome:v.n,livre:1};if(v.rot)S.rot['n'+i]=v.rot}});
+  if(S.b.gola){const g=S.b.gola;delete S.b.gola;S.b={gola:g,...S.b}} /* a gola fica por baixo: tocar no carimbo pega o carimbo */
+  (A.novas||[]).forEach((v,i)=>{if(v.lado==='frente'?temF:temC){S.b['n'+i]={l:v.lado,x:v.x,y:v.y,w:+v.w||8,h:+v.h||8,a:'centro',nome:v.n,livre:1,dentro:v.dentro?1:0};if(v.rot)S.rot['n'+i]=v.rot}});
   for(const l of['frente','costas']){const im=IMG[`${k}-${l}-peca`];if(im&&(l==='frente'?temF:temC)){const c=contorno(im);S.topo[l]=c.y0;S.meio[l]=c.cx;if(!S.largPx)S.largPx=c.x1-c.x0}}
   return S}
 const locVe=n=>!!LOC.b[n]&&(/^n\d/.test(n)||!LOC.sem.has(LOC_GRUPO[n]));
-const locNome=n=>LOC_NOME[n]||LOC.b[n].nome;
+const locNome=n=>LOC_NOME[n]||(LOC.b[n].nome+(LOC.b[n].dentro?' (DENTRO)':''));
 function locRet(b){const e=LOC.esc,w=b.w*e,h=b.h*e;return b.a==='centro'?[b.x-w/2,b.y-h/2,w,h]:b.a==='barra'?[b.x-w,b.y-h,w,h]:[b.x-w/2,b.y,w,h]}
 function locCanto(b){const[rx,ry,rw,rh]=locRet(b);return b.a==='barra'?[rx,ry]:[rx+rw,ry+rh]}
-function locDesenhar(){if(!LOC)return;const k=LOC.k,wrap=$('#dlg-loc .loc-wrap'),duas=LOC.temF&&LOC.temC;
+function locDesenhar(semPainel){if(!LOC)return;const k=LOC.k,wrap=$('#dlg-loc .loc-wrap'),duas=LOC.temF&&LOC.temC;
   for(const l of['frente','costas']){const c=$('#dl-'+l),im=IMG[`${k}-${l}-peca`],cab=IMG[`${k}-${l}-cabide`],tem=l==='frente'?LOC.temF:LOC.temC;$('#dl-f'+(l==='frente'?'fr':'co')).hidden=!tem;if(!tem||!im)continue;
     const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,ww=(wrap.clientWidth||320)-4,larg=Math.min(duas&&ww>=530?(ww-10)/2:ww,460*W/H,460),esc=larg/W,dpr=devicePixelRatio||1;
     c.style.width=larg+'px';c.style.height=Math.round(H*esc)+'px';c.width=Math.round(larg*dpr);c.height=Math.round(H*esc*dpr);c._esc=esc;c._l=l;
@@ -1717,22 +1721,23 @@ function locDesenhar(){if(!LOC)return;const k=LOC.k,wrap=$('#dlg-loc .loc-wrap')
     x.strokeStyle='rgba(31,111,209,.7)';x.setLineDash([6/esc,4/esc]);x.lineWidth=1.5/esc;x.beginPath();x.moveTo(ox,0);x.lineTo(ox,H);x.stroke();x.setLineDash([]);
     const fs=11/esc;x.font=`700 ${fs}px Jost,sans-serif`;
     for(const n of Object.keys(LOC.b)){const b=LOC.b[n];if(b.l!==l||!locVe(n))continue;const[rx,ry,rw,rh]=locRet(b),sel=LOC.sel===n,r=(LOC.rot[n]||0)*Math.PI/180;
+      if(b.mascara){x.save();x.setLineDash([6/esc,4/esc]);x.strokeStyle='#1f6fd1';x.lineWidth=(sel?3:2)/esc;x.fillStyle='rgba(31,111,209,.12)';x.beginPath();x.ellipse(b.x,b.y,rw/2,Math.max(1,rh),0,0,Math.PI);x.closePath();x.fill();x.stroke();x.restore();x.fillStyle='#1f6fd1';const t=locNome(n),tw=x.measureText(t).width;x.fillText(t,Math.max(0,Math.min(W-tw,rx)),ry-fs*.35);const[hx,hy]=locCanto(b),s=14/esc;x.fillRect(hx-s/2,hy-s/2,s,s);continue}
       x.save();x.translate(rx+rw/2,ry+rh/2);x.rotate(r);x.fillStyle=sel?'rgba(214,31,31,.28)':'rgba(214,31,31,.16)';x.fillRect(-rw/2,-rh/2,rw,rh);x.strokeStyle='#d61f1f';x.lineWidth=(sel?3:2)/esc;x.strokeRect(-rw/2,-rh/2,rw,rh);x.restore();
       x.fillStyle='#d61f1f';const t=locNome(n),tw=x.measureText(t).width;x.fillText(t,Math.max(0,Math.min(W-tw,rx)),ry>fs*1.4?ry-fs*.35:ry+rh+fs*1.1);
       const[hx,hy]=locCanto(b),s=16/esc;x.fillRect(hx-s/2,hy-s/2,s,s)}}
-  locPainel()}
+  if(!semPainel)locPainel()}
 function locPainel(){if(!LOC)return;const A=ART[LOC.k],ch=[];const f1=v=>String(Math.round(v*10)/10).replace('.',',');
   if(LOC.temF)ch.push(['fr','FRENTE'],['bar','BARRA'],['car','CARIMBO']);if(LOC.temC)ch.push(['nuca','COSTAS']);
   const sel=LOC.sel&&locVe(LOC.sel)?LOC.sel:null,b=sel&&LOC.b[sel];
   $('#dl-painel').innerHTML=`<div class="mk-sec" style="margin-top:4px">ESTAMPAS DESTE ARTIGO <span style="font-weight:400">(toque para tirar ou pôr)</span></div>
-    <div class="botoes">${ch.map(([g,t])=>`<button type="button" class="btn${LOC.sem.has(g)?' claro':''}" data-lsem="${g}">${LOC.sem.has(g)?'+ ':'✓ '}${t}</button>`).join('')}${Object.keys(LOC.b).filter(n=>/^n\d/.test(n)).map(n=>`<button type="button" class="btn" data-lsel="${n}">✓ ${esc(LOC.b[n].nome)}</button><button type="button" class="btn perigo" data-ltira="${n}" title="Excluir ${esc(LOC.b[n].nome)}">✕</button>`).join('')}</div>
-    <div class="procura" style="margin-top:10px"><label>Nova posição<input type="text" id="dl-novo-nome" placeholder="EX.: BUNDA, ETIQUETA, MANGA"></label><label>Lado<select id="dl-novo-lado">${LOC.temF?'<option value="frente">Frente</option>':''}${LOC.temC?'<option value="costas">Costas</option>':''}</select></label></div>
+    <div class="botoes">${ch.map(([g,t])=>`<button type="button" class="btn${LOC.sem.has(g)?' claro':''}" data-lsem="${g}">${LOC.sem.has(g)?'+ ':'✓ '}${t}</button>`).join('')}${Object.keys(LOC.b).filter(n=>/^n\d/.test(n)).map(n=>`<button type="button" class="btn" data-lsel="${n}">✓ ${esc(locNome(n))}</button><button type="button" class="btn perigo" data-ltira="${n}" title="Excluir ${esc(LOC.b[n].nome)}">✕</button>`).join('')}</div>
+    <div class="procura" style="margin-top:10px"><label>Nova posição<input type="text" id="dl-novo-nome" placeholder="EX.: BUNDA, ETIQUETA, MANGA"></label><label>Lado<select id="dl-novo-lado">${LOC.temF?'<option value="frente">Frente</option>':''}${LOC.temC?'<option value="costas">Costas</option>':''}${LOC.temF?'<option value="dentro">Dentro</option>':''}</select></label></div>
     <div class="botoes" style="margin-top:8px"><button type="button" class="btn claro" id="dl-novo">+ Adicionar posição</button></div>
     <div class="procura" style="margin-top:12px"><label>Largura da peça na foto (cm)<input type="text" inputmode="decimal" id="dl-larg" value="${LOC.largPx?f1(LOC.largPx/LOC.esc):''}"></label>
-      ${b?`<label>Girar ${esc(locNome(sel))} (${LOC.rot[sel]||0}°)<input type="range" id="dl-rot" min="-180" max="180" step="5" value="${LOC.rot[sel]||0}"></label>`:'<span class="aviso">Toque num quadro para girar.</span>'}</div>
+      ${b?`<label><span>Girar ${esc(locNome(sel))} (<b id="dl-rot-v" style="font-weight:inherit">${LOC.rot[sel]||0}</b>°)</span><input type="range" id="dl-rot" min="-180" max="180" step="5" value="${LOC.rot[sel]||0}"></label>`:'<span class="aviso">Toque num quadro para girar.</span>'}</div>
     ${b?`<p class="aviso" style="margin:6px 0 0">${esc(locNome(sel))}: ${f1(b.w)} × ${f1(b.h)} cm no desenho.</p>`:''}`}
 function abrirLoc(k){if(typeof k!=='string')k=P&&P.artigo;if(!k||!ART[k]){toast('Escolha um artigo primeiro');return}LOC=locIni(k);if(!LOC){toast('Este artigo ainda não tem foto do mockup');return}
-  $('#dl-tit').textContent='Onde ficam as estampas · '+(ART[k].nome||'');$('#dlg-loc').showModal();requestAnimationFrame(locDesenhar)}
+  $('#dl-tit').textContent='Onde ficam as estampas · '+(ART[k].nome||'');$('#dlg-loc').showModal();requestAnimationFrame(()=>locDesenhar())}
 $('#b-loc').onclick=()=>abrirLoc();
 $('#mk-lista').addEventListener('click',e=>{const b=e.target.closest('[data-loc]');if(b)abrirLoc(b.dataset.loc)}); /* também dentro de cada mockup, em Biblioteca → Mockups */
 addEventListener('resize',()=>{if($('#dlg-loc').open)locDesenhar()});
@@ -1740,13 +1745,13 @@ $('#dlg-loc').addEventListener('click',e=>{if(!LOC)return;const t=e.target.close
   if(t.dataset.lsem){const g=t.dataset.lsem;if(LOC.sem.has(g))LOC.sem.delete(g);else LOC.sem.add(g)}
   else if(t.dataset.lsel)LOC.sel=t.dataset.lsel;
   else if(t.dataset.ltira){delete LOC.b[t.dataset.ltira];delete LOC.rot[t.dataset.ltira];LOC.sel=null}
-  else{const nome=$('#dl-novo-nome').value.trim().toUpperCase(),l=$('#dl-novo-lado').value;if(!nome){$('#dl-novo-nome').focus();return}
+  else{const nome=$('#dl-novo-nome').value.trim().toUpperCase(),dentro=$('#dl-novo-lado').value==='dentro',l=dentro?'frente':$('#dl-novo-lado').value;if(!nome){$('#dl-novo-nome').focus();return}
     const im=IMG[`${LOC.k}-${l}-peca`],H=im?(im.naturalHeight||im.height):900;let i=0;while(LOC.b['n'+i])i++;
-    LOC.b['n'+i]={l,x:LOC.meio[l]!=null?LOC.meio[l]:300,y:Math.round((LOC.topo[l]||0)+(H-(LOC.topo[l]||0))*.45),w:8,h:8,a:'centro',nome,livre:1};LOC.sel='n'+i}
+    LOC.b['n'+i]={l,x:LOC.meio[l]!=null?LOC.meio[l]:300,y:Math.round((LOC.topo[l]||0)+(H-(LOC.topo[l]||0))*.45),w:8,h:8,a:'centro',nome,livre:1,dentro:dentro?1:0};LOC.sel='n'+i}
   locDesenhar()});
 $('#dlg-loc').addEventListener('input',e=>{if(!LOC)return;
   if(e.target.id==='dl-larg'){const v=parseFloat(String(e.target.value).replace(',','.'));if(v>5&&v<400&&LOC.largPx){LOC.esc=LOC.largPx/v;locDesenhar();const i=$('#dl-larg');i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
-  if(e.target.id==='dl-rot'&&LOC.sel){LOC.rot[LOC.sel]=+e.target.value;locDesenhar()}});
+  if(e.target.id==='dl-rot'&&LOC.sel){LOC.rot[LOC.sel]=+e.target.value;const v=$('#dl-rot-v');if(v)v.textContent=e.target.value;locDesenhar(true)}});
 {let ar=null;const pos=(c,e)=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/c._esc,(e.clientY-r.top)/c._esc]};
   const ini=e=>{const c=e.target;if(!c._l||!LOC)return;const[px,py]=pos(c,e),tol=10/c._esc;let hit=null;const ns=Object.keys(LOC.b).filter(n=>LOC.b[n].l===c._l&&locVe(n)).reverse();
     for(const n of ns){const b=LOC.b[n],[hx,hy]=locCanto(b);if(Math.abs(px-hx)<tol*1.8&&Math.abs(py-hy)<tol*1.8){hit={n,tam:1,w0:b.w,h0:b.h,px,py};break}}
@@ -1756,7 +1761,7 @@ $('#dlg-loc').addEventListener('input',e=>{if(!LOC)return;
     if(ar.tam){const dx=(px-ar.px)/LOC.esc,dy=(py-ar.py)/LOC.esc,k2=b.a==='barra'?-1:b.a==='centro'?2:2;
       const nw=Math.max(.5,ar.w0+k2*dx);b.w=nw;b.h=b.livre?Math.max(.5,ar.h0+(b.a==='centro'?2:1)*dy):ar.h0*nw/ar.w0}
     else{const ox=b.x,nx=Math.round(Math.max(0,Math.min(W,ar.x0+px-ar.px))),ny=Math.round(Math.max(0,Math.min(H,ar.y0+py-ar.py)));if(b.so!=='y')b.x=nx;b.y=ny;
-      if(ar.n==='fr'&&LOC.b.car){LOC.b.car.x+=b.x-ox}} /* o carimbo fica sempre no meio, junto com a frente */
+      } /* cada quadro anda sozinho (o carimbo não segue mais a frente) */
     locDesenhar()};
   const fim=()=>{ar=null};
   for(const l of['frente','costas']){const c=$('#dl-'+l);c.addEventListener('pointerdown',ini);c.addEventListener('pointermove',mov);c.addEventListener('pointerup',fim);c.addEventListener('pointercancel',fim)}}
@@ -1764,14 +1769,15 @@ $('#dlg-loc').addEventListener('close',()=>{const S=LOC;LOC=null;if(!S||$('#dlg-
   const x=ARTX[k]=ARTX[k]||{};if(!x.nome)x.nome=A.nome;const e=S.esc,aj=(A.ajY||0)*e,B=S.b;x.esc=e;
   if(A.fr&&S.temF){const f={...A.fr};if(B.fr){f.cx=B.fr.x;f.gola=Math.round(B.fr.y-A.frontal*e-aj)}
     if(B.mini){f.ombro=Math.round(B.mini.y-A.mini[0]*e-aj);x.miniDx=Math.round(Math.abs(B.mini.x-f.cx))}
-    if(B.car)x.carCos=Math.round(B.car.y-(CAR.dist===''||CAR.dist==null?2:+CAR.dist)*e);
+    if(B.car){x.carCos=Math.round(B.car.y-(CAR.dist===''||CAR.dist==null?2:+CAR.dist)*e);x.carX=Math.round(B.car.x)}
     if(B.bar){f.ladoB=Math.round(B.bar.x+3.5*e);f.barra=Math.round(B.bar.y+3.5*e);delete f.barraB}
     x.geoFr=f}
+  if(B.gola)x.golaM={cx:Math.round(B.gola.x),cy:Math.round(B.gola.y),rx:Math.round(B.gola.w*e/2),ry:Math.round(B.gola.h*e)};
   if(S.largPx)x.peito=Math.round(S.largPx/e*2)/2;
   if(B.nuca)x.geoCo={...A.co,cx:B.nuca.x,gola:Math.round(B.nuca.y-A.nuca*e)};
   x.tam={};for(const n of['fr','mini','car','bar','nuca'])if(B[n]&&B[n].w0){const t=B[n].w/B[n].w0;if(Math.abs(t-1)>.01)x.tam[n]=Math.round(t*1000)/1000}
   x.sem=[...S.sem];x.rot={};for(const n of['fr','mini','car','bar','nuca'])if(S.rot[n])x.rot[n]=S.rot[n];
-  x.novas=Object.keys(B).filter(n=>/^n\d/.test(n)).map(n=>({n:B[n].nome,lado:B[n].l,x:Math.round(B[n].x),y:Math.round(B[n].y),w:Math.round(B[n].w*10)/10,h:Math.round(B[n].h*10)/10,rot:S.rot[n]||0}));
+  x.novas=Object.keys(B).filter(n=>/^n\d/.test(n)).map(n=>({n:B[n].nome,lado:B[n].l,x:Math.round(B[n].x),y:Math.round(B[n].y),w:Math.round(B[n].w*10)/10,h:Math.round(B[n].h*10)/10,rot:S.rot[n]||0,dentro:B[n].dentro?1:0}));
   x.geoV2=1;x.geoV3=1;x.locV=1;x.leitura=2;if(!salvarArtx())return;aplicarArtx();for(const k2 in miniCache)delete miniCache[k2];vistaCache.clear();atualizarTudo();if($('#t-mockups').classList.contains('on'))try{listarMockups()}catch(e){}toast('Guardado: vale para todas as peças deste artigo')});
 const ehSemManga=n=>{n=String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();return /regata|nadador|alca|\bfio\b|ribana|friso|machao|cavad/.test(n)&&!/manga/.test(n)};
 function medirPNG(c,peitoCm,semManga){ // acha gola, ombro, lados e barra numa foto de peça com fundo transparente
@@ -2044,7 +2050,7 @@ function tilesEst(){const t=(k,nome,est,sub)=>`<button type="button" class="tile
   if(A.co&&!SEM.includes('nuca'))h+=t('co','Costas',P.co.est,P.co.est?nomeEst(P.co.est):'sem estampa');
   if(!SEM.includes('car'))h+=t('car','Carimbo',P.carimbo,P.carimbo?nomeEst(P.carimbo):'sem carimbo');
   (P.extras||[]).forEach((x,i)=>h+=t('x'+i,(A.novas||[]).some(v=>v.n===x.onde)?esc(x.onde):'Mais '+(i+1),x.est,(x.onde||'').toUpperCase()));
-  (A.novas||[]).forEach((v,i)=>{if(!(P.extras||[]).some(x=>x.onde===v.n&&x.lado===v.lado))h+=`<button type="button" class="tile" data-npos="${i}"><span class="ti"><small>+</small></span><b>${esc(v.n)}</b><small>escolher estampa</small></button>`});
+  (A.novas||[]).forEach((v,i)=>{if(!(P.extras||[]).some(x=>x.onde===v.n&&x.lado===v.lado))h+=`<button type="button" class="tile" data-npos="${i}"><span class="ti"><small>+</small></span><b>${esc(v.n)}${v.dentro?' · DENTRO':''}</b><small>escolher estampa</small></button>`});
   h+=`<button type="button" class="tile mais" data-extra="${A.fr?'frente':'costas'}" title="Mais uma estampa">+<small style="font-size:10px">mais estampa</small></button>`;
   $('#tiles').innerHTML=h;if(!h.includes(`data-tile="${painelSel}"`)){const m=h.match(/data-tile="([^"]+)"/);if(m){painelSel=m[1];setTimeout(mostrarPainel)}}}
 function mostrarPainel(){const p=painelSel[0]==='x'?'x':painelSel;$$('#b-est .pest').forEach(d=>d.classList.toggle('on',d.dataset.p===p));
