@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Jotta's Aline</title>
-<script>var VERSAO="83";</script>
+<script>var VERSAO="84";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17150f">
 <link rel="apple-touch-icon" href="arquivos/icones/apple-icone-180.png">
@@ -100,7 +100,7 @@ textarea{min-height:90px;resize:vertical}
 .cor i{width:32px;height:32px;border-radius:50%;border:1px solid #0002;flex:none}
 .cor.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .botoes{display:flex;flex-wrap:wrap;gap:8px}
-.mk-linha{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,200px) auto;gap:10px;align-items:end;margin-bottom:10px}.mk-linha .botoes{margin:0}@media(max-width:899px){.mk-linha{grid-template-columns:minmax(0,1fr) minmax(130px,190px)}.mk-linha .botoes{grid-column:1/-1}}@media(max-width:560px){.mk-linha{grid-template-columns:minmax(0,1fr)}}
+.mk-linha{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,200px) auto;gap:10px;align-items:end;margin-bottom:10px}.mk-linha .botoes{margin:0;flex-wrap:wrap}@media(max-width:899px){.mk-linha{grid-template-columns:minmax(0,1fr) minmax(130px,190px)}.mk-linha .botoes{grid-column:1/-1}}@media(max-width:560px){.mk-linha{grid-template-columns:minmax(0,1fr)}}
 .md-loc{display:block;margin-top:8px}
 .procura{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,220px);gap:10px;align-items:end}@media(max-width:560px){.procura{grid-template-columns:minmax(0,1fr)}}
 /* fileiras de botões (menu, abas e ações): sempre numa linha só, alinhadas; o que não cabe desliza para o lado */
@@ -436,7 +436,7 @@ dialog::backdrop{background:#0006}
   <div class="padrao naoimprime" id="mk-padrao"><b>Medidas padrão de localização</b> (da Ficha de Localização Santacosta). O que você mudar dentro de um artigo vale para as próximas peças. A sereia da barra é sempre: 3,5CM DA COSTURA LATERAL, 3,5CM DA COSTURA DA BARRA, ESTAMPADA DO ESQUERDO DE QUEM VESTE.</div>
   <div class="bloco" style="margin-bottom:12px">
     <div class="mk-linha"><label>Procurar artigo<input type="search" id="mk-busca" placeholder="EX.: CROPPED, REGATA, INFANTIL"></label><label>Ordenar<select id="mk-ord"><option value="az">Nome (A–Z)</option><option value="za">Nome (Z–A)</option><option value="novo">Mais recentes</option><option value="velho">Mais antigos</option></select></label>
-    <div class="botoes"><button class="btn" id="mk-aba-n" data-mkaba="n">Mockups</button><button class="btn claro" id="mk-aba-d" data-mkaba="d">Produtos diferenciados</button><button class="btn" id="mk-novo">+ Novo mockup</button></div></div>
+    <div class="botoes"><button class="btn" id="mk-aba-n" data-mkaba="n">Mockups</button><button class="btn claro" id="mk-aba-d" data-mkaba="d">Produtos diferenciados</button><button class="btn" id="mk-novo">+ Novo mockup</button><button class="btn claro" id="mk-cartela">Cartela em todos</button></div></div>
     <p class="aviso" id="mk-aviso-d" hidden style="margin-bottom:0">Produtos diferenciados não seguem as Medidas padrão nem as notas de costura dos outros mockups: cada um tem só o que você escrever nele.</p>
     <p class="aviso" id="mk-aviso-n" style="margin-bottom:0">Foto da peça com a frente à esquerda e as costas à direita, lado a lado. Tire o cabide, se der. Toque num artigo para abrir: fotos, notas de costura e medidas.</p>
   </div>
@@ -1687,6 +1687,45 @@ let LOC=null;
    largura da peça em cm. Vale para todos os artigos. */
 const LOC_FR=26,LOC_NOME={gola:'ABERTURA DA GOLA (CARIMBO)',fr:'FRENTE',mini:'FRENTE · MINI',car:'CARIMBO',bar:'BARRA',nuca:'COSTAS'},LOC_GRUPO={fr:'fr',mini:'fr',car:'car',bar:'bar',nuca:'nuca'};
 /* abertura da gola: o carimbo interno só aparece dentro dela (máscara). Ele pode ajustar em "Onde ficam as estampas". */
+/* CARTELA DE LOCALIZAÇÃO (Canva "FICHA DE LOCALIZAÇÃO - SANTACOSTA", medida em 03/12 nas fotos da cartela em alta).
+   Para cada modelo: onde fica cada estampa, relativo à peça. u = do meio da peça até a lateral (1 = lateral, medida a 60% da altura);
+   v = do topo da peça (0) até a barra no meio (1). fr = [meio, topo, largura]; mini = [meio, meio, largura]; bar = [canto direito, fundo, largura];
+   nuca = [meio, topo, largura]. Só é usada quando ele toca em "Usar posições da cartela" (nada muda sozinho ao abrir o site). */
+const CART_LOC={"CAMISETA UNISSEX":{"fr":[0,0.237,1.25],"bar":[0.821,0.924,0.101],"nuca":[0,0.074,0.539],"mini":[0.554,0.32,0.099]},"CAMISETA MANGA LONGA":{"fr":[0,0.22,0.782],"bar":[0.484,0.947,0.085],"nuca":[0,0.054,0.508],"mini":[0.306,0.335,0.094]},"BABY LOOK ANTIGA":{"fr":[0,0.248,1.401],"bar":[0.994,0.941,0.122],"nuca":[0,0.07,0.589],"mini":[0.668,0.315,0.121]},"BABY LOOK RETA":{"fr":[0,0.268,1.163],"bar":[0.872,0.888,0.11],"nuca":[0,0.102,0.533],"mini":[0.583,0.399,0.124]},"CROPPED COM MANGA":{"fr":[0,0.382,0.854],"bar":[0.69,0.942,0.076],"mini":[0.469,0.522,0.077]},"CROPPED NADADOR":{"fr":[0,0.403,1.175],"bar":[0.924,0.936,0.108],"mini":[0.591,0.461,0.109]},"CROPPED REGATA RIBANA":{"bar":[0.903,0.938,null]},"REGATA MACHÃO":{"fr":[0,0.238,1.05],"bar":[0.875,0.958,0.112],"nuca":[0,0.073,0.45],"mini":[0.347,0.309,0.146]},"REGATA COM FRISO":{"fr":[0,0.255,0.997],"bar":[0.97,0.957,0.096],"mini":[0.467,0.35,0.097]},"REGATA RIBANA":{"bar":[1.033,0.957,null]},"VESTIDO COM MANGA":{"fr":[0,0.241,1.292],"bar":[0.846,0.896,0.154],"nuca":[0,0.076,0.642],"mini":[0.693,0.297,0.156]},"VESTIDO NADADOR":{"fr":[0,0.263,1.202],"bar":[0.794,0.828,0.129],"mini":[0.652,0.32,0.125]},"VESTIDO ALÇA FIO":{"mini":[0.425,0.245,0.137],"nuca":[0,0.06,null]},"BODY BABY":{"fr":[0,0.178,1.025],"bar":[1.022,0.902,0.129],"nuca":[0,0.067,0.712],"mini":[0.442,0.296,0.151]},"CAMISETA INFANTIL":{"fr":[0,0.236,1.251],"bar":[0.822,0.924,0.102],"nuca":[0,0.076,0.535],"mini":[0.562,0.32,0.102]},"MANGA LONGA INFANTIL":{"fr":[0,0.22,0.785],"bar":[0.485,0.948,0.09],"nuca":[0,0.052,0.51],"mini":[0.306,0.335,0.094]},"VESTIDO INFANTIL COM MANGA":{"fr":[0,0.242,1.296],"bar":[0.847,0.895,0.153],"nuca":[0,0.075,0.642],"mini":[0.692,0.298,0.15]}};
+function cartelaDoNome(n){n=String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();const t=s=>n.includes(s),fio=/\bFIO\b/.test(n);
+  if(t('BODY'))return 'BODY BABY';
+  if(t('INFANTIL')){if(t('VESTIDO'))return 'VESTIDO INFANTIL COM MANGA';if(t('MANGA LONGA'))return 'MANGA LONGA INFANTIL';return 'CAMISETA INFANTIL'}
+  if(t('BABY'))return t('RETA')?'BABY LOOK RETA':'BABY LOOK ANTIGA';
+  if(t('VESTIDO')){if(t('ALCA')||fio)return 'VESTIDO ALÇA FIO';if(t('NADADOR')||t('REGATA'))return 'VESTIDO NADADOR';return 'VESTIDO COM MANGA'}
+  if(t('CROPPED')){if(t('RIBANA'))return 'CROPPED REGATA RIBANA';if(t('NADADOR')||t('REGATA')||fio)return 'CROPPED NADADOR';return 'CROPPED COM MANGA'}
+  if(t('REGATA')){if(t('RIBANA'))return 'REGATA RIBANA';if(t('FRISO'))return 'REGATA COM FRISO';if(t('MACHAO'))return 'REGATA MACHÃO';return ''}
+  if(t('LYCRA')||t('OVERSIZED')||t('SLIM'))return '';
+  if(t('MANGA LONGA'))return 'CAMISETA MANGA LONGA';
+  if(t('UNISSEX'))return 'CAMISETA UNISSEX';return ''}
+function marcosPeca(im){const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;if(!W||!H)return null;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0);
+  const d=x.getImageData(0,0,W,H).data,op=(i,j)=>d[(j*W+i)*4+3]>128;let top=-1,bot=-1;
+  for(let j=0;j<H&&top<0;j++)for(let i=0;i<W;i++)if(op(i,j)){top=j;break}
+  for(let j=H-1;j>=0&&bot<0;j--)for(let i=0;i<W;i++)if(op(i,j)){bot=j;break}
+  if(top<0||bot<=top)return null;const yy=Math.round(top+.6*(bot-top));let a=-1,b=-1;for(let i=0;i<W;i++)if(op(i,yy)){if(a<0)a=i;b=i}
+  if(a<0)return null;const cx=(a+b)/2,hw=Math.max(1,(b-a)/2),i0=Math.round(cx-hw*.5),i1=Math.round(cx+hw*.5);let barra=bot;
+  for(let j=bot;j>top;j--){let ok=false;for(let i=i0;i<=i1;i++)if(op(i,j)){ok=true;break}if(ok){barra=j;break}}
+  return {cx,hw,top,barra}}
+/* põe os quadros do "Onde ficam as estampas" (LOC) no lugar da cartela; devolve quantos quadros mudaram */
+function locCartela(nome){const C=CART_LOC[nome];if(!LOC||!C)return 0;const k=LOC.k,A=ART[k];if(!A)return 0;const ref={};
+  const semAnt=A.sem,tamAnt=A.tam;A.sem=null;A.tam=null;
+  try{const q={...novaPeca(),artigo:k,ting:'BRANCO',fr:{est:'txt:brava',pos:'frontal',cor:'BRANCO',dist:A.frontal},co:{est:EST['sereia-santacosta']?'sereia-santacosta':'',pos:'nuca',cor:'BRANCO',dist:A.nuca},barra:'sereia',carimbo:'',extras:[]};
+    if(LOC.temF){for(const z of posicoes(q,'frente'))ref[z.papel]=z.w;const zm=posicoes({...q,fr:{est:'sereia',pos:'mini',cor:'BRANCO',dist:A.mini[0]}},'frente').find(z=>z.papel==='frente');if(zm)ref.mini=zm.w}
+    if(LOC.temC)for(const z of posicoes(q,'costas'))ref[z.papel]=z.w}finally{A.sem=semAnt;A.tam=tamAnt}
+  const M={};for(const l of['frente','costas']){const im=IMG[`${k}-${l}-peca`];if(im&&(l==='frente'?LOC.temF:LOC.temC))M[l]=marcosPeca(im)}
+  let n=0;const por=(nb,l,c,papel)=>{const b=LOC.b[nb],m=M[l];if(!b||!m||!c)return;const H=m.barra-m.top;if(!(H>10))return;
+    b.x=Math.round(m.cx+c[0]*m.hw);b.y=Math.round(m.top+c[1]*H);const w=ref[papel];
+    if(c[2]>0&&w>0){const f=c[2]*m.hw/w;if(f>.2&&f<5){b.w=b.w0*f;b.h=b.h0*f}}n++};
+  por('fr','frente',C.fr,'frente');por('mini','frente',C.mini,'mini');por('bar','frente',C.bar,'barra');por('nuca','costas',C.nuca,'costas');
+  if(n)LOC.cartela=nome;return n}
+const CART_CH=['geoFr','geoCo','miniDx','tam','esc','peito','carCos','carX','golaM'];
+function cartelaAntes(k){const x=ARTX[k]=ARTX[k]||{};if(!x.antesCartela){const a={};for(const c of CART_CH)a[c]=x[c]==null?null:JSON.parse(JSON.stringify(x[c]));x.antesCartela=a}}
+function cartelaDesfazer(k){const x=ARTX[k];if(!x||!x.antesCartela)return false;for(const c of CART_CH){const v=x.antesCartela[c];if(v==null)delete x[c];else x[c]=v}delete x.antesCartela;delete x.cartela;
+  if(ART0[k])ART[k]=JSON.parse(JSON.stringify(ART0[k]));return true}
 function golaPadrao(A){const g=A.fr.gola-A.fr.ombro;return {cx:A.fr.cx,cy:A.fr.ombro+g*.15,rx:Math.max(6*A.esc,Math.min(9*A.esc,(A.fr.lado-A.fr.cx)*.34)),ry:(A.fr.gola-.6*A.esc)-(A.fr.ombro+g*.15)}}
 function locIni(k){const A=ART[k];if(!A)return null;const temF=!!(A.fr&&IMG[`${k}-frente-peca`]),temC=!!(A.co&&IMG[`${k}-costas-peca`]);if(!temF&&!temC)return null;
   const e=A.esc,aj=(A.ajY||0)*e,T=A.tam||{},S={k,esc:e,b:{},sem:new Set(A.sem||[]),rot:{...(A.rot||{})},topo:{},meio:{},largPx:0,sel:null,temF,temC};
@@ -1729,20 +1768,35 @@ function locDesenhar(semPainel){if(!LOC)return;const k=LOC.k,wrap=$('#dlg-loc .l
 function locPainel(){if(!LOC)return;const A=ART[LOC.k],ch=[];const f1=v=>String(Math.round(v*10)/10).replace('.',',');
   if(LOC.temF)ch.push(['fr','FRENTE'],['bar','BARRA'],['car','CARIMBO']);if(LOC.temC)ch.push(['nuca','COSTAS']);
   const sel=LOC.sel&&locVe(LOC.sel)?LOC.sel:null,b=sel&&LOC.b[sel];
+  if(LOC.cart==null)LOC.cart=(ARTX[LOC.k]&&ARTX[LOC.k].cartela)||cartelaDoNome(A&&A.nome);const X=ARTX[LOC.k]||{};
+  const cartHtml=`<div class="mk-sec" style="margin-top:14px">CARTELA DE LOCALIZAÇÃO</div>
+    <div class="procura"><label>Modelo da cartela<select id="dl-cart"><option value="">— escolha —</option>${Object.keys(CART_LOC).map(m=>`<option${m===LOC.cart?' selected':''}>${esc(m)}</option>`).join('')}</select></label></div>
+    <div class="botoes" style="margin-top:8px"><button type="button" class="btn claro" id="dl-cart-ok">Usar posições da cartela</button>${X.antesCartela?'<button type="button" class="btn claro" id="dl-cart-volta">Voltar como era antes da cartela</button>':''}</div>
+    <p class="aviso" style="margin:6px 0 0">Coloca frente, mini, barra e costas onde estão na cartela do Canva. Confira e toque em Guardar.</p>`;
   $('#dl-painel').innerHTML=`<div class="mk-sec" style="margin-top:4px">ESTAMPAS DESTE ARTIGO <span style="font-weight:400">(toque para tirar ou pôr)</span></div>
     <div class="botoes">${ch.map(([g,t])=>`<button type="button" class="btn${LOC.sem.has(g)?' claro':''}" data-lsem="${g}">${LOC.sem.has(g)?'+ ':'✓ '}${t}</button>`).join('')}${Object.keys(LOC.b).filter(n=>/^n\d/.test(n)).map(n=>`<button type="button" class="btn" data-lsel="${n}">✓ ${esc(locNome(n))}</button><button type="button" class="btn perigo" data-ltira="${n}" title="Excluir ${esc(LOC.b[n].nome)}">✕</button>`).join('')}</div>
     <div class="procura" style="margin-top:10px"><label>Nova posição<input type="text" id="dl-novo-nome" placeholder="EX.: BUNDA, ETIQUETA, MANGA"></label><label>Lado<select id="dl-novo-lado">${LOC.temF?'<option value="frente">Frente</option>':''}${LOC.temC?'<option value="costas">Costas</option>':''}${LOC.temF?'<option value="dentro">Dentro</option>':''}</select></label></div>
     <div class="botoes" style="margin-top:8px"><button type="button" class="btn claro" id="dl-novo">+ Adicionar posição</button></div>
     <div class="procura" style="margin-top:12px"><label>Largura da peça na foto (cm)<input type="text" inputmode="decimal" id="dl-larg" value="${LOC.largPx?f1(LOC.largPx/LOC.esc):''}"></label>
       ${b?`<label><span>Girar ${esc(locNome(sel))} (<b id="dl-rot-v" style="font-weight:inherit">${LOC.rot[sel]||0}</b>°)</span><input type="range" id="dl-rot" min="-180" max="180" step="5" value="${LOC.rot[sel]||0}"></label>`:'<span class="aviso">Toque num quadro para girar.</span>'}</div>
-    ${b?`<p class="aviso" style="margin:6px 0 0">${esc(locNome(sel))}: ${f1(b.w)} × ${f1(b.h)} cm no desenho.</p>`:''}`}
+    ${b?`<p class="aviso" style="margin:6px 0 0">${esc(locNome(sel))}: ${f1(b.w)} × ${f1(b.h)} cm no desenho.</p>`:''}${cartHtml}`}
 function abrirLoc(k){if(typeof k!=='string')k=P&&P.artigo;if(!k||!ART[k]){toast('Escolha um artigo primeiro');return}LOC=locIni(k);if(!LOC){toast('Este artigo ainda não tem foto do mockup');return}
   $('#dl-tit').textContent='Onde ficam as estampas · '+(ART[k].nome||'');$('#dlg-loc').showModal();requestAnimationFrame(()=>locDesenhar())}
 $('#b-loc').onclick=()=>abrirLoc();
+/* "Posições da cartela em todos": cada mockup (menos os diferenciados) vai para as posições do seu modelo na cartela de localização.
+   Só quando ele toca no botão; cada artigo guarda como era antes, e dá para voltar em "Onde ficam as estampas". */
+$('#mk-cartela').onclick=()=>{const vivos=Object.keys(ART).filter(k=>!(ARTX[k]&&(ARTX[k].apagado||ARTX[k].dif))&&(IMG[`${k}-frente-peca`]||IMG[`${k}-costas-peca`]));
+  const lista=vivos.map(k=>[k,(ARTX[k]&&ARTX[k].cartela)||cartelaDoNome(ART[k].nome)]).filter(([k,m])=>m&&CART_LOC[m]),sem=vivos.filter(k=>!lista.some(([j])=>j===k));
+  if(!lista.length){toast('Nenhum mockup tem modelo na cartela');return}
+  if(!confirm(`Colocar as estampas no lugar da cartela de localização em ${lista.length} mockups?\n\n${lista.map(([k,m])=>ART[k].nome+' → '+m).join('\n')}${sem.length?'\n\nSem modelo na cartela (ficam como estão): '+sem.map(k=>ART[k].nome).join(', '):''}\n\nDá para voltar cada um em "Onde ficam as estampas".`))return;
+  let n=0;for(const[k,m]of lista){const S=locIni(k);if(!S)continue;LOC=S;try{if(locCartela(m)&&locGuardar(S))n++}catch(e){console.error(e)}finally{LOC=null}}
+  if(!n){toast('Nenhum mockup mudou');return}if(!salvarArtx())return;aplicarArtx();for(const k2 in miniCache)delete miniCache[k2];vistaCache.clear();atualizarTudo();try{listarMockups()}catch(e){}toast(n+' mockups seguem a cartela agora')};
 $('#mk-lista').addEventListener('click',e=>{const b=e.target.closest('[data-loc]');if(b)abrirLoc(b.dataset.loc)}); /* também dentro de cada mockup, em Biblioteca → Mockups */
 addEventListener('resize',()=>{if($('#dlg-loc').open)locDesenhar()});
-$('#dlg-loc').addEventListener('click',e=>{if(!LOC)return;const t=e.target.closest('[data-lsem],[data-lsel],[data-ltira],#dl-novo');if(!t)return;
-  if(t.dataset.lsem){const g=t.dataset.lsem;if(LOC.sem.has(g))LOC.sem.delete(g);else LOC.sem.add(g)}
+$('#dlg-loc').addEventListener('click',e=>{if(!LOC)return;const t=e.target.closest('[data-lsem],[data-lsel],[data-ltira],#dl-novo,#dl-cart-ok,#dl-cart-volta');if(!t)return;
+  if(t.id==='dl-cart-ok'){if(!LOC.cart){toast('Escolha o modelo da cartela');return}const n=locCartela(LOC.cart);toast(n?'Estampas no lugar da cartela. Confira e toque em Guardar':'Este modelo não tem posições para este artigo')}
+  else if(t.id==='dl-cart-volta'){const k=LOC.k;if(!confirm('Voltar este artigo como era antes de usar a cartela?'))return;if(cartelaDesfazer(k)&&salvarArtx()){aplicarArtx();for(const k2 in miniCache)delete miniCache[k2];vistaCache.clear();atualizarTudo();if($('#t-mockups').classList.contains('on'))try{listarMockups()}catch(e){}LOC=locIni(k);toast('Voltou como era antes da cartela')}}
+  else if(t.dataset.lsem){const g=t.dataset.lsem;if(LOC.sem.has(g))LOC.sem.delete(g);else LOC.sem.add(g)}
   else if(t.dataset.lsel)LOC.sel=t.dataset.lsel;
   else if(t.dataset.ltira){delete LOC.b[t.dataset.ltira];delete LOC.rot[t.dataset.ltira];LOC.sel=null}
   else{const nome=$('#dl-novo-nome').value.trim().toUpperCase(),dentro=$('#dl-novo-lado').value==='dentro',l=dentro?'frente':$('#dl-novo-lado').value;if(!nome){$('#dl-novo-nome').focus();return}
@@ -1750,6 +1804,7 @@ $('#dlg-loc').addEventListener('click',e=>{if(!LOC)return;const t=e.target.close
     LOC.b['n'+i]={l,x:LOC.meio[l]!=null?LOC.meio[l]:300,y:Math.round((LOC.topo[l]||0)+(H-(LOC.topo[l]||0))*.45),w:8,h:8,a:'centro',nome,livre:1,dentro:dentro?1:0};LOC.sel='n'+i}
   locDesenhar()});
 $('#dlg-loc').addEventListener('input',e=>{if(!LOC)return;
+  if(e.target.id==='dl-cart'){LOC.cart=e.target.value;return}
   if(e.target.id==='dl-larg'){const v=parseFloat(String(e.target.value).replace(',','.'));if(v>5&&v<400&&LOC.largPx){LOC.esc=LOC.largPx/v;locDesenhar();const i=$('#dl-larg');i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
   if(e.target.id==='dl-rot'&&LOC.sel){LOC.rot[LOC.sel]=+e.target.value;const v=$('#dl-rot-v');if(v)v.textContent=e.target.value;locDesenhar(true)}});
 {let ar=null;const pos=(c,e)=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/c._esc,(e.clientY-r.top)/c._esc]};
@@ -1765,7 +1820,10 @@ $('#dlg-loc').addEventListener('input',e=>{if(!LOC)return;
     locDesenhar()};
   const fim=()=>{ar=null};
   for(const l of['frente','costas']){const c=$('#dl-'+l);c.addEventListener('pointerdown',ini);c.addEventListener('pointermove',mov);c.addEventListener('pointerup',fim);c.addEventListener('pointercancel',fim)}}
-$('#dlg-loc').addEventListener('close',()=>{const S=LOC;LOC=null;if(!S||$('#dlg-loc').returnValue!=='ok')return;const k=S.k,A=ART[k];if(!A)return;
+$('#dlg-loc').addEventListener('close',()=>{const S=LOC;LOC=null;if(!S||$('#dlg-loc').returnValue!=='ok')return;if(!locGuardar(S))return;
+  if(!salvarArtx())return;aplicarArtx();for(const k2 in miniCache)delete miniCache[k2];vistaCache.clear();atualizarTudo();if($('#t-mockups').classList.contains('on'))try{listarMockups()}catch(e){}toast('Guardado: vale para todas as peças deste artigo')});
+function locGuardar(S){const k=S.k,A=ART[k];if(!A)return false;
+  if(S.cartela){cartelaAntes(k);ARTX[k].cartela=S.cartela}
   const x=ARTX[k]=ARTX[k]||{};if(!x.nome)x.nome=A.nome;const e=S.esc,aj=(A.ajY||0)*e,B=S.b;x.esc=e;
   if(A.fr&&S.temF){const f={...A.fr};if(B.fr){f.cx=B.fr.x;f.gola=Math.round(B.fr.y-A.frontal*e-aj)}
     if(B.mini){f.ombro=Math.round(B.mini.y-A.mini[0]*e-aj);x.miniDx=Math.round(Math.abs(B.mini.x-f.cx))}
@@ -1778,7 +1836,7 @@ $('#dlg-loc').addEventListener('close',()=>{const S=LOC;LOC=null;if(!S||$('#dlg-
   x.tam={};for(const n of['fr','mini','car','bar','nuca'])if(B[n]&&B[n].w0){const t=B[n].w/B[n].w0;if(Math.abs(t-1)>.01)x.tam[n]=Math.round(t*1000)/1000}
   x.sem=[...S.sem];x.rot={};for(const n of['fr','mini','car','bar','nuca'])if(S.rot[n])x.rot[n]=S.rot[n];
   x.novas=Object.keys(B).filter(n=>/^n\d/.test(n)).map(n=>({n:B[n].nome,lado:B[n].l,x:Math.round(B[n].x),y:Math.round(B[n].y),w:Math.round(B[n].w*10)/10,h:Math.round(B[n].h*10)/10,rot:S.rot[n]||0,dentro:B[n].dentro?1:0}));
-  x.geoV2=1;x.geoV3=1;x.locV=1;x.leitura=2;if(!salvarArtx())return;aplicarArtx();for(const k2 in miniCache)delete miniCache[k2];vistaCache.clear();atualizarTudo();if($('#t-mockups').classList.contains('on'))try{listarMockups()}catch(e){}toast('Guardado: vale para todas as peças deste artigo')});
+  x.geoV2=1;x.geoV3=1;x.locV=1;x.leitura=2;return true}
 const ehSemManga=n=>{n=String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();return /regata|nadador|alca|\bfio\b|ribana|friso|machao|cavad/.test(n)&&!/manga/.test(n)};
 function medirPNG(c,peitoCm,semManga){ // acha gola, ombro, lados e barra numa foto de peça com fundo transparente
   const x=c.getContext('2d'),W=c.width,H=c.height,d=x.getImageData(0,0,W,H).data,op=(i,j)=>d[(j*W+i)*4+3]>40;
