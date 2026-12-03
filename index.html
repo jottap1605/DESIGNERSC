@@ -727,7 +727,7 @@ function carregar(src){return new Promise(r=>{const i=new Image();i.onload=()=>r
 async function preparar(){
   const lista=[];
   /* lado que o artigo não tem (fr/co = null): não busca arquivo que não existe */
-  for(const a in ART)for(const s of['frente','costas'])for(const t of['peca','cabide']){if((s==='frente'?ART[a].fr:ART[a].co)===null){IMG[`${a}-${s}-${t}`]=null;continue}lista.push([`${a}-${s}-${t}`,`arquivos/base/${a}-${s}-${t}.png`])}
+  for(const a in ART)for(const s of['frente','costas'])for(const t of['peca','cabide']){if(ART[a].novo||(s==='frente'?ART[a].fr:ART[a].co)===null){IMG[`${a}-${s}-${t}`]=null;continue} /* mockup criado no site (novo): a foto vem do aparelho, não existe arquivo na pasta base (antes: 4 buscas com erro por mockup a cada abertura) */lista.push([`${a}-${s}-${t}`,`arquivos/base/${a}-${s}-${t}.png`])}
   for(const e in EST)if(!EST[e].up)lista.push(['e-'+e,`arquivos/estampas/${e}.png`]);
   await carregarUPS();
   for(const u of UPS)lista.push(['e-'+u.k,u.src||'data:,']);
