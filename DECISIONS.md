@@ -4,6 +4,7 @@ Tudo aqui foi aprovado pelo João Pedro. **Nenhuma mudança pode desfazer uma de
 Antes de mexer no site: ler esta lista. Depois de ele aprovar algo visível: acrescentar a linha no topo, no mesmo commit.
 Histórico completo: `knowledge/sites/estudio-santacosta/registro.md` (pasta do projeto).
 
+- 2026-12-03 (v78): mesmos nomes de estampa na aba Peça e em "Onde ficam as estampas"; listas da Biblioteca com ordenar (A–Z padrão, Recente, Antigo, Artigo).
 - 2026-12-03 (v76): menu, abas e fileiras de botões sempre numa linha só, alinhados; o que não cabe desliza para o lado (em todos os tamanhos de tela).
 - 2026-12-03 (v76): sem os botões Exportar tudo / Importar na Biblioteca (os dados ficam na nuvem); sem lembrete de cópia de segurança.
 - 2026-12-03 (v75): carimbo interno sempre GREY 3C (peça, pedido, desenho e ficha); não muda com "muda todas".
