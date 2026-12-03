@@ -8,6 +8,7 @@ Abre o site com um login de mentira (testes/login-falso.js), em celular, tablet 
 - ANTES x DEPOIS: compara onde cada estampa cai no desenho de cada mockup com testes/referencia-desenho.json
   (tirada da versão aprovada). Qualquer diferença = falha, para nenhuma versão nova mudar sozinha a escala ou o lugar.
   Quando ele aprovar uma mudança de lugar/escala de propósito: python3 testes/checkup.py --novo-padrao
+- mockup criado no site (foto no aparelho) não pode mudar de escala sozinho ao reabrir o site (erro da v78);
 - falha com qualquer erro na página, arquivo que não carrega (404) ou rolagem para o lado.
 Se passar uma pasta como argumento, guarda uma imagem de cada aba nela."""
 import asyncio,sys,os,threading,http.server,functools
@@ -70,6 +71,18 @@ async def mais(pg,falhas):
     window.confirm=c0;return [ficou,salvou]}""")
   if not r[0]:falhas.append('Nova peça: Cancelar perdeu a peça aberta')
   if not r[1]:falhas.append('Nova peça: OK não salvou a anterior')
+
+async def escala_ao_abrir(pg,falhas):
+  # mockup criado no site, com as linhas conferidas (sem as marcas antigas): reabrir o site não pode mudar a escala
+  await pg.evaluate("""async()=>{const {ART,ARTX,IMG,IDB}=__t();const im=IMG['camiseta-unissex-frente-peca'],c=document.createElement('canvas');
+    c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;c.getContext('2d').drawImage(im,0,0);
+    await IDB.salvarImg({id:'artteste-frente-peca',src:c.toDataURL('image/png')});
+    ARTX.artteste={nome:'TESTE ESCALA',idb:{frente:1},img:{},esc:7.77,geoFr:JSON.parse(JSON.stringify(ART['camiseta-unissex'].fr)),geoV2:1,geoV3:1,peito:50,mod:Date.now()};
+    salvarArtx()}""")
+  await pg.wait_for_timeout(2500);await pg.reload();await pg.wait_for_timeout(4500)
+  e=await pg.evaluate("(__t().ARTX.artteste||{}).esc")
+  if e!=7.77:falhas.append(f'mockup criado no site mudou de escala ao reabrir: 7.77 -> {e}')
+  await pg.evaluate("delete __t().ARTX.artteste;salvarArtx()");await pg.wait_for_timeout(1500)
 async def troca(pg,id,v):
   await pg.evaluate(f"(()=>{{const s=document.getElementById('{id}');s.value='{v}';s.dispatchEvent(new Event('change',{{bubbles:true}}))}})()")
 async def m():
@@ -78,6 +91,7 @@ async def m():
     erros=[];n404=[];falhas=[]
     ctx,pg=await abrir(b,1440,900,erros,n404)
     await mais(pg,falhas)
+    await escala_ao_abrir(pg,falhas)
     arts=await pg.evaluate("[...document.querySelectorAll('#f-artigo option')].map(o=>o.value)")
     for a in arts:
       for pos in ['frontal','mini','mini-d']:

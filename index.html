@@ -690,9 +690,6 @@ let cores=ler('cores2',null);
 if(!cores){const velhas=ler('cores',null);cores={ting:TING0.map(([n,h])=>({n,h})),pant:PANT0.map(([n,h])=>({n,h}))};
   if(velhas){for(const c of velhas.pant||[]){const n=c.n.toUpperCase();if(!cores.pant.some(x=>x.n===n))cores.pant.push({n,h:c.h})}}
   try{localStorage.setItem('al_cores2',JSON.stringify(cores))}catch(e){}}
-{const tira=c=>/CROMIA|VINHO|DEGRAD/i.test(c.n);if(cores.pant.some(tira)){cores.pant=cores.pant.filter(c=>!tira(c));try{localStorage.setItem('al_cores2',JSON.stringify(cores))}catch(e){}}}
-/* a opção ORIGINAL saiu: SEM COR já deixa a arte como foi subida (02/12/2026) */
-if(cores.pant.some(c=>/ORIGINAL/i.test(c.n))){cores.pant=cores.pant.filter(c=>!/ORIGINAL/i.test(c.n));try{localStorage.setItem('al_cores2',JSON.stringify(cores))}catch(e){}}
 let LIN=ler('linhas',{});if(!ler('linMig2',0)){for(const a in LIN){const o=LIN[a];for(const k in o){const v=o[k];if(/^b/.test(k)&&Array.isArray(v)&&v[0]>=790&&v[0]<=1040&&v[1]>=255&&v[1]<=600)o[k]=[v[0]+60,v[1]+13]}}gravar('linhas',LIN);gravar('linMig2',1)}
 let CAR=ler('carPadrao',{dist:2,larg:''}); // pontas das linhas da ficha por artigo
 let pecas=ler('pecas',[]), mapa=ler('mapa',{nome:'',texto:'',lado:'frente',itens:[]});
@@ -701,7 +698,6 @@ function sincCost(p){if(!p||!p.artigo||!ART[p.artigo])return;if(pecas.some(q=>q.
   const c=ART[p.artigo].costura||'';if(p.costuraBase===undefined){if(!(p.costura||'').trim()&&c){p.costura=c;p.costuraBase=c}return}
   if(p.costura===p.costuraBase&&c!==p.costuraBase){p.costura=c;p.costuraBase=c}}
 function trocaLoja(p){if(!p||!p.grade)return false;let m=false;for(const k of Object.keys(p.grade))if(k.startsWith('BALNEÁRIO|')){const n='ITAMIRIM|'+k.slice(10);if(p.grade[n]==null)p.grade[n]=p.grade[k];delete p.grade[k];m=true}return m}
-{let m=false;for(const p of pecas)if(trocaLoja(p))m=true;if(m)try{gravar('pecas',pecas)}catch(e){}}
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -738,33 +734,14 @@ async function preparar(){
   for(const k in ARTX)for(const l of['frente','costas']){const src=(ARTX[k].img||{})[l];if(src){lista.push([`${k}-${l}-peca`,src]);if(ARTX[k].semCabide||ART[k]&&ART[k].novo)IMG[`${k}-${l}-cabide`]=null}}
   await Promise.all(lista.map(async([k,src])=>IMG[k]=await carregar(src.startsWith('data:')?src:src+'?v='+VERSAO)));
   for(const k in ARTX)if((ARTX[k].img||{}).frente||(ARTX[k].img||{}).costas)for(const l of['frente','costas'])if((ARTX[k].img||{})[l])IMG[`${k}-${l}-cabide`]=null;
-  for(const k in ARTX){const z=ARTX[k].idb||{};for(const l of['frente','costas'])if(z[l]){try{const p=await IDB.get('imgs',`${k}-${l}-peca`);if(p&&!ARTX[k].geoV2){try{const im0=await carregar(p.src),c0=document.createElement('canvas');c0.width=im0.naturalWidth||im0.width;c0.height=im0.naturalHeight||im0.height;c0.getContext('2d').drawImage(im0,0,0);const g=medirPNG(c0,50),X=ARTX[k];
-      if(l==='frente'&&X.geoFr&&Math.abs(g.gola-X.geoFr.gola)>c0.height*.08){X.geoFr={cx:g.cx,gola:g.gola,ombro:g.ombro,lado:g.lado,barra:g.barra,ladoB:g.sem?g.ladoB:undefined};X.esc=g.esc}
-      if(l==='costas'&&X.geoCo&&Math.abs(g.gola-X.geoCo.gola)>c0.height*.08)X.geoCo={cx:g.cx,gola:g.gola};if(l==='costas'||!z.costas){X.geoV2=1;salvarArtx();try{aplicarArtx()}catch(e){}}}catch(e){}}if(l==='frente'&&p&&!ARTX[k].geoV3&&ARTX[k].geoFr){try{const im0=await carregar(p.src),c0=document.createElement('canvas');c0.width=im0.naturalWidth||im0.width;c0.height=im0.naturalHeight||im0.height;c0.getContext('2d').drawImage(im0,0,0);const g=medirPNG(c0,50,ehSemManga(ARTX[k].nome)),X=ARTX[k];
-      if(g.sem){X.geoFr={cx:X.geoFr.cx,gola:g.gola,ombro:X.geoFr.ombro,lado:g.lado,barra:X.geoFr.barra,ladoB:g.ladoB};X.esc=g.esc}
-      X.geoV3=1;salvarArtx();try{aplicarArtx()}catch(e){}}catch(e){}}
+  /* mockups criados no site: foto e cabide ficam no banco do aparelho.
+     v85 (03/12): saíram os consertos que rodavam ao abrir (geoV2, geoV3, v52, rep80 da v81, consertarGeo). Conferido nos dados
+     dele (nuvem, 03/12): nenhum mockup precisava mais deles. E o v52 relia a foto com peito 50 a cada mockup novo criado
+     com as linhas conferidas, mudando a escala sozinho ao abrir (a mesma família de erro da v78). A leitura da foto agora
+     acontece só ao criar/trocar a foto e no "Ajustar onde ficam as estampas". */
+  for(const k in ARTX){const z=ARTX[k].idb||{};for(const l of['frente','costas'])if(z[l]){try{const p=await IDB.get('imgs',`${k}-${l}-peca`);
       const c=z[l+'Cab']?await IDB.get('imgs',`${k}-${l}-cabide`):null;IMG[`${k}-${l}-cabide`]=c?await carregar(c.src):null;
-      if(p&&!(ARTX[k].v52||{})[l]){try{const X=ARTX[k];const pi=await carregar(p.src),W=pi.naturalWidth||pi.width,H=pi.naturalHeight||pi.height,pc=document.createElement('canvas');pc.width=W;pc.height=H;const px=pc.getContext('2d');px.drawImage(pi,0,0);
-        const cb=IMG[`${k}-${l}-cabide`];let mudou=false;if(cb){const cc=document.createElement('canvas');cc.width=W;cc.height=H;const cx2=cc.getContext('2d');cx2.drawImage(cb,0,0,W,H);const A1=px.getImageData(0,0,W,H),B1=cx2.getImageData(0,0,W,H),a1=A1.data,b1=B1.data;
-          for(let i=0;i<b1.length;i+=4){if(b1[i+3]<30)continue;const mx=Math.max(b1[i],b1[i+1],b1[i+2]),mn=Math.min(b1[i],b1[i+1],b1[i+2]),st=mx?(mx-mn)/mx:0,lu=(b1[i]+b1[i+1]+b1[i+2])/3;if(st<.18&&lu>=190){a1[i]=b1[i];a1[i+1]=b1[i+1];a1[i+2]=b1[i+2];a1[i+3]=b1[i+3];b1[i+3]=0;mudou=true}}if(mudou)soltos(a1,b1,W,H);
-          if(mudou){px.putImageData(A1,0,0);cx2.putImageData(B1,0,0);IMG[`${k}-${l}-cabide`]=cc;IDB.salvarImg({id:`${k}-${l}-cabide`,src:cc.toDataURL('image/png')});p.src=pc.toDataURL('image/png');IDB.salvarImg({id:`${k}-${l}-peca`,src:p.src})}}
-        const g=medirPNG(pc,50,ehSemManga(X.nome));if(l==='frente'){X.esc=g.esc;X.geoFr={cx:g.cx,gola:g.gola,ombro:g.ombro,lado:g.lado,barra:g.barra,ladoB:g.sem?g.ladoB:undefined}}else X.geoCo={cx:g.cx,gola:g.gola};
-        X.v52=Object.assign(X.v52||{},{[l]:1});salvarArtx();try{aplicarArtx()}catch(e){}}catch(e){console.error(e)}}if(p){let im=await carregar(p.src);const cv=consertarFundo(im,IMG[`${k}-${l}-cabide`],k,l);if(cv){cv.c.fk=claridade(cv.c);im=cv.c;if(cv.cb)IMG[`${k}-${l}-cabide`]=cv.cb}IMG[`${k}-${l}-peca`]=im}}catch(e){}}}
-  /* conserto da v78: o "conserto de linhas" da v78 rodou em mockups que estavam bons e trocou a escala
-     (estampa da frente grande nas camisetas adulto, pequena nas infantis). Cada mockup atingido volta:
-     os de base às linhas originais; os criados no site à leitura da foto de quando foram criados.
-     Produtos diferenciados ficam como estão (lá o conserto era necessário). */
-  {let m=false;for(const k in ARTX){const X=ARTX[k],f=X.geoFr;if(X.apagado||X.dif||!f||X.rep80||X.leitura||!X.geoV3)continue;
-    if(Math.abs((f.gola-f.ombro)-Math.round((f.barra-f.ombro)*.06))>1)continue;
-    if(ART0[k]){for(const c of['esc','geoFr','geoCo','geoV2','geoV3'])delete X[c];Object.assign(ART[k],JSON.parse(JSON.stringify(ART0[k])))}
-    else{const fi=IMG[`${k}-frente-peca`],ci=IMG[`${k}-costas-peca`],cv=im=>{const c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;c.getContext('2d').drawImage(im,0,0);return c};
-      try{if(fi){const g=medirPNG(cv(fi),X.peito||50,ehSemManga(X.nome));X.geoFr={cx:g.cx,gola:g.gola,ombro:g.ombro,lado:g.lado,barra:g.barra,ladoB:g.sem?g.ladoB:undefined};if(g.esc>0.5)X.esc=g.esc;else delete X.esc}
-        if(ci){const g=medirPNG(cv(ci),X.peito||50);X.geoCo={cx:g.cx,gola:g.gola};if(!fi){if(g.esc>0.5)X.esc=g.esc;else delete X.esc}}}catch(e){console.error(e);continue}
-      if(!(X.esc>0.5)&&ART[k])ART[k].esc=10}
-    X.rep80=1;m=true}
-    if(m){salvarArtx();try{aplicarArtx()}catch(e){}}}
-  {let m=false;for(const k in ARTX){const X=ARTX[k];if(X.apagado||ART0[k]||X.rep80||!geoRuim(X))continue;const fi=IMG[`${k}-frente-peca`],ci=IMG[`${k}-costas-peca`];if(!fi&&!ci)continue;consertarGeo(X,fi,ci);m=true}
-    if(m){salvarArtx();try{aplicarArtx()}catch(e){}}}
+      if(p){let im=await carregar(p.src);const cv=consertarFundo(im,IMG[`${k}-${l}-cabide`],k,l);if(cv){cv.c.fk=claridade(cv.c);im=cv.c;if(cv.cb)IMG[`${k}-${l}-cabide`]=cv.cb}IMG[`${k}-${l}-peca`]=im}}catch(e){console.error(e)}}}
   try{ALF=await (await fetch('arquivos/alfabeto.json?v='+VERSAO)).json();ALF.img=await carregar('arquivos/alfabeto.png?v='+VERSAO)}catch(e){ALF=null}
   for(const k in IMG)if(k.endsWith('-peca')&&IMG[k])IMG[k].fk=claridade(IMG[k]);
 }
@@ -2473,7 +2450,6 @@ function migrar(q){if(!q)return q;const up=v=>v?(/ORIGINAL/i.test(String(v))?'SE
   ['fr','co'].forEach(k=>{if(q[k])q[k].cor=up(q[k].cor)});q.sereiaCor=up(q.sereiaCor);q.carimboCor=up(q.carimboCor);(q.extras||[]).forEach(x=>x.cor=up(x.cor));q.barraCor=up(q.barraCor);if(q.corTodas)q.corTodas=up(q.corTodas);
   if(q.ting&&!cores.ting.some(c=>c.n===q.ting)){const c=acharCor('ting',q.ting);q.ting=c?c.n:up(q.ting)}return q}
 P=migrar(P);pecas.forEach(migrar);
-{let m=false;for(const k in INFO)if(INFO[k]&&/ORIGINAL/i.test(String(INFO[k].cor||''))){INFO[k].cor='SEM COR';m=true}if(m)try{localStorage.setItem('al_estinfo',JSON.stringify(INFO))}catch(e){}}
 if(!localStorage.getItem('al_corMig1')){ // cores de tingimento: só COR + CÓDIGOS (sem nome fantasia)
   const usados=new Set(cores.ting.map(c=>c.n));
   for(const c of cores.ting){const tk=String(c.n).split(/\s+/);const f=FAMS.find(([a])=>a===tk[0]);if(!f)continue;tk.shift();
@@ -2487,7 +2463,7 @@ gravar('linhas',LIN);gravar('atual',P);gravar('pecas',pecas);
 montarForm();desenharExtras();preencher();
 preparar().then(()=>{try{const U=ART['camiseta-unissex'].costura;const fix=q=>{if(q&&q.artigo&&q.artigo!=='camiseta-unissex'&&ART[q.artigo]&&q.costura===U&&ART[q.artigo].costura!==U){q.costura=ART[q.artigo].costura||'';return 1}};let n=0;pecas.forEach(q=>{n+=fix(q)||0});if(n)gravar('pecas',pecas);if(fix(P))gravar('atual',P)}catch(e){}if(!ler('miniPadrao',null))guardarMiniPadrao();preencher();pintarEditor();ir(location.hash.slice(1)||'peca');window.__pronto&&window.__pronto();try{const m=sessionStorage.getItem('al_msg');if(m){sessionStorage.removeItem('al_msg');ir('salvas');toast(m);clearTimeout(toast.t);toast.t=setTimeout(()=>{$('#toast').style.opacity=0},8000)}}catch(e){}});
 window.__base={artx:Object.keys(ART0),medidas:MED0.map(m=>m.id),estinfo:Object.keys(EST),cores2:[...TING0.map(c=>'ting~'+c[0]),...PANT0.map(c=>'pant~'+c[0])]};
-window.__t=()=>({ART,ARTX,IMG,P,pecas}); /* só para o check-up (testes/checkup.py) ler o estado do site */
+window.__t=()=>({ART,ARTX,IMG,P,pecas,IDB}); /* só para o check-up (testes/checkup.py) ler o estado do site */
 }
 </script>
 <script>
