@@ -542,9 +542,9 @@ dialog::backdrop{background:#0006}
       </div>
       <p class="aviso" style="margin:6px 0 0">A folha sempre sai deitada, inteira e centralizada no papel.</p>
     </div>
-    <div class="botoes" style="justify-content:center"><button class="btn" value="png">Salvar em PNG</button><button class="btn" value="pdf">Salvar em PDF</button></div>
-    <div class="botoes" style="justify-content:center;margin-top:8px"><button class="btn claro" value="print">Imprimir</button></div>
-    <p class="aviso" style="margin:6px 0 0">PNG: imagem. PDF: arquivo em alta qualidade, bom para textos e medidas. Imprimir: abre a impressora.</p>
+    <label id="ds-fmt-w" style="display:none;text-align:left;margin-bottom:10px">Formato do arquivo<select id="ds-fmt"><option value="pdf">PDF (alta qualidade, bom para textos e medidas)</option><option value="png">PNG (imagem)</option></select></label>
+    <div class="botoes" style="justify-content:center"><button class="btn" value="salvar">Salvar</button><button class="btn claro" value="print">Imprimir</button></div>
+    <p class="aviso" style="margin:6px 0 0" id="ds-fmt-aviso">Ao salvar, a janela do computador deixa você escolher PNG ou PDF. Imprimir abre a impressora.</p>
     <p class="aviso" id="ds-aviso">A ficha também fica guardada em Biblioteca → Fichas, do jeitinho que está agora.</p>
     <button class="btn claro" value="cancel" formnovalidate>Cancelar</button>
   </form>
@@ -1193,10 +1193,10 @@ async function gerarPDF(raizes){const J=await carregarJsPDF();const cf=ler('impr
   const doc=new J({orientation:'landscape',unit:'mm',format:cf.papel==='Letter'?'letter':cf.papel.toLowerCase(),compress:true});
   raizes.forEach((r,i)=>{if(i)doc.addPage();const c=fichaPNG(r,K);doc.addImage(c,'PNG',m+(aw-fw)/2,m+(ah-fh)/2,fw,fh,undefined,'FAST');c.width=c.height=1});
   return doc.output('blob')}
-async function salvarPDF(raizes){if(!raizes||!raizes.length)return;document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
+async function salvarPDF(raizes,pre){if(!raizes||!raizes.length)return;document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
   const nome=raizes.length>1?('FICHAS - '+dataBR(Date.now()).replace(/[\/:]/g,'-')+'.pdf'):nomeFicha(raizes[0]).replace(/\.png$/i,'.pdf');
-  let destino=null;try{if(window.showSaveFilePicker)destino=await showSaveFilePicker({suggestedName:nome,types:[{description:'Arquivo PDF',accept:{'application/pdf':['.pdf']}}]})}catch(e){if(e.name==='AbortError')return}
-  toast('Gerando o PDF…');let blob;try{blob=await gerarPDF(raizes)}catch(e){console.error(e);avisoErro('Não consegui gerar o PDF ('+(e&&e.message||e)+'). Tente "Salvar em PNG" ou "Imprimir".');return}
+  let destino=pre||null;try{if(!pre&&window.showSaveFilePicker)destino=await showSaveFilePicker({suggestedName:nome,types:[{description:'Arquivo PDF',accept:{'application/pdf':['.pdf']}}]})}catch(e){if(e.name==='AbortError')return}
+  toast('Gerando o PDF…');let blob;try{blob=await gerarPDF(raizes)}catch(e){console.error(e);avisoErro('Não consegui gerar o PDF ('+(e&&e.message||e)+'). Tente salvar em PNG ou Imprimir.');return}
   await salvarArquivo(blob,nome,destino,'application/pdf')}
 async function salvarFichaPNG(raiz,destino){if(!raiz)return;if(pecaDe(raiz)===P)salvar(true);document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
   const q=pecaDe(raiz)||P,nome=nomeFicha(raiz);
@@ -1223,17 +1223,21 @@ async function guardarFicha(raiz,q0){const q=q0||pecaDe(raiz)||P;if(!q)return;tr
 let saidaAlvo=null;
 function saida(raizes,tela,guardar=true){saidaAlvo={raizes,tela,guardar};const m=tela==='mapa';$('#ds-tit').textContent=m?'Salvar mapa':'Salvar ficha';
   $('#ds-aviso').textContent=m?'O mapa também fica guardado em Biblioteca → Mapas.':'A ficha também fica guardada em Biblioteca → Fichas, do jeitinho que está agora.';
-  const cf=ler('impressao',{papel:'A4',margem:'5'});$('#ds-papel').value=cf.papel;$('#ds-margem').value=cf.margem;$('#dlg-saida').showModal()}
-$('#dlg-saida').addEventListener('close',async()=>{const a=saidaAlvo,v=$('#dlg-saida').returnValue;saidaAlvo=null;if(!a||!['png','pdf','print'].includes(v))return;gravar('impressao',{papel:$('#ds-papel').value,margem:$('#ds-margem').value});
-  if(v==='pdf'){if(a.tela==='mapa')guardarMapa();else if(a.guardar)for(const r of a.raizes){await guardarFicha(r,fixarDaFicha(r))}await salvarPDF(a.raizes);return}
-  if(a.tela==='mapa'){guardarMapa();if(v==='png'){let d=null;try{if(window.showSaveFilePicker)d=await showSaveFilePicker({suggestedName:nomeFicha($('#mapa')),types:[{description:'Imagem PNG',accept:{'image/png':['.png']}}]})}catch(e){if(e.name==='AbortError')return}await salvarFichaPNG($('#mapa'),d)}else imprimir('mapa');return}
-  if(v==='png'){let destino=null; // escolher onde salvar (pasta do cliente) — no computador abre a janela do Windows; no iPad abre o compartilhar (Salvar em Arquivos)
-    try{if(a.raizes.length>1&&window.showDirectoryPicker)destino=await showDirectoryPicker({mode:'readwrite'});
-      else if(a.raizes.length===1&&window.showSaveFilePicker)destino=await showSaveFilePicker({suggestedName:nomeFicha(a.raizes[0]),types:[{description:'Imagem PNG',accept:{'image/png':['.png']}}]})}catch(e){if(e.name==='AbortError')return}
-    for(const r of a.raizes){await salvarFichaPNG(r,destino);if(a.raizes.length>1&&!destino)await new Promise(ok=>setTimeout(ok,700))}
-    if(a.guardar)for(const r of a.raizes){await guardarFicha(r,fixarDaFicha(r))}}
-  else if(a.guardar)for(const r of a.raizes){await guardarFicha(r,fixarDaFicha(r))}
-  if(v==='print')imprimir(a.tela)});
+  const cf=ler('impressao',{papel:'A4',margem:'5'});$('#ds-papel').value=cf.papel;$('#ds-margem').value=cf.margem;{const sem=!window.showSaveFilePicker||raizes.length>1;$('#ds-fmt-w').style.display=sem?'':'none';$('#ds-fmt-aviso').textContent=sem?'Escolha o formato acima. Imprimir abre a impressora.':'Ao salvar, a janela do computador deixa você escolher PNG ou PDF. Imprimir abre a impressora.'}$('#dlg-saida').showModal()}
+$('#dlg-saida').addEventListener('close',async()=>{const a=saidaAlvo,v0=$('#dlg-saida').returnValue;saidaAlvo=null;if(!a||!['salvar','print'].includes(v0))return;gravar('impressao',{papel:$('#ds-papel').value,margem:$('#ds-margem').value});
+  const guardarTudo=async()=>{if(a.tela==='mapa')guardarMapa();else if(a.guardar)for(const r of a.raizes){await guardarFicha(r,fixarDaFicha(r))}};
+  if(v0==='print'){await guardarTudo();imprimir(a.tela);return}
+  /* um botão só: no computador (arquivo único) o formato sai da janela do Windows; em lote ou no tablet vale o seletor "Formato" */
+  let v=$('#ds-fmt').value,pre=null;
+  if(a.raizes.length===1&&window.showSaveFilePicker){const r0=a.raizes[0],nome=nomeFicha(a.tela==='mapa'?$('#mapa'):r0);
+    try{pre=await showSaveFilePicker({suggestedName:nome,types:[{description:'Imagem PNG',accept:{'image/png':['.png']}},{description:'Arquivo PDF',accept:{'application/pdf':['.pdf']}}]})}catch(e){if(e.name==='AbortError')return;pre=null}
+    if(pre)v=/\.pdf$/i.test(pre.name)?'pdf':'png'}
+  if(v==='pdf'){await guardarTudo();await salvarPDF(a.raizes,pre);return}
+  if(a.tela==='mapa'){guardarMapa();await salvarFichaPNG($('#mapa'),pre);return}
+  let destino=pre;
+  if(!destino){try{if(a.raizes.length>1&&window.showDirectoryPicker)destino=await showDirectoryPicker({mode:'readwrite'})}catch(e){if(e.name==='AbortError')return}}
+  for(const r of a.raizes){await salvarFichaPNG(r,destino);if(a.raizes.length>1&&!destino)await new Promise(ok=>setTimeout(ok,700))}
+  if(a.guardar)for(const r of a.raizes){await guardarFicha(r,fixarDaFicha(r))}});
 $('#b-saida-ficha').onclick=()=>saida([$('#ficha .fichaA')],'ficha');
 $('#b-saida-lote').onclick=()=>saida([...$$('#lote .fichaA')],'lote');
 $('#b-saida-fv').onclick=()=>saida([$('#fv .fichaA')],'fichaver',false);
