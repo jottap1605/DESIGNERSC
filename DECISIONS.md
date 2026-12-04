@@ -4,6 +4,8 @@ Tudo aqui foi aprovado pelo João Pedro. **Nenhuma mudança pode desfazer uma de
 Antes de mexer no site: ler esta lista. Depois de ele aprovar algo visível: acrescentar a linha no topo, no mesmo commit.
 Histórico completo: `knowledge/sites/estudio-santacosta/registro.md` (pasta do projeto).
 
+- 2026-12-04 (v91): ao colocar foto de mockup, "Recortar com IA" (marcado) recorta a peça com IA no próprio aparelho (programa e modelo guardados em arquivos/ia; se falhar, usa o recorte por cor).
+- 2026-12-04 (v90): foto com parede clara tira a sombra da peça junto com o fundo (sem contorno colorido).
 - 2026-12-04 (v89): a textura da foto (dobras, costuras, tecido) aparece por cima da cor da peça em TODOS os mockups (luz suave); foto nova separa cabide e peça com bordas lisas, sem fiapos brancos.
 - 2026-12-04 (v88): foto nova de mockup tira também o fundo preso entre o cabide e a peça e o contorno claro do cabide (não são pintados como peça). Mockup já guardado só muda se mandar a foto de novo.
 - 2026-12-03 (v87): no "Ajustar onde ficam as estampas" aparece a estampa de verdade, no tamanho da peça aberta, e se arrasta pela bolinha vermelha do meio (só o lugar); sem grade nem medida da peça no site (medida da peça não importa por enquanto); carimbo interno sempre GREY 3C, a não ser que ele mude em "Cor só deste carimbo".
