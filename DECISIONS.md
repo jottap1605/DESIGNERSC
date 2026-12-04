@@ -4,6 +4,7 @@ Tudo aqui foi aprovado pelo João Pedro. **Nenhuma mudança pode desfazer uma de
 Antes de mexer no site: ler esta lista. Depois de ele aprovar algo visível: acrescentar a linha no topo, no mesmo commit.
 Histórico completo: `knowledge/sites/estudio-santacosta/registro.md` (pasta do projeto).
 
+- 2026-12-04 (v93): a cópia para abrir sem internet é sempre a versão mais nova do site (nunca mais abre uma versão antiga sem fotos).
 - 2026-12-04 (v92): no recorte com IA, a IA só decide o contorno; a cor vem sempre da foto original (sem manchas na borda).
 - 2026-12-04 (v91): ao colocar foto de mockup, "Recortar com IA" (marcado) recorta a peça com IA no próprio aparelho (programa e modelo guardados em arquivos/ia; se falhar, usa o recorte por cor).
 - 2026-12-04 (v90): foto com parede clara tira a sombra da peça junto com o fundo (sem contorno colorido).
