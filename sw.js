@@ -9,7 +9,7 @@
 const CACHE='aline-v2'; /* v93: nome novo apaga a cópia antiga presa (a v72 guardada como './') */
 const BASE=['./','index.html','manifest.webmanifest','arquivos/logo-clara.png','arquivos/alfabeto.json','arquivos/alfabeto.png',
   'arquivos/icones/icone-192.png','arquivos/icones/icone-512.png','arquivos/icones/apple-icone-180.png',
-  'arquivos/pdfjs/pdf.min.mjs','arquivos/pdfjs/pdf.worker.min.mjs',
+  'arquivos/pdfjs/pdf.min.mjs','arquivos/pdfjs/pdf.worker.min.mjs','arquivos/jspdf/jspdf.umd.min.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js'];

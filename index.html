@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Jotta's Aline</title>
-<script>var VERSAO="93";</script>
+<script>var VERSAO="94";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17150f">
 <link rel="apple-touch-icon" href="arquivos/icones/apple-icone-180.png">
@@ -297,7 +297,7 @@ dialog::backdrop{background:#0006}
 <!-- ================= FICHAS DO PEDIDO ================= -->
 <section class="tela" id="t-lote">
   <div class="botoes naoimprime" style="margin-bottom:12px">
-    <button class="btn" id="b-saida-lote">Salvar todas em PNG / imprimir</button>
+    <button class="btn" id="b-saida-lote">Salvar ou imprimir todas</button>
     <button class="btn claro" id="b-lote-mapa">Pôr todas no mapa</button>
     <button class="btn claro" data-ir="pedido">Voltar para o pedido</button>
   </div>
@@ -409,7 +409,7 @@ dialog::backdrop{background:#0006}
 <!-- ================= FICHA ================= -->
 <section class="tela" id="t-ficha">
   <div class="botoes naoimprime" style="margin-bottom:12px">
-    <button class="btn" id="b-saida-ficha">Salvar ficha em PNG / imprimir</button>
+    <button class="btn" id="b-saida-ficha">Salvar ou imprimir a ficha</button>
     <button class="btn claro" id="b-nota">+ Nota de costura</button>
     <button class="btn claro" id="b-fx">+ Estampa</button>
   </div>
@@ -425,7 +425,7 @@ dialog::backdrop{background:#0006}
     </div>
     <label style="margin-top:10px">Texto do mapa (opcional)<textarea id="m-texto" placeholder="Texto da coleção, que aparece num quadro do mapa"></textarea></label>
     <div class="botoes" style="margin-top:10px">
-      <button class="btn" id="b-pdf-mapa">Salvar mapa em PNG / imprimir</button>
+      <button class="btn" id="b-pdf-mapa">Salvar ou imprimir o mapa</button>
       <button class="btn claro" id="b-todas-mapa">Pôr todas as peças</button>
       <button class="btn claro" id="b-arrumar-mapa">Arrumar sozinho</button>
       <button class="btn perigo" id="b-limpa-mapa">Esvaziar mapa</button>
@@ -457,7 +457,7 @@ dialog::backdrop{background:#0006}
   <div class="lista" id="fg-lista"></div>
 </section>
 <section class="tela" id="t-fichaver">
-  <div class="botoes naoimprime" style="margin-bottom:12px"><button class="btn claro" data-ir="fichas">← Fichas</button><button class="btn" id="b-saida-fv">Salvar ficha em PNG / imprimir</button><button class="btn claro" id="b-fv-peca">Abrir a peça desta ficha</button></div>
+  <div class="botoes naoimprime" style="margin-bottom:12px"><button class="btn claro" data-ir="fichas">← Fichas</button><button class="btn" id="b-saida-fv">Salvar ou imprimir a ficha</button><button class="btn claro" id="b-fv-peca">Abrir a peça desta ficha</button></div>
   <div class="folha-wrap"><button type="button" class="btn claro amplia naoimprime">Ampliar</button><div class="folha-espaco"><div class="folha" id="fv"></div></div></div>
 </section>
 <!-- ================= MAPAS GUARDADOS ================= -->
@@ -535,14 +535,16 @@ dialog::backdrop{background:#0006}
   <form method="dialog" style="text-align:center">
     <h3 style="margin-top:0" id="ds-tit">Salvar ficha</h3>
     <div style="text-align:left;margin-bottom:12px;padding:10px;border:1px solid var(--line);border-radius:12px">
-      <b style="font-size:14px">Para imprimir</b>
+      <b style="font-size:14px">Papel (para o PDF e para imprimir)</b>
       <div class="linha" style="margin-top:6px">
         <label>Papel<select id="ds-papel"><option value="A4">A4</option><option value="A3">A3</option><option value="Letter">Carta</option></select></label>
         <label>Margem<select id="ds-margem"><option value="0">Sem margem</option><option value="5">Pequena (0,5 cm)</option><option value="10">Normal (1 cm)</option></select></label>
       </div>
-      <p class="aviso" style="margin:6px 0 0">A folha sempre sai deitada, inteira e centralizada no papel. Na janela de impressão escolha a impressora (ou "Salvar como PDF").</p>
+      <p class="aviso" style="margin:6px 0 0">A folha sempre sai deitada, inteira e centralizada no papel.</p>
     </div>
-    <div class="botoes" style="justify-content:center"><button class="btn" value="png">Salvar em PNG</button><button class="btn" value="pdf">Imprimir / PDF</button></div>
+    <div class="botoes" style="justify-content:center"><button class="btn" value="png">Salvar em PNG</button><button class="btn" value="pdf">Salvar em PDF</button></div>
+    <div class="botoes" style="justify-content:center;margin-top:8px"><button class="btn claro" value="print">Imprimir</button></div>
+    <p class="aviso" style="margin:6px 0 0">PNG: imagem. PDF: arquivo em alta qualidade, bom para textos e medidas. Imprimir: abre a impressora.</p>
     <p class="aviso" id="ds-aviso">A ficha também fica guardada em Biblioteca → Fichas, do jeitinho que está agora.</p>
     <button class="btn claro" value="cancel" formnovalidate>Cancelar</button>
   </form>
@@ -1114,8 +1116,8 @@ function mapaHTML(){
   const X0=22,Y0=62,W=1123-44,H=794-62-22,g=10,cw=(W-g*(cols-1))/cols,ch=(H-g*(rows-1))/rows;
   const figs=vis.map((v,i)=>{let q=mapa.pos[v.k];if(!q){q={x:X0+(i%cols)*(cw+g),y:Y0+Math.floor(i/cols)*(ch+g),w:cw,h:ch}}
     const st=`left:${q.x}px;top:${q.y}px;width:${q.w}px;height:${q.h}px`;
-    if(v.k==='texto')return `<div class="mfig mtexto" data-k="texto" style="${st}">${esc(mapa.texto)}<span class="alca">↘</span></div>`;
-    return `<figure class="mfig" data-k="${esc(v.k)}" style="${st}"><img src="${desenhar(v.p,v.l).toDataURL('image/png')}" alt=""><figcaption>${esc(v.p.ref||'')} ${esc(v.p.ting)}</figcaption><span class="alca">↘</span></figure>`});
+    if(v.k==='texto')return `<div class="mfig mtexto" data-k="texto" style="${st}">${esc(mapa.texto)}<span class="alca naoimprime">↘</span></div>`;
+    return `<figure class="mfig" data-k="${esc(v.k)}" style="${st}"><img src="${desenhar(v.p,v.l).toDataURL('image/png')}" alt=""><figcaption>${esc(v.p.ref||'')} ${esc(v.p.ting)}</figcaption><span class="alca naoimprime">↘</span></figure>`});
   return `<div class="tit">SANTACOSTA<br><b>MAPA ${esc(mapa.nome.toUpperCase())}</b></div>${figs.join('')||'<p style="position:absolute;left:22px;top:70px;color:#888">Nenhuma peça no mapa ainda. Toque em “+ Pôr” na lista acima.</p>'}`;
 }
 {let arr=null;
@@ -1131,6 +1133,16 @@ function mapaHTML(){
  $('#mapa').addEventListener('pointerup',fim);$('#mapa').addEventListener('pointercancel',fim);}
 
 // ---------- ficha em PNG (desenha a ficha num canvas, funciona no iPad) ----------
+/* v94: a imagem entra no PNG como aparece na tela. Antes ela era esticada até encher a caixa inteira; no mapa a caixa
+   é mais larga que o vestido (na tela o "object-fit:contain" encaixa sem esticar) e o vestido saía achatado no PNG. */
+function desenharImg(x,el,cs,l,t,w,h){ /* medidas do CSS já estão no tamanho da folha (1123 px) */
+  const px=v=>parseFloat(v)||0,pl=px(cs.paddingLeft)+px(cs.borderLeftWidth),pr=px(cs.paddingRight)+px(cs.borderRightWidth),pt=px(cs.paddingTop)+px(cs.borderTopWidth),pb=px(cs.paddingBottom)+px(cs.borderBottomWidth);
+  const cx=l+pl,cy=t+pt,cw=w-pl-pr,ch=h-pt-pb,nw=el.naturalWidth,nh=el.naturalHeight,fit=cs.objectFit||'fill';if(cw<=0||ch<=0)return;
+  if(fit==='fill'){x.drawImage(el,cx,cy,cw,ch);return}
+  const op=String(cs.objectPosition||'50% 50%').split(' '),pos=(v,sobra)=>{v=v||'50%';if(v.endsWith('%'))return sobra*parseFloat(v)/100;if(v==='left'||v==='top')return 0;if(v==='right'||v==='bottom')return sobra;if(v==='center')return sobra/2;return parseFloat(v)||0};
+  let k=fit==='cover'?Math.max(cw/nw,ch/nh):fit==='none'?1:Math.min(cw/nw,ch/nh);if(fit==='scale-down')k=Math.min(k,1);
+  const dw=nw*k,dh=nh*k,dx=cx+pos(op[0],cw-dw),dy=cy+pos(op[1]||op[0],ch-dh);
+  x.save();x.beginPath();x.rect(cx,cy,cw,ch);x.clip();x.drawImage(el,dx,dy,dw,dh);x.restore()}
 function fichaPNG(raiz,K=3){
   const R0=raiz.getBoundingClientRect(),s=R0.width/1123,c=document.createElement('canvas');c.width=1123*K;c.height=794*K;
   const x=c.getContext('2d');x.scale(K,K);x.fillStyle='#fff';x.fillRect(0,0,1123,794);
@@ -1138,14 +1150,16 @@ function fichaPNG(raiz,K=3){
   const cor=v=>v&&v!=='transparent'&&!/rgba\(.*,\s*0\)$/.test(v);
   const els=[raiz,...raiz.querySelectorAll('*')];
   for(const el of els){if(el.closest('.pt,.naoimprime')||el.closest('svg'))continue;const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')continue;
-    const[l,t,w,h]=box(el.getBoundingClientRect());if(!w||!h)continue;const rad=parseFloat(cs.borderTopLeftRadius)||0;
+    const[l,t,w,h]=box(el.getBoundingClientRect());if(!w||!h)continue;
+    /* v94: célula de tabela com bordas juntas (como na tela): linha única em cima da divisa, sem canto arredondado (no PDF em alta aparecia linha dupla) */
+    const colap=/^T[DH]$/.test(el.tagName)&&el.closest('table')&&getComputedStyle(el.closest('table')).borderCollapse==='collapse';const rad=colap?0:(parseFloat(cs.borderTopLeftRadius)||0);
     const caminho=()=>{x.beginPath();if(rad&&x.roundRect)x.roundRect(l,t,w,h,rad);else x.rect(l,t,w,h)};
     if(cor(cs.backgroundColor)&&!el.matches('.ed:focus')){x.fillStyle=cs.backgroundColor;caminho();x.fill()}
     const bw=['Top','Right','Bottom','Left'].map(d=>parseFloat(cs['border'+d+'Width'])||0),bc=['Top','Right','Bottom','Left'].map(d=>cs['border'+d+'Color']);
-    if(bw.every(v=>v===bw[0])&&bw[0]&&bc.every(v=>v===bc[0])&&cs.borderTopStyle!=='none'){x.strokeStyle=bc[0];x.lineWidth=bw[0];x.beginPath();if(rad&&x.roundRect)x.roundRect(l+bw[0]/2,t+bw[0]/2,w-bw[0],h-bw[0],rad);else x.rect(l+bw[0]/2,t+bw[0]/2,w-bw[0],h-bw[0]);x.stroke()}
+    if(!colap&&bw.every(v=>v===bw[0])&&bw[0]&&bc.every(v=>v===bc[0])&&cs.borderTopStyle!=='none'){x.strokeStyle=bc[0];x.lineWidth=bw[0];x.beginPath();if(rad&&x.roundRect)x.roundRect(l+bw[0]/2,t+bw[0]/2,w-bw[0],h-bw[0],rad);else x.rect(l+bw[0]/2,t+bw[0]/2,w-bw[0],h-bw[0]);x.stroke()}
     else bw.forEach((b,i)=>{if(!b||cs['border'+['Top','Right','Bottom','Left'][i]+'Style']==='none')return;x.strokeStyle=bc[i];x.lineWidth=b;x.beginPath();
-      if(i===0){x.moveTo(l,t+b/2);x.lineTo(l+w,t+b/2)}if(i===2){x.moveTo(l,t+h-b/2);x.lineTo(l+w,t+h-b/2)}if(i===3){x.moveTo(l+b/2,t);x.lineTo(l+b/2,t+h)}if(i===1){x.moveTo(l+w-b/2,t);x.lineTo(l+w-b/2,t+h)}x.stroke()});
-    if(el.tagName==='IMG'&&el.complete&&el.naturalWidth){try{x.drawImage(el,l,t,w,h)}catch(e){}}
+      const o=colap?0:b/2;if(i===0){x.moveTo(l,t+o);x.lineTo(l+w,t+o)}if(i===2){x.moveTo(l,t+h-o);x.lineTo(l+w,t+h-o)}if(i===3){x.moveTo(l+o,t);x.lineTo(l+o,t+h)}if(i===1){x.moveTo(l+w-o,t);x.lineTo(l+w-o,t+h)}x.stroke()});
+    if(el.tagName==='IMG'&&el.complete&&el.naturalWidth){try{desenharImg(x,el,cs,l,t,w,h)}catch(e){}}
     for(const n of el.childNodes){if(n.nodeType!==3||!n.data.trim())continue; // textos deste elemento (na ordem, para um quadro cobrir o de baixo)
       x.font=`${cs.fontStyle} ${cs.fontWeight} ${parseFloat(cs.fontSize)}px ${cs.fontFamily}`;x.fillStyle=cs.color;x.textBaseline='middle';
       const up=cs.textTransform==='uppercase';const rg=document.createRange();let run='',rx=0,ry=null,rh=0;
@@ -1163,13 +1177,31 @@ function descricaoPeca(q){const tg=String(q.ting||'').split('/')[0].trim(),f=q.f
   const cor=f?(/ORIGINAL|ILUSTRAD|^SEM COR$/i.test(f.cor||'')?'ILUSTRADA':String(f.cor||'').split('/')[0].trim()):'';
   return [ART[q.artigo]?ART[q.artigo].nome:'',tg,f?nomeEst(f.est):'',cor].filter(Boolean).join(' ').toUpperCase()}
 const nomeFicha=raiz=>{if(raiz&&raiz.id==='mapa')return ('MAPA - '+(mapa.nome||'SEM NOME')).toUpperCase().replace(/[\\/:*?"<>|]+/g,' ').trim()+'.png';const q=pecaDe(raiz)||P;return (([q.ref,descricaoPeca(q)].filter(Boolean).join(' - '))||'FICHA').replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').trim()+'.png'};
+/* v94: PDF de verdade (antes "PDF" só abria a janela de imprimir). A folha é desenhada como no PNG, em ~300 pontos por
+   polegada no papel escolhido, sem compressão com perda (texto e medidas nítidos). Várias fichas = um PDF com várias páginas. */
+let jsPDFp=null;
+function carregarJsPDF(){return jsPDFp||(jsPDFp=new Promise((ok,erro)=>{if(window.jspdf)return ok(window.jspdf.jsPDF);const sc=document.createElement('script');sc.src='arquivos/jspdf/jspdf.umd.min.js';sc.onload=()=>window.jspdf?ok(window.jspdf.jsPDF):erro(new Error('jsPDF'));sc.onerror=()=>{jsPDFp=null;erro(new Error('jsPDF'))};document.head.append(sc)}))}
+async function salvarArquivo(blob,nome,destino,tipo){
+  if(destino){try{const fh=destino.kind==='directory'?await destino.getFileHandle(nome,{create:true}):destino;const w=await fh.createWritable();await w.write(blob);await w.close();toast('Salvo: '+nome);return true}catch(e){toast('Não consegui salvar nessa pasta');return false}}
+  const file=new File([blob],nome,{type:tipo});
+  if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[file],title:nome});return true}catch(e){if(e.name==='AbortError')return false}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);toast('Salvo: '+nome);return true}
+async function gerarPDF(raizes){const J=await carregarJsPDF();const cf=ler('impressao',{papel:'A4',margem:'5'}),P0={A4:[297,210],A3:[420,297],Letter:[279.4,215.9]}[cf.papel]||[297,210],m=+cf.margem||0;
+  const aw=P0[0]-2*m,ah=P0[1]-2*m,e=Math.min(aw/1123,ah/794),fw=1123*e,fh=794*e;
+  /* resolução: ~300 por polegada no papel, sem passar do limite de tamanho de imagem do iPad (16 milhões de pontos) */
+  const K=Math.max(2,Math.min(Math.sqrt(16e6/(1123*794)),(fw/25.4*300)/1123));
+  const doc=new J({orientation:'landscape',unit:'mm',format:cf.papel==='Letter'?'letter':cf.papel.toLowerCase(),compress:true});
+  raizes.forEach((r,i)=>{if(i)doc.addPage();const c=fichaPNG(r,K);doc.addImage(c,'PNG',m+(aw-fw)/2,m+(ah-fh)/2,fw,fh,undefined,'FAST');c.width=c.height=1});
+  return doc.output('blob')}
+async function salvarPDF(raizes){if(!raizes||!raizes.length)return;document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
+  const nome=raizes.length>1?('FICHAS - '+dataBR(Date.now()).replace(/[\/:]/g,'-')+'.pdf'):nomeFicha(raizes[0]).replace(/\.png$/i,'.pdf');
+  let destino=null;try{if(window.showSaveFilePicker)destino=await showSaveFilePicker({suggestedName:nome,types:[{description:'Arquivo PDF',accept:{'application/pdf':['.pdf']}}]})}catch(e){if(e.name==='AbortError')return}
+  toast('Gerando o PDF…');let blob;try{blob=await gerarPDF(raizes)}catch(e){console.error(e);avisoErro('Não consegui gerar o PDF ('+(e&&e.message||e)+'). Tente "Salvar em PNG" ou "Imprimir".');return}
+  await salvarArquivo(blob,nome,destino,'application/pdf')}
 async function salvarFichaPNG(raiz,destino){if(!raiz)return;if(pecaDe(raiz)===P)salvar(true);document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
   const q=pecaDe(raiz)||P,nome=nomeFicha(raiz);
   const c=fichaPNG(raiz);const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob){toast('Não consegui gerar a imagem');return}
-  if(destino){try{const fh=destino.kind==='directory'?await destino.getFileHandle(nome,{create:true}):destino;const w=await fh.createWritable();await w.write(blob);await w.close();toast('Ficha salva: '+nome);return}catch(e){toast('Não consegui salvar nessa pasta');return}}
-  const file=new File([blob],nome,{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[file],title:nome});return}catch(e){if(e.name==='AbortError')return}}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);toast('Ficha salva em PNG')}
+  await salvarArquivo(blob,nome,destino,'image/png')}
 
 
 // ---------- biblioteca de fichas e mapas (guardadas no aparelho, com espaço grande) ----------
@@ -1192,7 +1224,8 @@ let saidaAlvo=null;
 function saida(raizes,tela,guardar=true){saidaAlvo={raizes,tela,guardar};const m=tela==='mapa';$('#ds-tit').textContent=m?'Salvar mapa':'Salvar ficha';
   $('#ds-aviso').textContent=m?'O mapa também fica guardado em Biblioteca → Mapas.':'A ficha também fica guardada em Biblioteca → Fichas, do jeitinho que está agora.';
   const cf=ler('impressao',{papel:'A4',margem:'5'});$('#ds-papel').value=cf.papel;$('#ds-margem').value=cf.margem;$('#dlg-saida').showModal()}
-$('#dlg-saida').addEventListener('close',async()=>{const a=saidaAlvo,v=$('#dlg-saida').returnValue;saidaAlvo=null;if(!a||(v!=='png'&&v!=='pdf'))return;gravar('impressao',{papel:$('#ds-papel').value,margem:$('#ds-margem').value});
+$('#dlg-saida').addEventListener('close',async()=>{const a=saidaAlvo,v=$('#dlg-saida').returnValue;saidaAlvo=null;if(!a||!['png','pdf','print'].includes(v))return;gravar('impressao',{papel:$('#ds-papel').value,margem:$('#ds-margem').value});
+  if(v==='pdf'){if(a.tela==='mapa')guardarMapa();else if(a.guardar)for(const r of a.raizes){await guardarFicha(r,fixarDaFicha(r))}await salvarPDF(a.raizes);return}
   if(a.tela==='mapa'){guardarMapa();if(v==='png'){let d=null;try{if(window.showSaveFilePicker)d=await showSaveFilePicker({suggestedName:nomeFicha($('#mapa')),types:[{description:'Imagem PNG',accept:{'image/png':['.png']}}]})}catch(e){if(e.name==='AbortError')return}await salvarFichaPNG($('#mapa'),d)}else imprimir('mapa');return}
   if(v==='png'){let destino=null; // escolher onde salvar (pasta do cliente) — no computador abre a janela do Windows; no iPad abre o compartilhar (Salvar em Arquivos)
     try{if(a.raizes.length>1&&window.showDirectoryPicker)destino=await showDirectoryPicker({mode:'readwrite'});
@@ -1200,8 +1233,7 @@ $('#dlg-saida').addEventListener('close',async()=>{const a=saidaAlvo,v=$('#dlg-s
     for(const r of a.raizes){await salvarFichaPNG(r,destino);if(a.raizes.length>1&&!destino)await new Promise(ok=>setTimeout(ok,700))}
     if(a.guardar)for(const r of a.raizes){await guardarFicha(r,fixarDaFicha(r))}}
   else if(a.guardar)for(const r of a.raizes){await guardarFicha(r,fixarDaFicha(r))}
-  if(v==='pdf'){
-  imprimir(a.tela)}});
+  if(v==='print')imprimir(a.tela)});
 $('#b-saida-ficha').onclick=()=>saida([$('#ficha .fichaA')],'ficha');
 $('#b-saida-lote').onclick=()=>saida([...$$('#lote .fichaA')],'lote');
 $('#b-saida-fv').onclick=()=>saida([$('#fv .fichaA')],'fichaver',false);
@@ -2374,7 +2406,7 @@ $('#pd-ler').onclick=()=>{
   revisar(G)};
 let lote=ler('lote',[]);
 function mostrarLote(){const ps=lote.map(id=>pecas.find(p=>p.id===id)).filter(Boolean);
-  $('#lote').innerHTML=ps.length?ps.map(p=>`<div class="lote-f"><div class="botoes naoimprime" style="margin-bottom:6px"><button class="btn claro" data-abrirl="${p.id}">Editar esta peça</button><button class="btn claro" data-pngl="${p.id}">Salvar PNG / imprimir</button></div><div class="folha-wrap"><button type="button" class="btn claro amplia naoimprime">Ampliar</button><div class="folha-espaco"><div class="folha">${fichaHTML(p)}</div></div></div></div>`).join(''):'<div class="vazio">Nenhum pedido lido ainda.</div>'}
+  $('#lote').innerHTML=ps.length?ps.map(p=>`<div class="lote-f"><div class="botoes naoimprime" style="margin-bottom:6px"><button class="btn claro" data-abrirl="${p.id}">Editar esta peça</button><button class="btn claro" data-pngl="${p.id}">Salvar ou imprimir</button></div><div class="folha-wrap"><button type="button" class="btn claro amplia naoimprime">Ampliar</button><div class="folha-espaco"><div class="folha">${fichaHTML(p)}</div></div></div></div>`).join(''):'<div class="vazio">Nenhum pedido lido ainda.</div>'}
 $('#lote').addEventListener('click',e=>{const b=e.target.closest('[data-abrirl]');if(!b)return;P=JSON.parse(JSON.stringify(pecas.find(p=>p.id===b.dataset.abrirl)));gravar('atual',P);desenharExtras();preencher();pintarEditor();ir('peca')});
 $('#lote').addEventListener('click',e=>{const b=e.target.closest('[data-pngl]');if(b)saida([b.closest('.lote-f').querySelector('.fichaA')],'lote')});
 $('#b-lote-mapa').onclick=()=>{lote.forEach(id=>{if(!mapa.itens.includes(id))mapa.itens.push(id)});gravar('mapa',mapa);toast('Peças no mapa')};
@@ -2524,7 +2556,7 @@ gravar('linhas',LIN);gravar('atual',P);gravar('pecas',pecas);
 montarForm();desenharExtras();preencher();
 preparar().then(()=>{try{const U=ART['camiseta-unissex'].costura;const fix=q=>{if(q&&q.artigo&&q.artigo!=='camiseta-unissex'&&ART[q.artigo]&&q.costura===U&&ART[q.artigo].costura!==U){q.costura=ART[q.artigo].costura||'';return 1}};let n=0;pecas.forEach(q=>{n+=fix(q)||0});if(n)gravar('pecas',pecas);if(fix(P))gravar('atual',P)}catch(e){}if(!ler('miniPadrao',null))guardarMiniPadrao();preencher();pintarEditor();ir(location.hash.slice(1)||'peca');window.__pronto&&window.__pronto();try{const m=sessionStorage.getItem('al_msg');if(m){sessionStorage.removeItem('al_msg');ir('salvas');toast(m);clearTimeout(toast.t);toast.t=setTimeout(()=>{$('#toast').style.opacity=0},8000)}}catch(e){}});
 window.__base={artx:Object.keys(ART0),medidas:MED0.map(m=>m.id),estinfo:Object.keys(EST),cores2:[...TING0.map(c=>'ting~'+c[0]),...PANT0.map(c=>'pant~'+c[0])]};
-window.__t=()=>({ART,ARTX,IMG,P,pecas,IDB,LOC}); /* só para o check-up (testes/checkup.py) ler o estado do site */
+window.__t=()=>({ART,ARTX,IMG,P,pecas,IDB,LOC,mapa,gravar,gerarPDF}); /* só para o check-up (testes/checkup.py) ler o estado do site */
 }
 </script>
 <script>
