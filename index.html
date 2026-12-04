@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Jotta's Aline</title>
-<script>var VERSAO="93";</script>
+<script>var VERSAO="99";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17150f">
 <link rel="apple-touch-icon" href="arquivos/icones/apple-icone-180.png">
@@ -65,7 +65,9 @@ header .marca img.logo{height:46px;width:auto;display:block}
 .mfig .alca{position:absolute;right:-6px;bottom:-6px;width:26px;height:26px;border-radius:50%;background:#17150f;color:#fff;font-size:13px;display:grid;place-items:center;touch-action:none;cursor:nwse-resize}
 .mfig.arrastando{outline:2px dashed #e3b000;z-index:5}
 .mfig.mtexto{display:block}
-@media print{.mfig .alca{display:none}}
+.mfig .rm{position:absolute;right:-6px;top:-6px;width:26px;height:26px;border-radius:50%;border:0;background:#b3261e;color:#fff;font-size:15px;line-height:1;cursor:pointer;touch-action:manipulation}
+.mfig.mest img{object-fit:contain}
+@media print{.mfig .alca,.mfig .rm{display:none}}
 .cest{background:var(--card);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:4px;text-align:left;border:0;cursor:pointer;font:inherit;color:inherit}
 .cest .im{height:90px;display:grid;place-items:center;background:#faf8f5;border-radius:8px;padding:6px}
 .cest .im{overflow:hidden}.cest .im img{max-width:100%;max-height:78px;object-fit:contain}
@@ -297,7 +299,7 @@ dialog::backdrop{background:#0006}
 <!-- ================= FICHAS DO PEDIDO ================= -->
 <section class="tela" id="t-lote">
   <div class="botoes naoimprime" style="margin-bottom:12px">
-    <button class="btn" id="b-saida-lote">Salvar todas em PNG / imprimir</button>
+    <button class="btn" id="b-saida-lote">Salvar ou imprimir todas</button>
     <button class="btn claro" id="b-lote-mapa">Pôr todas no mapa</button>
     <button class="btn claro" data-ir="pedido">Voltar para o pedido</button>
   </div>
@@ -403,15 +405,20 @@ dialog::backdrop{background:#0006}
       <button class="btn claro" id="b-png">Baixar imagem</button>
       <button class="btn claro" id="b-nova">Nova peça</button>
     </div>
+    <div class="bloco naoimprime">
+      <div class="botoes" style="flex-wrap:wrap;overflow:visible"><button class="btn claro" id="b-padronizar">Padronizar este modelo com esta peça</button><button class="btn claro" id="b-padrao-limpar" hidden>Apagar o padrão deste modelo</button></div>
+      <p class="aviso" id="pad-aviso" style="margin:8px 0 0;white-space:normal">Guarda o lugar e o tamanho das estampas desta peça como o padrão do modelo. As peças salvas deste modelo com as mesmas estampas acompanham, e ao voltar a este modelo as estampas já aparecem assim.</p>
+    </div>
   </div>
  </div>
 </section>
 <!-- ================= FICHA ================= -->
 <section class="tela" id="t-ficha">
   <div class="botoes naoimprime" style="margin-bottom:12px">
-    <button class="btn" id="b-saida-ficha">Salvar ficha em PNG / imprimir</button>
+    <button class="btn" id="b-saida-ficha">Salvar ou imprimir a ficha</button>
     <button class="btn claro" id="b-nota">+ Nota de costura</button>
     <button class="btn claro" id="b-fx">+ Estampa</button>
+    <button class="btn claro" id="b-padronizar-ficha">Padronizar este modelo com esta peça</button>
   </div>
   <p class="aviso naoimprime" style="margin:0 0 10px">Toque em qualquer texto da ficha para escrever (também a grade e o GRADE TOTAL). Arraste a ponta das linhas (o pontinho) para onde elas devem apontar. Para mudar um quadro de lugar, arraste a bolinha preta ✥ do canto: vai tudo junto. O que você escreve na ficha é só a informação técnica: não muda o desenho da peça. No TAMANHO dá para pôr um tamanho por grade, um por linha (ex.: PP/P: 20 CM ↵ M/G: 22 CM).</p>
   <div class="folha-wrap"><button type="button" class="btn claro amplia naoimprime">Ampliar</button><div class="folha-espaco"><div class="folha" id="ficha"></div></div></div>
@@ -421,15 +428,24 @@ dialog::backdrop{background:#0006}
   <div class="bloco naoimprime" style="margin-bottom:12px">
     <div class="linha">
       <label>Nome do mapa<input type="text" id="m-nome" placeholder="TREZE LUAS"></label>
-      <label>Mostrar<select id="m-lado"><option value="frente">Frente</option><option value="costas">Costas</option><option value="ambos">Frente e costas</option></select></label>
+      <label>Mostrar<select id="m-lado"><option value="frente">Só a frente de todas</option><option value="costas">Só as costas de todas</option><option value="ambos">Frente e costas de todas</option><option value="um">Frente e costas de um por modelo (os outros só a frente)</option><option value="escolher">Eu escolho quais mostram frente e costas (as outras só a frente)</option></select></label>
     </div>
+    <label style="margin-top:10px;flex-direction:row;align-items:center;gap:8px;display:flex"><input type="checkbox" id="m-legenda" style="width:22px;height:22px;flex:none"> Mostrar nome, referência e cor embaixo de cada peça (informação interna; deixe desligado para o cliente)</label>
     <label style="margin-top:10px">Texto do mapa (opcional)<textarea id="m-texto" placeholder="Texto da coleção, que aparece num quadro do mapa"></textarea></label>
     <div class="botoes" style="margin-top:10px">
-      <button class="btn" id="b-pdf-mapa">Salvar mapa em PNG / imprimir</button>
+      <button class="btn" id="b-pdf-mapa">Salvar ou imprimir o mapa</button>
       <button class="btn claro" id="b-todas-mapa">Pôr todas as peças</button>
       <button class="btn claro" id="b-arrumar-mapa">Arrumar sozinho</button>
       <button class="btn perigo" id="b-limpa-mapa">Esvaziar mapa</button>
     </div>
+    <h4 class="sub">Estampas e carimbos no mapa</h4>
+    <p class="aviso" style="margin:0 0 6px">Escolha uma estampa ou um carimbo para colocar no mapa. Depois arraste e puxe a bolinha ↘ para o tamanho.</p>
+    <div class="linha" id="m-estbox">
+      <label>Estampa<select id="m-est" class="selest"></select></label>
+      <label>Carimbo<select id="m-car" class="selcar"></select></label>
+      <label>Cor<select id="m-est-cor" class="selpant"></select></label>
+    </div>
+    <div class="mlista" id="m-est-lista"></div>
     <h4 class="sub">Peças do mapa</h4>
     <p class="aviso" style="margin:0">Toque em “+ Pôr” para colocar a peça no mapa. Use as setas para mudar a ordem e × para tirar.</p>
     <div class="mlista" id="m-lista"></div>
@@ -457,7 +473,7 @@ dialog::backdrop{background:#0006}
   <div class="lista" id="fg-lista"></div>
 </section>
 <section class="tela" id="t-fichaver">
-  <div class="botoes naoimprime" style="margin-bottom:12px"><button class="btn claro" data-ir="fichas">← Fichas</button><button class="btn" id="b-saida-fv">Salvar ficha em PNG / imprimir</button><button class="btn claro" id="b-fv-peca">Abrir a peça desta ficha</button></div>
+  <div class="botoes naoimprime" style="margin-bottom:12px"><button class="btn claro" data-ir="fichas">← Fichas</button><button class="btn" id="b-saida-fv">Salvar ou imprimir a ficha</button><button class="btn claro" id="b-fv-peca">Abrir a peça desta ficha</button></div>
   <div class="folha-wrap"><button type="button" class="btn claro amplia naoimprime">Ampliar</button><div class="folha-espaco"><div class="folha" id="fv"></div></div></div>
 </section>
 <!-- ================= MAPAS GUARDADOS ================= -->
@@ -528,6 +544,7 @@ dialog::backdrop{background:#0006}
     <label class="btn claro" style="flex-direction:row;justify-content:center;color:var(--ink)">Escolher arquivo (PDF — melhor qualidade — ou imagem)<input type="file" id="du-arq" accept="application/pdf,.pdf,image/*" hidden></label>
     <div id="du-prev" style="margin:10px 0;min-height:60px;display:grid;place-items:center;background:#faf8f5;border-radius:10px"></div>
     <div class="linha"><label>Nome<input type="text" id="du-nome" required></label><label>Largura real (cm)<input type="number" step="0.1" id="du-larg" value="10"></label></div>
+    <label style="margin-top:8px;flex-direction:row;align-items:center;gap:8px;display:flex"><input type="checkbox" id="du-semcor" style="width:22px;height:22px;flex:none"> Ilustração colorida: manter as cores originais (sem aplicar cor)</label>
     <div class="botoes" style="margin-top:14px"><button class="btn" value="ok">Guardar</button><button class="btn claro" value="cancel" formnovalidate>Cancelar</button></div>
   </form>
 </dialog>
@@ -535,14 +552,16 @@ dialog::backdrop{background:#0006}
   <form method="dialog" style="text-align:center">
     <h3 style="margin-top:0" id="ds-tit">Salvar ficha</h3>
     <div style="text-align:left;margin-bottom:12px;padding:10px;border:1px solid var(--line);border-radius:12px">
-      <b style="font-size:14px">Para imprimir</b>
+      <b style="font-size:14px">Papel (para o PDF e para imprimir)</b>
       <div class="linha" style="margin-top:6px">
         <label>Papel<select id="ds-papel"><option value="A4">A4</option><option value="A3">A3</option><option value="Letter">Carta</option></select></label>
         <label>Margem<select id="ds-margem"><option value="0">Sem margem</option><option value="5">Pequena (0,5 cm)</option><option value="10">Normal (1 cm)</option></select></label>
       </div>
-      <p class="aviso" style="margin:6px 0 0">A folha sempre sai deitada, inteira e centralizada no papel. Na janela de impressão escolha a impressora (ou "Salvar como PDF").</p>
+      <p class="aviso" style="margin:6px 0 0">A folha sempre sai deitada, inteira e centralizada no papel.</p>
     </div>
-    <div class="botoes" style="justify-content:center"><button class="btn" value="png">Salvar em PNG</button><button class="btn" value="pdf">Imprimir / PDF</button></div>
+    <label id="ds-fmt-w" style="display:none;text-align:left;margin-bottom:10px">Formato do arquivo<select id="ds-fmt"><option value="pdf">PDF (alta qualidade, bom para textos e medidas)</option><option value="png">PNG (imagem)</option></select></label>
+    <div class="botoes" style="justify-content:center"><button class="btn" value="salvar">Salvar</button><button class="btn claro" value="print">Imprimir</button></div>
+    <p class="aviso" style="margin:6px 0 0" id="ds-fmt-aviso">Ao salvar, a janela do computador deixa você escolher PNG ou PDF. Imprimir abre a impressora.</p>
     <p class="aviso" id="ds-aviso">A ficha também fica guardada em Biblioteca → Fichas, do jeitinho que está agora.</p>
     <button class="btn claro" value="cancel" formnovalidate>Cancelar</button>
   </form>
@@ -690,13 +709,40 @@ const CARTELA="OFF WHITE|AZUL ANIS|PRETO|Avelã|Rami|AM Açafrão 1006P|VM Jelly
 
 // ---------- guardar no aparelho ----------
 const ler=(k,d)=>{try{const v=localStorage.getItem('al_'+k);return v?JSON.parse(v):d}catch(e){return d}};
-const gravar=(k,v)=>{try{localStorage.setItem('al_'+k,JSON.stringify(v));const s=document.getElementById('salvo');if(s){s.classList.add('on');clearTimeout(gravar.t);gravar.t=setTimeout(()=>s.classList.remove('on'),1600)}}catch(e){toast('Não consegui guardar neste aparelho')}};
+const gravar=(k,v)=>{try{localStorage.setItem('al_'+k,JSON.stringify(v));try{undoHook(k)}catch(e){}const s=document.getElementById('salvo');if(s){s.classList.add('on');clearTimeout(gravar.t);gravar.t=setTimeout(()=>s.classList.remove('on'),1600)}}catch(e){toast('Não consegui guardar neste aparelho')}};
 let cores=ler('cores2',null);
 if(!cores){const velhas=ler('cores',null);cores={ting:TING0.map(([n,h])=>({n,h})),pant:PANT0.map(([n,h])=>({n,h}))};
   if(velhas){for(const c of velhas.pant||[]){const n=c.n.toUpperCase();if(!cores.pant.some(x=>x.n===n))cores.pant.push({n,h:c.h})}}
   try{localStorage.setItem('al_cores2',JSON.stringify(cores))}catch(e){}}
 let LIN=ler('linhas',{});if(!ler('linMig2',0)){for(const a in LIN){const o=LIN[a];for(const k in o){const v=o[k];if(/^b/.test(k)&&Array.isArray(v)&&v[0]>=790&&v[0]<=1040&&v[1]>=255&&v[1]<=600)o[k]=[v[0]+60,v[1]+13]}}gravar('linhas',LIN);gravar('linMig2',1)}
 let CAR=ler('carPadrao',{dist:2,larg:''}); // pontas das linhas da ficha por artigo
+/* v95: PADRÃO POR MODELO + ESTAMPA. Cada modelo de peça guarda o lugar e o tamanho de cada estampa (frente, costas, barra,
+   carimbo, estampas extras). Ao trocar de modelo (ou de estampa), a peça recebe o padrão daquele modelo, sem mexer em nenhum
+   outro modelo, no mockup nem na Biblioteca. Guardado à parte (padroes), só muda quando ele aperta "Padronizar". */
+let PAD=ler('padroes',{});
+const miniOuFr=p=>String(p.fr&&p.fr.pos).startsWith('mini')?'mini':'frontal';
+function padChaves(p){const k={};if(p.fr&&p.fr.est)k.fr=`${p.artigo}|fr|${miniOuFr(p)}|${p.fr.est}`;if(p.co&&p.co.est)k.co=`${p.artigo}|co|${p.co.pos}|${p.co.est}`;if(p.barra)k.barra=`${p.artigo}|barra|${p.barra}`;if(p.carimbo)k.car=`${p.artigo}|car|${p.carimbo}`;return k}
+const padX=(p,x)=>x&&x.est&&x.onde&&x.lado?`${p.artigo}|x|${x.lado}|${x.onde}|${x.est}`:null;
+/* reset=true (troca de modelo): o que não tem padrão volta ao início do modelo, em vez de carregar o ajuste do modelo anterior */
+function aplicarPadroes(p,reset,quais,so){if(!p||!ART[p.artigo])return;const q=quais||['fr','co','barra','car','x'],K=padChaves(p);let d;
+  if(so)for(const r in K)if(!so.has(K[r]))delete K[r]; /* so: aplica só as chaves recém-padronizadas (peças salvas) */
+  if(q.includes('fr')&&p.fr&&(d=K.fr&&PAD[K.fr])){p.fr.dist=d.dist;p.fr.vz=d.vz;p.fr.dx=d.dx;p.fr.larg=d.larg||''}
+  if(q.includes('co')&&p.co){if(d=K.co&&PAD[K.co]){p.co.dist=d.dist;p.co.vz=d.vz;p.co.dx=d.dx;p.co.larg=d.larg||''}else if(reset){p.co.vz=1;p.co.larg=''}}
+  if(q.includes('barra')){if(d=K.barra&&PAD[K.barra]){p.barraVz=d.vz;p.barraDy=d.dy;p.barraLarg=d.larg||''}else if(reset){p.barraVz=undefined;p.barraDy=undefined;p.barraLarg=''}}
+  if(q.includes('car')&&(d=K.car&&PAD[K.car])){CAR={dist:d.dist,larg:d.larg};gravar('carPadrao',CAR)}
+  if(q.includes('x'))for(const x of p.extras||[]){const k=padX(p,x);if(k&&PAD[k]&&(!so||so.has(k))){d=PAD[k];x.dx=d.dx;x.dy=d.dy;x.vz=d.vz;x.larg=d.larg||''}else if(reset&&!so){x.dx=0;x.dy=0;x.vz=1;x.larg=''}}}
+function padronizarDe(p){const K=padChaves(p),r=[];r.chaves=new Set();
+  if(K.fr){PAD[K.fr]={dist:p.fr.dist,vz:+p.fr.vz||1,dx:+p.fr.dx||0,larg:p.fr.larg||''};r.push('frente')}
+  if(K.co){PAD[K.co]={dist:p.co.dist,vz:+p.co.vz||1,dx:+p.co.dx||0,larg:p.co.larg||''};r.push('costas')}
+  if(K.barra){PAD[K.barra]={vz:+p.barraVz||1,dy:+p.barraDy||0,larg:p.barraLarg||''};r.push('barra')}
+  if(K.car){PAD[K.car]={dist:CAR.dist,larg:CAR.larg};r.push('carimbo')}
+  for(const x of p.extras||[]){const k=padX(p,x);if(k){PAD[k]={dx:+x.dx||0,dy:+x.dy||0,vz:+x.vz||1,larg:x.larg||''};r.push('estampa extra')}}
+  for(const k of Object.values(K))r.chaves.add(k);for(const x of p.extras||[]){const k=padX(p,x);if(k)r.chaves.add(k)}
+  gravar('padroes',PAD);return r}
+/* peças salvas do mesmo modelo com as mesmas estampas acompanham o padrão (pedido dele em 04/12) */
+function pecasAfetadas(p,chaves){const K=chaves;return pecas.filter(q=>q.id!==p.id&&q.artigo===p.artigo&&!q.rascunho&&(()=>{const kq=padChaves(q);return Object.entries(kq).some(([r,k])=>r!=='car'&&K.has(k))||(q.extras||[]).some(x=>K.has(padX(q,x)))})())}
+const temPadrao=p=>Object.keys(PAD).some(k=>k.startsWith(p.artigo+'|'));
+function limparPadroes(p){let n=0;for(const k of Object.keys(PAD))if(k.startsWith(p.artigo+'|')){PAD[k]=undefined;delete PAD[k];n++}gravar('padroes',PAD);return n}
 let pecas=ler('pecas',[]), mapa=ler('mapa',{nome:'',texto:'',lado:'frente',itens:[]});
 /* notas de costura do mockup: peça ainda não salva e sem edição própria acompanha o que está no mockup */
 function sincCost(p){if(!p||!p.artigo||!ART[p.artigo])return;if(pecas.some(q=>q.id===p.id&&!q.rascunho))return;
@@ -763,14 +809,29 @@ function claridade(img){ // quanto clarear a foto branca para a cor de tingiment
   if(!L.length)return 1;L.sort((a,b)=>a-b);const med=L[Math.floor(L.length*.6)];return Math.min(1.35,Math.max(1,250/med))}
 // ---------- estado da peça ----------
 function novaPeca(){
-  return {id:'p'+Date.now(),artigo:'camiseta-unissex',ting:((typeof cores!=='undefined'&&cores.ting.find(c=>/1405P/.test(c.n)))||{n:'AZ PACÍFICO 1405P / 11407'}).n,
+  const q={id:'p'+Date.now(),artigo:'camiseta-unissex',ting:((typeof cores!=='undefined'&&cores.ting.find(c=>/1405P/.test(c.n)))||{n:'AZ PACÍFICO 1405P / 11407'}).n,
     fr:{est:'txt:brava',pos:'frontal',cor:'BRANCO',dist:ART['camiseta-unissex'].frontal},co:{est:'sereia-santacosta',pos:'nuca',cor:'BRANCO',dist:ART['camiseta-unissex'].nuca},
     barra:'sereia',barraCor:'BRANCO',barraTipo:'ESTAMPA',carimbo:'brava-carimbo',carimboCor:'GREY 3C',extras:[],
     ref:'',pedido:'',colecao:'VRA 2027',nome:'',obs:'',grade:{},costura:ART['camiseta-unissex'].costura};
+  aplicarPadroes(q,false);return q; /* v95: já nasce com o padrão do modelo + estampa */
 }
 let P=ler('atual',null)||novaPeca();
-const desf=[];let ultimoP=null,ultimoT=0;
-function marcarDesfazer(){const j=JSON.stringify(P);if(ultimoP&&ultimoP!==j&&Date.now()-ultimoT>900){desf.push(ultimoP);if(desf.length>40)desf.shift();ultimoT=Date.now()}if(ultimoP!==j)ultimoP=j;const b=document.getElementById('b-desfazer');if(b)b.hidden=!desf.length}
+/* v98: DESFAZER DE CADA TELA. Cada tela tem a sua própria lista do que foi mexido: Peça e Ficha desfazem a peça aberta,
+   Mapa desfaz o mapa, Mockups desfaz as Medidas e as notas de costura. Várias mudanças seguidas (<1 s) viram um passo só. */
+var UNDO=null;
+const undoNovo=()=>({pilha:[],ult:null,t:0,id:null,rest:0});
+const ctxDe=t=>t==='mapa'?'mapa':t==='mockups'?'medidas':'peca';
+const undoSnap={peca:()=>JSON.stringify(P),mapa:()=>JSON.stringify(mapa),
+  medidas:()=>JSON.stringify({m:MEDX,c:Object.fromEntries(Object.keys(ARTX).map(k=>[k,{costura:ARTX[k].costura,costPad:ARTX[k].costPad,semMed:ARTX[k].semMed}]))})};
+function undoBase(c){if(!UNDO)UNDO={peca:undoNovo(),mapa:undoNovo(),medidas:undoNovo()};const U=UNDO[c];let j;try{j=undoSnap[c]()}catch(e){return}
+  if(c==='peca'&&U.id!==P.id){U.pilha=[];U.id=P.id;U.ult=j;return}if(U.ult==null)U.ult=j}
+function registrarUndo(c){undoBase(c);const U=UNDO[c];if(U.rest)return;let j;try{j=undoSnap[c]()}catch(e){return}
+  if(U.ult==null||j===U.ult){botaoUndo();return}
+  if(j.length<3e6&&(Date.now()-U.t>900||!U.pilha.length)){U.pilha.push(U.ult);if(U.pilha.length>40)U.pilha.shift();U.t=Date.now()}
+  U.ult=j;botaoUndo()}
+function undoHook(k){if(k==='mapa')registrarUndo('mapa');else if(k==='medidas'||k==='x')registrarUndo('medidas')}
+function botaoUndo(){try{const b=document.getElementById('b-desfazer'),U=UNDO&&UNDO[ctxDe(telaAtual)];if(b)b.hidden=!(U&&U.pilha.length)}catch(e){}}
+function marcarDesfazer(){registrarUndo('peca')}
 function guardarP(){marcarDesfazer();gravar('atual',P);const i=pecas.findIndex(p=>p.id===P.id),c=JSON.parse(JSON.stringify(P));const salva=i>=0&&!pecas[i].rascunho;if(i>=0&&!salva){pecas[i]=c;gravar('pecas',pecas)}const t=document.getElementById('pc-nome');if(t)t.textContent=(P.ref||P.nome||'Peça sem referência')+(salva?(JSON.stringify(pecas[i])===JSON.stringify(c)?' ✓':' — mudanças ainda não salvas'):' — ainda não salva')}
 const hexDe0=(tipo,n)=>(cores[tipo].find(c=>c.n===n)||cores[tipo].find(c=>c.n.toUpperCase()===String(n).toUpperCase())||{h:'#cccccc'}).h;
 const hexDe=(tipo,n)=>n==='SEM COR'?(tipo==='ting'?'#ffffff':'#cccccc'):hexDe0(tipo,n);
@@ -903,6 +964,7 @@ function preencher(){
   $('#f-modelo').placeholder=ART[P.artigo].nome;$('#f-tingTexto').placeholder=P.ting.toUpperCase();
   $('#b-volta-pedido').hidden=!(pedido&&pedido.ids&&pedido.ids.includes(P.id));
   $$('.cbx').forEach(c=>c.sync());syncFaixas();
+  $('#b-padrao-limpar').hidden=!temPadrao(P);
   $('#f-cor-todas').value=P.corTodas||P.fr.cor||'BRANCO';dgBotao();
   if(!ART[P.artigo][painelSel==='co'?'co':'fr']&&(painelSel==='fr'||painelSel==='barra'||painelSel==='co'))painelSel=ART[P.artigo].fr?'fr':'co';
   if(painelSel[0]==='x'&&!(P.extras||[])[+painelSel.slice(1)])painelSel='fr';
@@ -939,13 +1001,19 @@ function ler_form(e){
   for(const k of['ref','pedido','colecao','nome','modelo','tingTexto','obs'])P[k]=$('#f-'+k).value.toUpperCase();
   if(id==='f-artigo'&&artigoAntes!==P.artigo){P.costura=A.costura||'';P.costuraBase=P.costura;P.ov=P.ov||{};for(const c of Object.keys(P.ov))if(c.startsWith('cost:'))delete P.ov[c]}
   $$('#f-grade input').forEach(i=>{const v=i.value.replace(/\D/g,'');if(v)P.grade[i.dataset.g]=v;else delete P.grade[i.dataset.g]});
+  /* v95: padrão do modelo + estampa */
+  if(id==='f-artigo'&&artigoAntes!==P.artigo)aplicarPadroes(P,true,['fr','co','barra','car']);
+  else if(id==='f-fr-pos'||id==='f-fr-est'||id==='f-fr-txt')aplicarPadroes(P,false,['fr']);
+  else if(id==='f-co-pos'||id==='f-co-est'||id==='f-co-txt')aplicarPadroes(P,false,['co']);
+  else if(id==='f-barra')aplicarPadroes(P,false,['barra']);
+  else if(id==='f-carimbo')aplicarPadroes(P,false,['car']);
   guardarP();
 }
 $('#t-peca').addEventListener('change',e=>{if(e.target.closest('.grade')||e.target.dataset.xr!=null)return;
   if(e.target.id==='f-car-dist'||e.target.id==='f-car-larg'){CAR={dist:$('#f-car-dist').value,larg:$('#f-car-larg').value};gravar('carPadrao',CAR);pintarEditor();return}
   if(e.target.id==='f-cor-todas'||e.target.closest('#dg-w')){if(e.target.closest('#dg-w'))return;if(e.target.value&&e.target.value.startsWith('__'))return;const c=$('#f-cor-todas').value;
     if(e.target.id==='f-cor-todas'){P.corTodas=c;const pt=(o,k)=>{o[k]=c};pt(P.fr,'cor');pt(P.co,'cor');pt(P,'barraCor');pt(P,'carimboCor');(P.extras||[]).forEach(x=>pt(x,'cor'));P.ov=P.ov||{};for(const k in P.ov)if(k.endsWith('.cor'))delete P.ov[k]}
-    guardarP();desenharExtras();preencher();pintarEditor();return}if(mudouExtra(e)){if(['txt','est'].includes(e.target.dataset.k))novaEstampaTalvez(P.extras[+e.target.dataset.x].est);return}ler_form(e);{const m=(e.target.id||'').match(/^f-(fr|co)-(txt|est)$/);if(m)setTimeout(()=>novaEstampaTalvez(P[m[1]].est),50);if(e.target.id==='f-barra')setTimeout(()=>novaEstampaTalvez(P.barra),50)}preencher();if(e.target.id==='f-artigo'){(P.extras||[]).forEach(x=>{const L=ART[P.artigo].lugares[x.lado]||{};if(!L[x.onde])x.onde=Object.keys(L)[0]});desenharExtras()}pintarEditor()});
+    guardarP();desenharExtras();preencher();pintarEditor();return}if(mudouExtra(e)){if(['txt','est'].includes(e.target.dataset.k))novaEstampaTalvez(P.extras[+e.target.dataset.x].est);return}ler_form(e);{const m=(e.target.id||'').match(/^f-(fr|co)-(txt|est)$/);if(m)setTimeout(()=>novaEstampaTalvez(P[m[1]].est),50);if(e.target.id==='f-barra')setTimeout(()=>novaEstampaTalvez(P.barra),50)}preencher();if(e.target.id==='f-artigo'){(P.extras||[]).forEach(x=>{const L=ART[P.artigo].lugares[x.lado]||{};if(!L[x.onde])x.onde=Object.keys(L)[0]});aplicarPadroes(P,true,['x']);guardarP();desenharExtras()}pintarEditor()});
 $('#t-peca').addEventListener('input',e=>{if(e.target.dataset.xr!=null){const i=+e.target.dataset.xr,x=P.extras[i],A=ART[P.artigo];const el=posicoes(P,x.lado).find(q=>q.papel==='extra'+i);if(!el)return;const v=+e.target.value,f=v/(el.w/A.esc);if(f>0&&isFinite(f))x.vz=Math.round((+x.vz||1)*f*1000)/1000;const t=$(`[data-xt="${i}"]`);if(t)t.textContent=String(v).replace('.',',')+' cm';guardarP();pintarEditor();return}if(e.target.dataset.x!=null){mudouExtra(e);return}if(e.target.matches('#f-grade input')){ler_form(e);somar()}else if(e.target.matches('input[type=text],textarea')&&!/-txt$/.test(e.target.id))ler_form(e)});
 
 // ---------- textos da ficha ----------
@@ -982,6 +1050,8 @@ function tintaForte(im){if(im._tintaF)return im._tintaF;const c=document.createE
 function vazarBranco(im){if(im._vaz)return im._vaz;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0); // branco/quase branco DENTRO da arte (textura, furinhos) vira vazado ao pintar de uma cor
   const d=x.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){const w=Math.min(a[i],a[i+1],a[i+2]);if(w>=235)a[i+3]=0;else if(w>200)a[i+3]=a[i+3]*(235-w)/35}x.putImageData(d,0,0);return im._vaz=c}
 const daTinta=(chave,im)=>ehTextura(im)?tintaForte(im):(EST[chave]&&EST[chave].knock?tinta(im):vazarBranco(im));
+const semCorEst=k=>/^SEM COR$/i.test(String((INFO[k]||{}).cor||''));
+function imgEstURL(k){return semCorEst(k)?estMapaURL(k,'SEM COR'):pretoURL(k)}
 function pretoURL(chave){garantirTexto(chave);if(cacheURL[chave])return cacheURL[chave];const im=IMG['e-'+chave];if(!im)return '';const s=Math.min(1,1400/im.width);
   const t=tingir(daTinta(chave,im),'#111111',Math.round(im.width*s),Math.round(im.height*s));return cacheURL[chave]=semMargem(t).toDataURL()}
 /* corta as margens transparentes da arte (só na ficha): a arte ocupa o quadro inteiro */
@@ -1069,7 +1139,7 @@ function fichaHTML0(p){
     const tt=String(O(it.id,'tam','')),nt=tt.includes('\n')?tt.split('\n').length:1;
     const corT=p.deg&&p.deg.on?'COR: DEGRADÊ '+degCores(p).join(' > '):'COR: '+(/^SEM COR$/i.test(String(it.cor||''))?'ILUSTRADA':String(it.cor||'')),tamV='TAMANHO: '+String(tamD||''),dl=nLinhas(corT.toUpperCase(),w-14,'10.5px Arial')+1+nLinhas(tamV.toUpperCase(),w-14,'10.5px Arial');
     const hh=(it.titulo?18:0)+ih+12+dl*14+10+(lt?nLinhas(lt.toUpperCase(),w-12,'bold 10px Arial')*13+11:12);
-    const html=ab(x,top,w,null,'cx',`${it.titulo?`<div class="vm" style="padding:3px 2px 0">${esc(it.titulo)}</div>`:''}<div class="im" style="height:${ih}px"><img src="${pretoURL(it.chave)}" alt=""></div>
+    const html=ab(x,top,w,null,'cx',`${it.titulo?`<div class="vm" style="padding:3px 2px 0">${esc(it.titulo)}</div>`:''}<div class="im" style="height:${ih}px"><img src="${/^SEM COR$/i.test(String(O(it.id,'cor',it.cor)||''))?estMapaURL(it.chave,'SEM COR'):pretoURL(it.chave)}" alt=""></div>
       <div class="dd"><div>COR: ${ed(`b:${it.id}.cor`,O(it.id,'cor',p.deg&&p.deg.on?`DEGRADÊ ${degCores(p).map(c=>String(c).toUpperCase()).join(' > ')}`:(/^SEM COR$/i.test(String(it.cor||''))?'ILUSTRADA':String(it.cor).toUpperCase())))}</div><div>TIPO: ${ed(`b:${it.id}.tipo`,it.tipo||'ESTAMPA')}</div><div>TAMANHO: ${ed(`b:${it.id}.tam`,tamD)}</div></div><div class="vm lc ed" contenteditable="true" data-c="b:${it.id}.loc">${esc(lt)}</div>`);
     return {html,hh};
   };
@@ -1106,20 +1176,35 @@ function fichaHTML0(p){
 }
 
 // ---------- mapa ----------
+/* v97: imagem da estampa/carimbo no mapa (na cor escolhida; SEM COR = como foi subida) */
+const cacheMapaEst={};
+function estMapaURL(chave,cor){garantirTexto(chave);const im=IMG['e-'+chave];if(!im)return '';const k=chave+'|'+cor+'|'+(EST[chave]&&EST[chave].w);if(cacheMapaEst[k])return cacheMapaEst[k];
+  const sc=Math.min(1,1400/im.width),w=Math.max(1,Math.round(im.width*sc)),h=Math.max(1,Math.round(im.height*sc));let c;
+  if(cor==='SEM COR'||/ILUSTRAD|ORIGINAL/.test(String(cor).toUpperCase())){c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(reduzir(im,w,h),0,0,w,h)}
+  else c=tingir(daTinta(chave,im),hexDe('pant',cor),w,h);
+  return cacheMapaEst[k]=semMargem(c).toDataURL()}
+/* quais lados cada peça mostra, conforme a opção "Mostrar" */
+function ladosMapa(itens){const modo=mapa.lado||'frente',vistos=new Set(),r=new Map();
+  for(const p of itens){let l;if(modo==='ambos')l=['frente','costas'];else if(modo==='um'){l=vistos.has(p.artigo)?['frente']:['frente','costas'];vistos.add(p.artigo)}
+    else if(modo==='escolher')l=(mapa.ambos||{})[p.id]?['frente','costas']:['frente'];else l=[modo];r.set(p.id,l)}
+  return r}
 function mapaHTML(){
   const itens=mapa.itens.map(id=>pecas.find(p=>p.id===id)).filter(Boolean);mapa.pos=mapa.pos||{};
-  const vis=[];for(const p of itens){const lados=mapa.lado==='ambos'?['frente','costas']:[mapa.lado];for(const l of lados)if(IMG[`${p.artigo}-${l}-peca`])vis.push({p,l,k:p.id+'|'+l})}
+  const LM=ladosMapa(itens),vis=[];for(const p of itens){for(const l of LM.get(p.id))if(IMG[`${p.artigo}-${l}-peca`])vis.push({p,l,k:p.id+'|'+l})}
   if(mapa.texto)vis.push({k:'texto'});
   const n=Math.max(1,vis.length),cols=n<=4?n:n<=8?4:n<=12?6:Math.ceil(Math.sqrt(n*1.6)),rows=Math.ceil(n/cols);
   const X0=22,Y0=62,W=1123-44,H=794-62-22,g=10,cw=(W-g*(cols-1))/cols,ch=(H-g*(rows-1))/rows;
   const figs=vis.map((v,i)=>{let q=mapa.pos[v.k];if(!q){q={x:X0+(i%cols)*(cw+g),y:Y0+Math.floor(i/cols)*(ch+g),w:cw,h:ch}}
     const st=`left:${q.x}px;top:${q.y}px;width:${q.w}px;height:${q.h}px`;
-    if(v.k==='texto')return `<div class="mfig mtexto" data-k="texto" style="${st}">${esc(mapa.texto)}<span class="alca">↘</span></div>`;
-    return `<figure class="mfig" data-k="${esc(v.k)}" style="${st}"><img src="${desenhar(v.p,v.l).toDataURL('image/png')}" alt=""><figcaption>${esc(v.p.ref||'')} ${esc(v.p.ting)}</figcaption><span class="alca">↘</span></figure>`});
+    if(v.k==='texto')return `<div class="mfig mtexto" data-k="texto" style="${st}">${esc(mapa.texto)}<span class="alca naoimprime">↘</span></div>`;
+    return `<figure class="mfig" data-k="${esc(v.k)}" style="${st}"><img src="${desenhar(v.p,v.l).toDataURL('image/png')}" alt="">${mapa.legenda?`<figcaption>${esc(v.p.ref||'')} ${esc(v.p.ting)}</figcaption>`:''}<span class="alca naoimprime">↘</span></figure>`});
+  /* estampas e carimbos soltos no mapa */
+  (mapa.est||[]).forEach((e,i)=>{const k='e:'+e.id,q=mapa.pos[k]||{x:60+(i%6)*40,y:90+(i%6)*40,w:220,h:160},u=estMapaURL(e.chave,e.cor);if(!u)return;
+    figs.push(`<figure class="mfig mest" data-k="${esc(k)}" style="left:${q.x}px;top:${q.y}px;width:${q.w}px;height:${q.h}px"><img src="${u}" alt=""><button type="button" class="rm naoimprime" data-rm="${esc(e.id)}" aria-label="Tirar">×</button><span class="alca naoimprime">↘</span></figure>`)});
   return `<div class="tit">SANTACOSTA<br><b>MAPA ${esc(mapa.nome.toUpperCase())}</b></div>${figs.join('')||'<p style="position:absolute;left:22px;top:70px;color:#888">Nenhuma peça no mapa ainda. Toque em “+ Pôr” na lista acima.</p>'}`;
 }
 {let arr=null;
- $('#mapa').addEventListener('pointerdown',e=>{const f=e.target.closest('.mfig');if(!f)return;e.preventDefault();
+ $('#mapa').addEventListener('pointerdown',e=>{const f=e.target.closest('.mfig');if(!f||e.target.closest('.rm'))return;e.preventDefault();
    const s=$('#mapa').getBoundingClientRect().width/1123;
    arr={f,s,x:e.clientX,y:e.clientY,l:f.offsetLeft,t:f.offsetTop,w:f.offsetWidth,h:f.offsetHeight,res:!!e.target.closest('.alca')};
    f.classList.add('arrastando');f.setPointerCapture(e.pointerId)});
@@ -1131,6 +1216,16 @@ function mapaHTML(){
  $('#mapa').addEventListener('pointerup',fim);$('#mapa').addEventListener('pointercancel',fim);}
 
 // ---------- ficha em PNG (desenha a ficha num canvas, funciona no iPad) ----------
+/* v94: a imagem entra no PNG como aparece na tela. Antes ela era esticada até encher a caixa inteira; no mapa a caixa
+   é mais larga que o vestido (na tela o "object-fit:contain" encaixa sem esticar) e o vestido saía achatado no PNG. */
+function desenharImg(x,el,cs,l,t,w,h){ /* medidas do CSS já estão no tamanho da folha (1123 px) */
+  const px=v=>parseFloat(v)||0,pl=px(cs.paddingLeft)+px(cs.borderLeftWidth),pr=px(cs.paddingRight)+px(cs.borderRightWidth),pt=px(cs.paddingTop)+px(cs.borderTopWidth),pb=px(cs.paddingBottom)+px(cs.borderBottomWidth);
+  const cx=l+pl,cy=t+pt,cw=w-pl-pr,ch=h-pt-pb,nw=el.naturalWidth,nh=el.naturalHeight,fit=cs.objectFit||'fill';if(cw<=0||ch<=0)return;
+  if(fit==='fill'){x.drawImage(el,cx,cy,cw,ch);return}
+  const op=String(cs.objectPosition||'50% 50%').split(' '),pos=(v,sobra)=>{v=v||'50%';if(v.endsWith('%'))return sobra*parseFloat(v)/100;if(v==='left'||v==='top')return 0;if(v==='right'||v==='bottom')return sobra;if(v==='center')return sobra/2;return parseFloat(v)||0};
+  let k=fit==='cover'?Math.max(cw/nw,ch/nh):fit==='none'?1:Math.min(cw/nw,ch/nh);if(fit==='scale-down')k=Math.min(k,1);
+  const dw=nw*k,dh=nh*k,dx=cx+pos(op[0],cw-dw),dy=cy+pos(op[1]||op[0],ch-dh);
+  x.save();x.beginPath();x.rect(cx,cy,cw,ch);x.clip();x.drawImage(el,dx,dy,dw,dh);x.restore()}
 function fichaPNG(raiz,K=3){
   const R0=raiz.getBoundingClientRect(),s=R0.width/1123,c=document.createElement('canvas');c.width=1123*K;c.height=794*K;
   const x=c.getContext('2d');x.scale(K,K);x.fillStyle='#fff';x.fillRect(0,0,1123,794);
@@ -1138,14 +1233,16 @@ function fichaPNG(raiz,K=3){
   const cor=v=>v&&v!=='transparent'&&!/rgba\(.*,\s*0\)$/.test(v);
   const els=[raiz,...raiz.querySelectorAll('*')];
   for(const el of els){if(el.closest('.pt,.naoimprime')||el.closest('svg'))continue;const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')continue;
-    const[l,t,w,h]=box(el.getBoundingClientRect());if(!w||!h)continue;const rad=parseFloat(cs.borderTopLeftRadius)||0;
+    const[l,t,w,h]=box(el.getBoundingClientRect());if(!w||!h)continue;
+    /* v94: célula de tabela com bordas juntas (como na tela): linha única em cima da divisa, sem canto arredondado (no PDF em alta aparecia linha dupla) */
+    const colap=/^T[DH]$/.test(el.tagName)&&el.closest('table')&&getComputedStyle(el.closest('table')).borderCollapse==='collapse';const rad=colap?0:(parseFloat(cs.borderTopLeftRadius)||0);
     const caminho=()=>{x.beginPath();if(rad&&x.roundRect)x.roundRect(l,t,w,h,rad);else x.rect(l,t,w,h)};
     if(cor(cs.backgroundColor)&&!el.matches('.ed:focus')){x.fillStyle=cs.backgroundColor;caminho();x.fill()}
     const bw=['Top','Right','Bottom','Left'].map(d=>parseFloat(cs['border'+d+'Width'])||0),bc=['Top','Right','Bottom','Left'].map(d=>cs['border'+d+'Color']);
-    if(bw.every(v=>v===bw[0])&&bw[0]&&bc.every(v=>v===bc[0])&&cs.borderTopStyle!=='none'){x.strokeStyle=bc[0];x.lineWidth=bw[0];x.beginPath();if(rad&&x.roundRect)x.roundRect(l+bw[0]/2,t+bw[0]/2,w-bw[0],h-bw[0],rad);else x.rect(l+bw[0]/2,t+bw[0]/2,w-bw[0],h-bw[0]);x.stroke()}
+    if(!colap&&bw.every(v=>v===bw[0])&&bw[0]&&bc.every(v=>v===bc[0])&&cs.borderTopStyle!=='none'){x.strokeStyle=bc[0];x.lineWidth=bw[0];x.beginPath();if(rad&&x.roundRect)x.roundRect(l+bw[0]/2,t+bw[0]/2,w-bw[0],h-bw[0],rad);else x.rect(l+bw[0]/2,t+bw[0]/2,w-bw[0],h-bw[0]);x.stroke()}
     else bw.forEach((b,i)=>{if(!b||cs['border'+['Top','Right','Bottom','Left'][i]+'Style']==='none')return;x.strokeStyle=bc[i];x.lineWidth=b;x.beginPath();
-      if(i===0){x.moveTo(l,t+b/2);x.lineTo(l+w,t+b/2)}if(i===2){x.moveTo(l,t+h-b/2);x.lineTo(l+w,t+h-b/2)}if(i===3){x.moveTo(l+b/2,t);x.lineTo(l+b/2,t+h)}if(i===1){x.moveTo(l+w-b/2,t);x.lineTo(l+w-b/2,t+h)}x.stroke()});
-    if(el.tagName==='IMG'&&el.complete&&el.naturalWidth){try{x.drawImage(el,l,t,w,h)}catch(e){}}
+      const o=colap?0:b/2;if(i===0){x.moveTo(l,t+o);x.lineTo(l+w,t+o)}if(i===2){x.moveTo(l,t+h-o);x.lineTo(l+w,t+h-o)}if(i===3){x.moveTo(l+o,t);x.lineTo(l+o,t+h)}if(i===1){x.moveTo(l+w-o,t);x.lineTo(l+w-o,t+h)}x.stroke()});
+    if(el.tagName==='IMG'&&el.complete&&el.naturalWidth){try{desenharImg(x,el,cs,l,t,w,h)}catch(e){}}
     for(const n of el.childNodes){if(n.nodeType!==3||!n.data.trim())continue; // textos deste elemento (na ordem, para um quadro cobrir o de baixo)
       x.font=`${cs.fontStyle} ${cs.fontWeight} ${parseFloat(cs.fontSize)}px ${cs.fontFamily}`;x.fillStyle=cs.color;x.textBaseline='middle';
       const up=cs.textTransform==='uppercase';const rg=document.createRange();let run='',rx=0,ry=null,rh=0;
@@ -1163,13 +1260,31 @@ function descricaoPeca(q){const tg=String(q.ting||'').split('/')[0].trim(),f=q.f
   const cor=f?(/ORIGINAL|ILUSTRAD|^SEM COR$/i.test(f.cor||'')?'ILUSTRADA':String(f.cor||'').split('/')[0].trim()):'';
   return [ART[q.artigo]?ART[q.artigo].nome:'',tg,f?nomeEst(f.est):'',cor].filter(Boolean).join(' ').toUpperCase()}
 const nomeFicha=raiz=>{if(raiz&&raiz.id==='mapa')return ('MAPA - '+(mapa.nome||'SEM NOME')).toUpperCase().replace(/[\\/:*?"<>|]+/g,' ').trim()+'.png';const q=pecaDe(raiz)||P;return (([q.ref,descricaoPeca(q)].filter(Boolean).join(' - '))||'FICHA').replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,' ').trim()+'.png'};
+/* v94: PDF de verdade (antes "PDF" só abria a janela de imprimir). A folha é desenhada como no PNG, em ~300 pontos por
+   polegada no papel escolhido, sem compressão com perda (texto e medidas nítidos). Várias fichas = um PDF com várias páginas. */
+let jsPDFp=null;
+function carregarJsPDF(){return jsPDFp||(jsPDFp=new Promise((ok,erro)=>{if(window.jspdf)return ok(window.jspdf.jsPDF);const sc=document.createElement('script');sc.src='arquivos/jspdf/jspdf.umd.min.js';sc.onload=()=>window.jspdf?ok(window.jspdf.jsPDF):erro(new Error('jsPDF'));sc.onerror=()=>{jsPDFp=null;erro(new Error('jsPDF'))};document.head.append(sc)}))}
+async function salvarArquivo(blob,nome,destino,tipo){
+  if(destino){try{const fh=destino.kind==='directory'?await destino.getFileHandle(nome,{create:true}):destino;const w=await fh.createWritable();await w.write(blob);await w.close();toast('Salvo: '+nome);return true}catch(e){toast('Não consegui salvar nessa pasta');return false}}
+  const file=new File([blob],nome,{type:tipo});
+  if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[file],title:nome});return true}catch(e){if(e.name==='AbortError')return false}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);toast('Salvo: '+nome);return true}
+async function gerarPDF(raizes){const J=await carregarJsPDF();const cf=ler('impressao',{papel:'A4',margem:'5'}),P0={A4:[297,210],A3:[420,297],Letter:[279.4,215.9]}[cf.papel]||[297,210],m=+cf.margem||0;
+  const aw=P0[0]-2*m,ah=P0[1]-2*m,e=Math.min(aw/1123,ah/794),fw=1123*e,fh=794*e;
+  /* resolução: ~300 por polegada no papel, sem passar do limite de tamanho de imagem do iPad (16 milhões de pontos) */
+  const K=Math.max(2,Math.min(Math.sqrt(16e6/(1123*794)),(fw/25.4*300)/1123));
+  const doc=new J({orientation:'landscape',unit:'mm',format:cf.papel==='Letter'?'letter':cf.papel.toLowerCase(),compress:true});
+  raizes.forEach((r,i)=>{if(i)doc.addPage();const c=fichaPNG(r,K);doc.addImage(c,'PNG',m+(aw-fw)/2,m+(ah-fh)/2,fw,fh,undefined,'FAST');c.width=c.height=1});
+  return doc.output('blob')}
+async function salvarPDF(raizes,pre){if(!raizes||!raizes.length)return;document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
+  const nome=raizes.length>1?('FICHAS - '+dataBR(Date.now()).replace(/[\/:]/g,'-')+'.pdf'):nomeFicha(raizes[0]).replace(/\.png$/i,'.pdf');
+  let destino=pre||null;try{if(!pre&&window.showSaveFilePicker)destino=await showSaveFilePicker({suggestedName:nome,types:[{description:'Arquivo PDF',accept:{'application/pdf':['.pdf']}}]})}catch(e){if(e.name==='AbortError')return}
+  toast('Gerando o PDF…');let blob;try{blob=await gerarPDF(raizes)}catch(e){console.error(e);avisoErro('Não consegui gerar o PDF ('+(e&&e.message||e)+'). Tente salvar em PNG ou Imprimir.');return}
+  await salvarArquivo(blob,nome,destino,'application/pdf')}
 async function salvarFichaPNG(raiz,destino){if(!raiz)return;if(pecaDe(raiz)===P)salvar(true);document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
   const q=pecaDe(raiz)||P,nome=nomeFicha(raiz);
   const c=fichaPNG(raiz);const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob){toast('Não consegui gerar a imagem');return}
-  if(destino){try{const fh=destino.kind==='directory'?await destino.getFileHandle(nome,{create:true}):destino;const w=await fh.createWritable();await w.write(blob);await w.close();toast('Ficha salva: '+nome);return}catch(e){toast('Não consegui salvar nessa pasta');return}}
-  const file=new File([blob],nome,{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[file],title:nome});return}catch(e){if(e.name==='AbortError')return}}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);toast('Ficha salva em PNG')}
+  await salvarArquivo(blob,nome,destino,'image/png')}
 
 
 // ---------- biblioteca de fichas e mapas (guardadas no aparelho, com espaço grande) ----------
@@ -1191,17 +1306,21 @@ async function guardarFicha(raiz,q0){const q=q0||pecaDe(raiz)||P;if(!q)return;tr
 let saidaAlvo=null;
 function saida(raizes,tela,guardar=true){saidaAlvo={raizes,tela,guardar};const m=tela==='mapa';$('#ds-tit').textContent=m?'Salvar mapa':'Salvar ficha';
   $('#ds-aviso').textContent=m?'O mapa também fica guardado em Biblioteca → Mapas.':'A ficha também fica guardada em Biblioteca → Fichas, do jeitinho que está agora.';
-  const cf=ler('impressao',{papel:'A4',margem:'5'});$('#ds-papel').value=cf.papel;$('#ds-margem').value=cf.margem;$('#dlg-saida').showModal()}
-$('#dlg-saida').addEventListener('close',async()=>{const a=saidaAlvo,v=$('#dlg-saida').returnValue;saidaAlvo=null;if(!a||(v!=='png'&&v!=='pdf'))return;gravar('impressao',{papel:$('#ds-papel').value,margem:$('#ds-margem').value});
-  if(a.tela==='mapa'){guardarMapa();if(v==='png'){let d=null;try{if(window.showSaveFilePicker)d=await showSaveFilePicker({suggestedName:nomeFicha($('#mapa')),types:[{description:'Imagem PNG',accept:{'image/png':['.png']}}]})}catch(e){if(e.name==='AbortError')return}await salvarFichaPNG($('#mapa'),d)}else imprimir('mapa');return}
-  if(v==='png'){let destino=null; // escolher onde salvar (pasta do cliente) — no computador abre a janela do Windows; no iPad abre o compartilhar (Salvar em Arquivos)
-    try{if(a.raizes.length>1&&window.showDirectoryPicker)destino=await showDirectoryPicker({mode:'readwrite'});
-      else if(a.raizes.length===1&&window.showSaveFilePicker)destino=await showSaveFilePicker({suggestedName:nomeFicha(a.raizes[0]),types:[{description:'Imagem PNG',accept:{'image/png':['.png']}}]})}catch(e){if(e.name==='AbortError')return}
-    for(const r of a.raizes){await salvarFichaPNG(r,destino);if(a.raizes.length>1&&!destino)await new Promise(ok=>setTimeout(ok,700))}
-    if(a.guardar)for(const r of a.raizes){await guardarFicha(r,fixarDaFicha(r))}}
-  else if(a.guardar)for(const r of a.raizes){await guardarFicha(r,fixarDaFicha(r))}
-  if(v==='pdf'){
-  imprimir(a.tela)}});
+  const cf=ler('impressao',{papel:'A4',margem:'5'});$('#ds-papel').value=cf.papel;$('#ds-margem').value=cf.margem;{const sem=!window.showSaveFilePicker||raizes.length>1;$('#ds-fmt-w').style.display=sem?'':'none';$('#ds-fmt-aviso').textContent=sem?'Escolha o formato acima. Imprimir abre a impressora.':'Ao salvar, a janela do computador deixa você escolher PNG ou PDF. Imprimir abre a impressora.'}$('#dlg-saida').showModal()}
+$('#dlg-saida').addEventListener('close',async()=>{const a=saidaAlvo,v0=$('#dlg-saida').returnValue;saidaAlvo=null;if(!a||!['salvar','print'].includes(v0))return;gravar('impressao',{papel:$('#ds-papel').value,margem:$('#ds-margem').value});
+  const guardarTudo=async()=>{if(a.tela==='mapa')guardarMapa();else if(a.guardar)for(const r of a.raizes){await guardarFicha(r,fixarDaFicha(r))}};
+  if(v0==='print'){await guardarTudo();imprimir(a.tela);return}
+  /* um botão só: no computador (arquivo único) o formato sai da janela do Windows; em lote ou no tablet vale o seletor "Formato" */
+  let v=$('#ds-fmt').value,pre=null;
+  if(a.raizes.length===1&&window.showSaveFilePicker){const r0=a.raizes[0],nome=nomeFicha(a.tela==='mapa'?$('#mapa'):r0);
+    try{pre=await showSaveFilePicker({suggestedName:nome,types:[{description:'Imagem PNG',accept:{'image/png':['.png']}},{description:'Arquivo PDF',accept:{'application/pdf':['.pdf']}}]})}catch(e){if(e.name==='AbortError')return;pre=null}
+    if(pre)v=/\.pdf$/i.test(pre.name)?'pdf':'png'}
+  if(v==='pdf'){await guardarTudo();await salvarPDF(a.raizes,pre);return}
+  if(a.tela==='mapa'){guardarMapa();await salvarFichaPNG($('#mapa'),pre);return}
+  let destino=pre;
+  if(!destino){try{if(a.raizes.length>1&&window.showDirectoryPicker)destino=await showDirectoryPicker({mode:'readwrite'})}catch(e){if(e.name==='AbortError')return}}
+  for(const r of a.raizes){await salvarFichaPNG(r,destino);if(a.raizes.length>1&&!destino)await new Promise(ok=>setTimeout(ok,700))}
+  if(a.guardar)for(const r of a.raizes){await guardarFicha(r,fixarDaFicha(r))}});
 $('#b-saida-ficha').onclick=()=>saida([$('#ficha .fichaA')],'ficha');
 $('#b-saida-lote').onclick=()=>saida([...$$('#lote .fichaA')],'lote');
 $('#b-saida-fv').onclick=()=>saida([$('#fv .fichaA')],'fichaver',false);
@@ -1285,7 +1404,7 @@ let telaAtual=null;const pilha=[];
 function ir(t,voltando){document.querySelectorAll('.folha-wrap.cheia').forEach(w=>{w.classList.remove('cheia');const b=w.querySelector('.amplia');if(b)b.textContent='Ampliar'});document.documentElement.style.overflow='';
   if(t==='medidas')t='mockups'; /* a aba Medidas agora fica dentro de cada mockup */
   if(!voltando&&telaAtual&&telaAtual!==t){pilha.push(telaAtual);try{history.pushState({t},'','#'+t)}catch(e){}}
-  telaAtual=t;$('#b-voltar').hidden=!pilha.length;
+  telaAtual=t;$('#b-voltar').hidden=!pilha.length;try{undoBase(ctxDe(t));botaoUndo()}catch(e){}
   const naBib=BIB.some(([k])=>k===t);
   $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t||(b.hasAttribute('data-bib')&&naBib)));
   if(naBib){const sec=$('#t-'+t);let sn=sec.querySelector('.subnav');if(!sn){sn=document.createElement('div');sn.className='subnav naoimprime';sec.prepend(sn);
@@ -1293,7 +1412,7 @@ function ir(t,voltando){document.querySelectorAll('.folha-wrap.cheia').forEach(w
     sn.innerHTML=BIB.map(([k,n])=>`<button data-t="${k}" class="${k===t?'on':''}">${n}</button>`).join('')+(window.NUVEM&&NUVEM.email==='jottap1605@gmail.com'?'<button data-nv="acesso" style="margin-left:auto">Acesso</button>':'')+'<button data-nv="sair" title="'+(window.NUVEM?NUVEM.email:'')+'">Sair</button>'}
   $$('.tela').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
   if(t==='ficha')$('#ficha').innerHTML=fichaHTML(P);
-  if(t==='mapa'){$('#m-nome').value=mapa.nome;$('#m-texto').value=mapa.texto;$('#m-lado').value=mapa.lado;$('#mapa').innerHTML=mapaHTML();listarMapa()}
+  if(t==='mapa'){$('#m-nome').value=mapa.nome;$('#m-texto').value=mapa.texto;$('#m-lado').value=mapa.lado||'frente';$('#m-legenda').checked=!!mapa.legenda;preencherMapaEst();$('#mapa').innerHTML=mapaHTML();listarMapa()}
   if(t==='salvas')listar();
   if(t==='estampas')listarEst();
   if(t==='mockups')listarMockups();
@@ -1304,9 +1423,17 @@ function ir(t,voltando){document.querySelectorAll('.folha-wrap.cheia').forEach(w
   requestAnimationFrame(encaixar);scrollTo(0,0);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-t],[data-ir]');if(b)ir(b.dataset.t||b.dataset.ir)});
-$('#b-desfazer').onclick=()=>{if(!desf.length)return;const ant=desf.pop();P=JSON.parse(ant);ultimoP=ant;ultimoT=Date.now();gravar('atual',P);
-  const i=pecas.findIndex(p=>p.id===P.id);if(i>=0&&pecas[i].rascunho){pecas[i]=JSON.parse(ant);gravar('pecas',pecas)}
-  $('#b-desfazer').hidden=!desf.length;desenharExtras();preencher();pintarEditor();if(telaAtual==='ficha')$('#ficha').innerHTML=fichaHTML(P),encaixar();toast('Desfeito')};
+function mostrarMapaTela(){$('#m-nome').value=mapa.nome||'';$('#m-texto').value=mapa.texto||'';$('#m-lado').value=mapa.lado||'frente';$('#m-legenda').checked=!!mapa.legenda;preencherMapaEst();$('#mapa').innerHTML=mapaHTML();listarMapa();encaixar()}
+function restaurarMedidas(o){for(const k of Object.keys(MEDX))delete MEDX[k];Object.assign(MEDX,o.m);gravar('medidas',MEDX);
+  for(const k in o.c){const x=ARTX[k];if(!x)continue;for(const f of['costura','costPad','semMed']){if(o.c[k][f]===undefined)delete x[f];else x[f]=o.c[k][f]}}
+  salvarArtx();aplicarArtx();aplicarMed();atualizarTudo();if(telaAtual==='mockups')listarMockups()}
+$('#b-desfazer').onclick=()=>{const c=ctxDe(telaAtual),U=UNDO&&UNDO[c];if(!U||!U.pilha.length)return;const ant=U.pilha.pop();U.rest=1;
+  try{if(c==='peca'){P=JSON.parse(ant);gravar('atual',P);
+      const i=pecas.findIndex(p=>p.id===P.id);if(i>=0&&pecas[i].rascunho){pecas[i]=JSON.parse(ant);gravar('pecas',pecas)}
+      desenharExtras();preencher();pintarEditor();if(telaAtual==='ficha')$('#ficha').innerHTML=fichaHTML(P),encaixar()}
+    else if(c==='mapa'){mapa=JSON.parse(ant);gravar('mapa',mapa);mostrarMapaTela()}
+    else restaurarMedidas(JSON.parse(ant))}finally{U.rest=0}
+  U.ult=ant;U.t=Date.now();botaoUndo();toast('Desfeito')};
 $('#b-voltar').onclick=()=>{if(pilha.length)history.back()};
 addEventListener('popstate',()=>{const t=pilha.pop();if(t)ir(t,true);else $('#b-voltar').hidden=true});
 let larguraAntes=innerWidth;addEventListener('resize',()=>{if(innerWidth!==larguraAntes){larguraAntes=innerWidth;encaixar()}});
@@ -1331,6 +1458,17 @@ $('#b-ficha').onclick=()=>ir('ficha');
 $('#b-mapa').onclick=()=>{salvar(true);if(!mapa.itens.includes(P.id))mapa.itens.push(P.id);gravar('mapa',mapa);toast('Peça no mapa ('+mapa.itens.length+')')};
 $('#b-salvar-topo').onclick=()=>{salvar();$('#pc-nome').textContent=(P.ref||P.nome||'Peça sem referência')+' ✓'};
 $('#b-nova-topo').onclick=()=>$('#b-nova').click();
+function padronizarAgora(){const A=ART[P.artigo],K=padChaves(P);if(!Object.keys(K).length&&!(P.extras||[]).length){toast('Escolha uma estampa primeiro');return}
+  const chaves=new Set(Object.values(K));for(const x of P.extras||[]){const k=padX(P,x);if(k)chaves.add(k)}
+  const afet=pecasAfetadas(P,chaves),jaTem=[...chaves].some(k=>PAD[k]);
+  const txt='Padronizar '+A.nome+' com esta peça?'+(jaTem?'\nIsso troca o padrão que já existia.':'')+(afet.length?'\n\n'+afet.length+' peça(s) salva(s) deste modelo com as mesmas estampas vão acompanhar o novo padrão ('+afet.slice(0,4).map(q=>q.ref||q.nome||'SEM REF.').join(', ')+(afet.length>4?'…':'')+'). As fichas já guardadas na Biblioteca não mudam.':'');
+  if(!confirm(txt))return;
+  const r=padronizarDe(P);let n=0;for(const q of afet){aplicarPadroes(q,false,['fr','co','barra','x'],r.chaves);n++}
+  if(n)gravar('pecas',pecas);
+  toast('Padrão de '+A.nome+' guardado ('+r.join(', ')+')'+(n?' e '+n+' peça(s) salva(s) atualizada(s)':''));preencher();if(typeof atualizarMapa==='function')try{atualizarMapa()}catch(e){}}
+$('#b-padronizar').onclick=padronizarAgora;
+$('#b-padronizar-ficha').onclick=padronizarAgora;
+$('#b-padrao-limpar').onclick=()=>{if(!confirm('Apagar os padrões guardados de '+ART[P.artigo].nome+'? As peças já salvas não mudam.'))return;const n=limparPadroes(P);toast(n+' padrão(ões) apagado(s)');preencher()};
 $('#b-dup-atual').onclick=()=>{const c=JSON.parse(JSON.stringify(P));c.id='p'+Date.now();c.ref=(P.ref?P.ref+' ':'')+'(CÓPIA)';delete c.rascunho;P=c;gravar('atual',P);desenharExtras();preencher();pintarEditor();guardarP();toast('Cópia aberta — ela só vai para a biblioteca quando você clicar em Salvar')};
 $('#b-nova').onclick=()=>{let msg='Nova peça';
   /* peça não salva: OK = salva e começa outra; Cancelar = pergunta de novo antes de perder o que foi feito (antes ela sumia e o aviso dizia "foi salva") */
@@ -1354,7 +1492,21 @@ function imprimir(tela){const cf=ler('impressao',{papel:'A4',margem:'5'}),P0={A4
     .tela.imprimir .lote-f>*:not(.folha-wrap){display:none!important}}`;
   $('#t-'+tela).classList.add('imprimir');setTimeout(()=>{window.print();$('#t-'+tela).classList.remove('imprimir')},80)}
 $('#b-pdf-mapa').onclick=()=>saida([$('#mapa')],'mapa',false);
-$('#t-mapa').addEventListener('input',e=>{mapa.nome=$('#m-nome').value;mapa.texto=$('#m-texto').value;mapa.lado=$('#m-lado').value;gravar('mapa',mapa);clearTimeout(ir.t);ir.t=setTimeout(()=>{$('#mapa').innerHTML=mapaHTML();encaixar()},400)});
+$('#t-mapa').addEventListener('input',e=>{if(e.target.closest('.cbx')||e.target.id==='m-est'||e.target.id==='m-car'||e.target.id==='m-est-cor'||e.target.dataset.mcor!=null||e.target.dataset.mamb!=null)return;mapa.nome=$('#m-nome').value;mapa.texto=$('#m-texto').value;mapa.lado=$('#m-lado').value;mapa.legenda=$('#m-legenda').checked;gravar('mapa',mapa);listarMapa();clearTimeout(ir.t);ir.t=setTimeout(()=>{$('#mapa').innerHTML=mapaHTML();encaixar()},400)});
+/* v97: estampas/carimbos no mapa */
+function preencherMapaEst(){const a=$('#m-est'),c=$('#m-car'),k=$('#m-est-cor');if(!a)return;
+  opcoes(a,listaEst(false).filter(([v])=>!v.startsWith('__')),'Escolher estampa…');opcoes(c,listaEst(true).filter(([v])=>!v.startsWith('__')),'Escolher carimbo…');
+  opcoes(k,listaCor('pant').filter(([v])=>!v.startsWith('__')));if(![...k.options].some(o=>o.value===mapa.estCor))mapa.estCor='PRETO';k.value=[...k.options].some(o=>o.value==='PRETO')?mapa.estCor:k.options[0].value;
+  ligarBuscas($('#m-estbox'));listarMapaEst()}
+function listarMapaEst(){const L=$('#m-est-lista');if(!L)return;const cs=['SEM COR',...cores.pant.map(c=>c.n).filter(n=>n!=='SEM COR')];
+  L.innerHTML=(mapa.est||[]).map(e=>`<div class="it on"><img src="${estMapaURL(e.chave,e.cor)}" alt="" style="background:#faf8f5"><span style="flex:1;min-width:0">${esc(nomeEst(e.chave))}</span><select data-mcor="${esc(e.id)}" aria-label="Cor" style="flex:none;width:170px;max-width:45%">${cs.map(n=>`<option${n===e.cor?' selected':''}>${esc(n)}</option>`).join('')}</select><button class="btn perigo" data-rm="${esc(e.id)}" aria-label="Tirar">×</button></div>`).join('')}
+function porEstNoMapa(sel){const v=sel.value;if(!v||v.startsWith('__'))return;mapa.est=mapa.est||[];mapa.est.push({id:'m'+Date.now()+'_'+mapa.est.length,chave:v,cor:$('#m-est-cor').value||'PRETO'});mapa.estCor=$('#m-est-cor').value;
+  sel.value='';const w=sel.nextElementSibling;if(w&&w.sync)w.sync();gravar('mapa',mapa);atualizarMapa()}
+$('#m-est').addEventListener('change',e=>porEstNoMapa(e.target));$('#m-car').addEventListener('change',e=>porEstNoMapa(e.target));
+$('#t-mapa').addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.mcor!=null){const x=(mapa.est||[]).find(q=>q.id===t.dataset.mcor);if(x){x.cor=t.value;gravar('mapa',mapa);atualizarMapa()}}
+  if(t.dataset.mamb!=null){mapa.ambos=mapa.ambos||{};if(t.checked)mapa.ambos[t.dataset.mamb]=1;else delete mapa.ambos[t.dataset.mamb];gravar('mapa',mapa);atualizarMapa()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b||!b.closest('#t-mapa'))return;const id=b.dataset.rm;mapa.est=(mapa.est||[]).filter(x=>x.id!==id);if(mapa.pos)delete mapa.pos['e:'+id];gravar('mapa',mapa);atualizarMapa()});
 $('#b-limpa-mapa').onclick=()=>{if(!mapa.itens.length)return;mapa.itens=[];gravar('mapa',mapa);atualizarMapa();toast('Mapa vazio')};
 $('#b-arrumar-mapa').onclick=()=>{mapa.pos={};gravar('mapa',mapa);atualizarMapa();toast('Mapa arrumado em grade')};
 $('#b-todas-mapa').onclick=()=>{pecas.filter(p=>!p.rascunho).forEach(p=>{if(!mapa.itens.includes(p.id))mapa.itens.push(p.id)});gravar('mapa',mapa);atualizarMapa()};
@@ -1362,9 +1514,9 @@ const miniaturas={};
 function listarMapa(){const no=mapa.itens.map(id=>pecas.find(p=>p.id===id)).filter(Boolean),fora=pecas.filter(p=>!p.rascunho&&!mapa.itens.includes(p.id));
   const mi=p=>{const k=p.id+JSON.stringify(p).length;return miniaturas[k]||(miniaturas[k]=desenhar(p,'frente',.12).toDataURL())};
   const nome=p=>esc([p.ref,ART[p.artigo].nome,p.ting].filter(Boolean).join(' · '));
-  $('#m-lista').innerHTML=(no.map((p,i)=>`<div class="it on"><img src="${mi(p)}" alt=""><span>${i+1}. ${nome(p)}</span><button class="btn claro" data-mv="${p.id}|-1" aria-label="Antes">↑</button><button class="btn claro" data-mv="${p.id}|1" aria-label="Depois">↓</button><button class="btn perigo" data-mout="${p.id}" aria-label="Tirar">×</button></div>`).join('')
+  $('#m-lista').innerHTML=(no.map((p,i)=>`<div class="it on"><img src="${mi(p)}" alt=""><span>${i+1}. ${nome(p)}</span>${(mapa.lado==='escolher')?`<label class="mcheck" style="display:flex;align-items:center;gap:4px;font-size:13px"><input type="checkbox" data-mamb="${esc(p.id)}" ${(mapa.ambos||{})[p.id]?'checked':''} style="width:22px;height:22px;flex:none">Frente e costas</label>`:''}<button class="btn claro" data-mv="${p.id}|-1" aria-label="Antes">↑</button><button class="btn claro" data-mv="${p.id}|1" aria-label="Depois">↓</button><button class="btn perigo" data-mout="${p.id}" aria-label="Tirar">×</button></div>`).join('')
    +fora.map(p=>`<div class="it"><img src="${mi(p)}" alt=""><span>${nome(p)}</span><button class="btn" data-min="${p.id}">+ Pôr</button></div>`).join(''))||'<div class="aviso">Nenhuma peça salva ainda.</div>'}
-function atualizarMapa(){$('#mapa').innerHTML=mapaHTML();listarMapa();encaixar()}
+function atualizarMapa(){$('#mapa').innerHTML=mapaHTML();listarMapa();listarMapaEst();encaixar()}
 $('#m-lista').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.min)mapa.itens.push(b.dataset.min);
   if(b.dataset.mout)mapa.itens=mapa.itens.filter(i=>i!==b.dataset.mout);
@@ -1482,17 +1634,17 @@ function listarEst(){const q=semAcento($('#e-busca').value||'').trim();
   const h=ordenar(todasEst(),'e-ord',{az:k=>nomeEst(k),loc:k=>(INFO[k]||{}).loc,tipo:k=>(INFO[k]||{}).tipo}).map(k=>{garantirTexto(k);const I=INFO[k]||{},E=EST[k]||{},us=usosEst(k);
     const tam=I.larg?`${String(I.larg).replace('.',',')} CM DE LARGURA`:(E.w?fmtCm([E.w,E.h]):'');
     const busca=semAcento([nomeEst(k),I.loc,I.tipo,I.ref,I.cli,I.obs,I.cor,us.join(' ')].join(' '));if(q&&!busca.includes(q))return '';
-    return `<button class="cest" data-est="${esc(k)}"><div class="im"><img loading="lazy" decoding="async" src="${pretoURL(k)}" alt=""></div><b>${esc(nomeEst(k))}</b>
+    return `<button class="cest" data-est="${esc(k)}"><div class="im"><img loading="lazy" decoding="async" src="${imgEstURL(k)}" alt=""></div><b>${esc(nomeEst(k))}</b>
       <span>${esc([I.loc||(E.car?'CARIMBO INTERNO':''),tam,I.tipo,I.cor].filter(Boolean).join(' · ')||'Toque para preencher')}</span>
       ${I.ref||I.cli?`<span>${esc([I.ref,I.cli].filter(Boolean).join(' · '))}</span>`:''}${us.length?`<span>Usada em: ${esc(us.slice(0,6).join(', '))}${us.length>6?'…':''}</span>`:''}</button>`}).join('');
   $('#e-lista').innerHTML=h||'<div class="vazio">Nenhuma estampa encontrada.</div>'}
 $('#e-busca').addEventListener('input',listarEst);
 let estAberta=null;
 function abrirEst(k){estAberta=k;trocaArq=null;const I=INFO[k]||{},E=EST[k]||{};
-  $('#de-prev').innerHTML=`<img src="${pretoURL(k)}" style="max-height:96px;max-width:90%" alt="">`;
+  $('#de-prev').innerHTML=`<img src="${imgEstURL(k)}" style="max-height:96px;max-width:90%" alt="">`;
   $('#de-nome').value=nomeEst(k);$('#de-loc').value=I.loc||(E.car?'CARIMBO INTERNO':'');$('#de-tipo').value=I.tipo||'';
   $('#de-larg').value=I.larg||'';$('#de-larg').placeholder=E.w?String(Math.round(E.w*10)/10).replace('.',','):'';
-  opcoes($('#de-cor'),cores.pant.map(c=>[c.n,c.n]),'—');$('#de-cor').value=I.cor||'BRANCO';
+  opcoes($('#de-cor'),[['SEM COR','SEM COR (manter as cores da ilustração)'],...cores.pant.filter(c=>c.n!=='SEM COR').map(c=>[c.n,c.n])],'—');$('#de-cor').value=I.cor||'BRANCO';
   $('#de-ref').value=I.ref||'';$('#de-cli').value=I.cli||'';$('#de-obs').value=I.obs||'';
   const us=usosEst(k);$('#de-usada').textContent=us.length?'Usada nas fichas: '+us.join(', '):'Ainda não usada em nenhuma peça salva.';
   $('#de-del').style.display='';
@@ -2069,7 +2221,7 @@ function atualizarTudo(){montarForm();desenharExtras();preencher();pintarEditor(
 
 // ---------- subir arquivo de estampa / carimbo ----------
 let subindo=null,upImg=null;
-function abrirUp(sel,car){subindo={sel,car:sel?sel.classList.contains('selcar')||sel.id==='pd-car':!!car};upImg=null;$('#du-prev').innerHTML='<span class="aviso">Nenhuma imagem</span>';$('#du-nome').value='';$('#du-larg').value=subindo.car?'8':'10';
+function abrirUp(sel,car){subindo={sel,car:sel?sel.classList.contains('selcar')||sel.id==='pd-car':!!car};upImg=null;$('#du-prev').innerHTML='<span class="aviso">Nenhuma imagem</span>';$('#du-nome').value='';$('#du-semcor').checked=false;$('#du-larg').value=subindo.car?'8':'10';
   $('#du-tit').textContent=subindo.car?'Subir carimbo interno':'Subir arquivo de estampa';$('#dlg-up').showModal()}
 async function lerPDF(f){const pdfjs=await import('./arquivos/pdfjs/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc=new URL('arquivos/pdfjs/pdf.worker.min.mjs',location.href).href;
   const doc=await pdfjs.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,pg=await doc.getPage(1),v1=pg.getViewport({scale:1});
@@ -2111,6 +2263,7 @@ $('#dlg-up').addEventListener('close',async()=>{const {sel,car}=subindo||{};subi
   const nome=($('#du-nome').value||'ESTAMPA').toUpperCase(),w=+$('#du-larg').value||10,h=w*upImg.height/upImg.width,k='up:'+Date.now(),src=upImg.toDataURL('image/png');
   const u={k,nome,w,h,src,car:car?1:0,knock:upImg._knock?1:0};UPS.push(u);try{await guardarUpImg(u);guardarUPS()}catch(e){UPS.pop();toast('Arquivo grande demais para guardar neste aparelho');return}
   EST[k]={nome:u.nome,w,h,car:u.car,up:1,knock:u.knock};IMG['e-'+k]=upImg;
+  if($('#du-semcor').checked){INFO[k]={...(INFO[k]||{}),cor:'SEM COR'};gravar('estinfo',INFO)} /* v96: ilustração colorida entra sem aplicar cor */
   if(sel){garantirOpcao(sel,k);sel.querySelector(`option[value="${k}"]`).textContent=u.nome;sel.value=k;sel.dispatchEvent(new Event('change',{bubbles:true}))}
   atualizarTudo();if($('#t-estampas').classList.contains('on'))listarEst();abrirEst(k)});
 
@@ -2135,7 +2288,8 @@ function desenharExtras(){
      </div>`})()).join('')}
   ligarBuscas();tilesEst();
 }
-function fmtCm(c){const f=v=>(Math.round(v*10)/10).toString().replace('.',',');return `${f(c[0])} × ${f(c[1])} CM`}
+/* v99: só a LARGURA (a que ele cadastra); a altura nunca aparece na ficha nem na lista */
+function fmtCm(c){const f=v=>(Math.round(v*10)/10).toString().replace('.',',');return `${f(c[0])} CM`}
 function tamTxt(k){garantirTexto(k);const E=EST[k];return E?fmtCm([E.w,E.h]):''}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-extra]');if(!b)return;const lado=b.dataset.extra,A=ART[P.artigo];P.extras=P.extras||[];
   P.extras.push({lado,onde:Object.keys(A.lugares[lado]||{})[lado==='frente'?1:0]||'',est:'sereia',cor:P.corTodas||'BRANCO',tipo:'ESTAMPA',ordem:'auto',loc:'',tam:''});
@@ -2163,6 +2317,7 @@ function mudouExtra(e){const t=e.target;if(t.dataset.x==null||!t.closest('#t-pec
   if(t.dataset.k==='txt'){if(e.type!=='change')return true;const v=t.value.trim();x.est=v?'txt:'+v.toLowerCase():'';}
   else{x[t.dataset.k]=['loc','tam'].includes(t.dataset.k)?t.value.toUpperCase():t.value;if(t.dataset.k==='larg')x.tam='';if(t.dataset.k==='est'&&INFO[x.est]){const I=INFO[x.est];if(I.cor)x.cor=I.cor;if(I.tipo)x.tipo=I.tipo;if(I.loc&&!x.loc)x.loc=String(I.loc).toUpperCase()}
     if(t.dataset.k==='lado'){const L=(ART[P.artigo].lugares||{})[x.lado]||{};x.onde=Object.keys(L).find(k=>/manga/i.test(k))||Object.keys(L)[0]||'';x.dx=x.dy=0;if(e.type==='change'){guardarP();desenharExtras();pintarEditor()}return true}}
+  if(e.type==='change'&&['est','txt','onde'].includes(t.dataset.k)){const k=padX(P,x);if(k&&PAD[k]){const d=PAD[k];x.dx=d.dx;x.dy=d.dy;x.vz=d.vz;x.larg=d.larg||''}} /* v95: estampa extra nova já nasce com o padrão do modelo */
   guardarP();if(e.type==='change'&&['est','txt','cor'].includes(t.dataset.k))desenharExtras();if(e.type==='change'||t.dataset.k==='larg')pintarEditor();return true}
 
 // ---------- ler planilha (.xlsx sem biblioteca de fora) ----------
@@ -2298,6 +2453,7 @@ function pecaDoPedido(l,i){
   q.co={est:A.co?'sereia-santacosta':'',pos:'nuca',cor:l.cp,dist:A.nuca,tipo:'ESTAMPA'};
   q.barra=A.fr?'sereia':'';q.barraCor=l.cp;q.barraTipo='ESTAMPA';q.carimbo=pedido.carimbo||'';q.carimboCor=pedido.carimboCor||'GREY 3C';q.carimboCorMao=q.carimboCor!==CAR_COR?1:0;q.extras=[];
   for(const g in l.grade)q.grade['PROJETO|'+g]=String(l.grade[g]);
+  aplicarPadroes(q,false);
   return q;
 }
 const pecaPorId=id=>pecas.find(p=>p.id===id);
@@ -2374,7 +2530,7 @@ $('#pd-ler').onclick=()=>{
   revisar(G)};
 let lote=ler('lote',[]);
 function mostrarLote(){const ps=lote.map(id=>pecas.find(p=>p.id===id)).filter(Boolean);
-  $('#lote').innerHTML=ps.length?ps.map(p=>`<div class="lote-f"><div class="botoes naoimprime" style="margin-bottom:6px"><button class="btn claro" data-abrirl="${p.id}">Editar esta peça</button><button class="btn claro" data-pngl="${p.id}">Salvar PNG / imprimir</button></div><div class="folha-wrap"><button type="button" class="btn claro amplia naoimprime">Ampliar</button><div class="folha-espaco"><div class="folha">${fichaHTML(p)}</div></div></div></div>`).join(''):'<div class="vazio">Nenhum pedido lido ainda.</div>'}
+  $('#lote').innerHTML=ps.length?ps.map(p=>`<div class="lote-f"><div class="botoes naoimprime" style="margin-bottom:6px"><button class="btn claro" data-abrirl="${p.id}">Editar esta peça</button><button class="btn claro" data-pngl="${p.id}">Salvar ou imprimir</button></div><div class="folha-wrap"><button type="button" class="btn claro amplia naoimprime">Ampliar</button><div class="folha-espaco"><div class="folha">${fichaHTML(p)}</div></div></div></div>`).join(''):'<div class="vazio">Nenhum pedido lido ainda.</div>'}
 $('#lote').addEventListener('click',e=>{const b=e.target.closest('[data-abrirl]');if(!b)return;P=JSON.parse(JSON.stringify(pecas.find(p=>p.id===b.dataset.abrirl)));gravar('atual',P);desenharExtras();preencher();pintarEditor();ir('peca')});
 $('#lote').addEventListener('click',e=>{const b=e.target.closest('[data-pngl]');if(b)saida([b.closest('.lote-f').querySelector('.fichaA')],'lote')});
 $('#b-lote-mapa').onclick=()=>{lote.forEach(id=>{if(!mapa.itens.includes(id))mapa.itens.push(id)});gravar('mapa',mapa);toast('Peças no mapa')};
@@ -2524,7 +2680,7 @@ gravar('linhas',LIN);gravar('atual',P);gravar('pecas',pecas);
 montarForm();desenharExtras();preencher();
 preparar().then(()=>{try{const U=ART['camiseta-unissex'].costura;const fix=q=>{if(q&&q.artigo&&q.artigo!=='camiseta-unissex'&&ART[q.artigo]&&q.costura===U&&ART[q.artigo].costura!==U){q.costura=ART[q.artigo].costura||'';return 1}};let n=0;pecas.forEach(q=>{n+=fix(q)||0});if(n)gravar('pecas',pecas);if(fix(P))gravar('atual',P)}catch(e){}if(!ler('miniPadrao',null))guardarMiniPadrao();preencher();pintarEditor();ir(location.hash.slice(1)||'peca');window.__pronto&&window.__pronto();try{const m=sessionStorage.getItem('al_msg');if(m){sessionStorage.removeItem('al_msg');ir('salvas');toast(m);clearTimeout(toast.t);toast.t=setTimeout(()=>{$('#toast').style.opacity=0},8000)}}catch(e){}});
 window.__base={artx:Object.keys(ART0),medidas:MED0.map(m=>m.id),estinfo:Object.keys(EST),cores2:[...TING0.map(c=>'ting~'+c[0]),...PANT0.map(c=>'pant~'+c[0])]};
-window.__t=()=>({ART,ARTX,IMG,P,pecas,IDB,LOC}); /* só para o check-up (testes/checkup.py) ler o estado do site */
+window.__t=()=>({ART,ARTX,IMG,P,pecas,IDB,LOC,mapa,gravar,gerarPDF,EST,INFO,MEDX}); /* só para o check-up (testes/checkup.py) ler o estado do site */
 }
 </script>
 <script>
@@ -2542,7 +2698,7 @@ const FB={apiKey:"AIzaSyDyA5gp756quFg_8Bxa9YKtEob_rm1hqVU",authDomain:"jottas-al
 const CLD={nuvem:'wzjgmszm',preset:'jotta_site',pasta:'aline'};
 const PFX='al_';
 const COMP=['ups','estinfo','artx','medidas','cores2'];          /* de todos */
-const ITENS={pecas:'id',ups:'k',linhas:'obj',artx:'obj',medidas:'obj',estinfo:'obj',cores2:'cores'};
+const ITENS={pecas:'id',ups:'k',linhas:'obj',padroes:'obj',artx:'obj',medidas:'obj',estinfo:'obj',cores2:'cores'};
 const NAO_SOBE=new Set(['x']);
 const enc=s=>encodeURIComponent(String(s)).replace(/\./g,'%2E'),dec=s=>decodeURIComponent(s);
 const emailKey=e=>String(e||'').toLowerCase().replace(/\./g,',');
