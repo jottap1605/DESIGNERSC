@@ -4,6 +4,7 @@ Tudo aqui foi aprovado pelo João Pedro. **Nenhuma mudança pode desfazer uma de
 Antes de mexer no site: ler esta lista. Depois de ele aprovar algo visível: acrescentar a linha no topo, no mesmo commit.
 Histórico completo: `knowledge/sites/estudio-santacosta/registro.md` (pasta do projeto).
 
+- 2026-12-04 (v89): a textura da foto (dobras, costuras, tecido) aparece por cima da cor da peça em TODOS os mockups (luz suave); foto nova separa cabide e peça com bordas lisas, sem fiapos brancos.
 - 2026-12-04 (v88): foto nova de mockup tira também o fundo preso entre o cabide e a peça e o contorno claro do cabide (não são pintados como peça). Mockup já guardado só muda se mandar a foto de novo.
 - 2026-12-03 (v87): no "Ajustar onde ficam as estampas" aparece a estampa de verdade, no tamanho da peça aberta, e se arrasta pela bolinha vermelha do meio (só o lugar); sem grade nem medida da peça no site (medida da peça não importa por enquanto); carimbo interno sempre GREY 3C, a não ser que ele mude em "Cor só deste carimbo".
 - 2026-12-03 (v86): "cartela" no Ajustar se chama POSIÇÕES PADRÃO (da Ficha de Localização do Canva); FRENTE e FRENTE · MINI independentes; sem "Largura da peça na foto"; caixas de Peças salvas/Fichas/Mapas com botões embaixo (linha deslizante só no menu e barras); carimbo interno GREY 3C.
