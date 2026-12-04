@@ -6,6 +6,7 @@ Histórico completo: `knowledge/sites/estudio-santacosta/registro.md` (pasta do 
 
 - 2026-12-04 (v93): a cópia para abrir sem internet é sempre a versão mais nova do site (nunca mais abre uma versão antiga sem fotos).
 - 2026-12-04 (v94): salvar e imprimir separados: botão "Salvar" (formato PNG ou PDF escolhido na janela do computador; em lote ou no tablet, num seletor "Formato") e "Imprimir". PDF de verdade, ~300 por polegada. PNG/PDF iguais à tela (vestido não achata).
+- 2026-12-04 (v95): padrão por MODELO + ESTAMPA (frente, costas, barra, carimbo e estampas extras), guardado à parte (padroes); botão "Padronizar este modelo com esta peça" (por enquanto; depois ele quer tirar). Trocar de modelo aplica o padrão daquele modelo ou volta ao início dele, nunca carrega o ajuste do outro. Peças salvas não mudam.
 - 2026-12-04 (v92): no recorte com IA, a IA só decide o contorno; a cor vem sempre da foto original (sem manchas na borda).
 - 2026-12-04 (v91): ao colocar foto de mockup, "Recortar com IA" (marcado) recorta a peça com IA no próprio aparelho (programa e modelo guardados em arquivos/ia; se falhar, usa o recorte por cor).
 - 2026-12-04 (v90): foto com parede clara tira a sombra da peça junto com o fundo (sem contorno colorido).
