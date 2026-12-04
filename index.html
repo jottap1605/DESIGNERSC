@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Jotta's Aline</title>
-<script>var VERSAO="88";</script>
+<script>var VERSAO="89";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17150f">
 <link rel="apple-touch-icon" href="arquivos/icones/apple-icone-180.png">
@@ -750,6 +750,12 @@ async function preparar(){
   for(const k in IMG)if(k.endsWith('-peca')&&IMG[k])IMG[k].fk=claridade(IMG[k]);
 }
 
+/* v89: relevo = a luz e sombra da própria foto (dobras, costuras, tecido), em cinza, para pôr por cima da cor com "luz suave" */
+function relevo(img){if(img._rel!==undefined)return img._rel;const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(img,0,0);
+  const im=x.getImageData(0,0,W,H),d=im.data,L=[];for(let i=0;i<d.length;i+=16)if(d[i+3]>200)L.push((d[i]+d[i+1]+d[i+2])/3);if(L.length<50)return img._rel=null;
+  L.sort((a,b)=>a-b);const q=f=>L[Math.floor(L.length*f)],med=q(.5),g=Math.min(4,Math.max(1,REL_SP/Math.max(8,q(.9)-q(.1))));
+  for(let i=0;i<d.length;i+=4){const v=128+((d[i]+d[i+1]+d[i+2])/3-med)*g;d[i]=d[i+1]=d[i+2]=v<0?0:v>255?255:v}x.putImageData(im,0,0);return img._rel=c}
+var REL_SP=60,REL_A=.85;
 function claridade(img){ // quanto clarear a foto branca para a cor de tingimento sair fiel
   const c=document.createElement('canvas'),w=c.width=80,h=c.height=Math.round(80*img.height/img.width);const x=c.getContext('2d');x.drawImage(img,0,0,w,h);
   const d=x.getImageData(0,0,w,h).data,L=[];for(let i=0;i<d.length;i+=4)if(d[i+3]>200)L.push((d[i]+d[i+1]+d[i+2])/3);
@@ -844,7 +850,9 @@ function desenhar(p,lado,k=1){
   const W=Math.round(base.width*k),H=Math.round(base.height*k);c.width=W;c.height=H;const x=c.getContext('2d');
   x.imageSmoothingQuality='high';
   x.filter=`brightness(${base.fk||1})`;x.drawImage(base,0,0,W,H);x.filter='none';x.globalCompositeOperation='multiply';x.fillStyle=p.ting==='SEM COR'?'#ffffff':hexDe('ting',p.ting);x.fillRect(0,0,W,H);
-  x.globalCompositeOperation='destination-in';x.drawImage(base,0,0,W,H);x.globalCompositeOperation='source-over';
+  x.globalCompositeOperation='destination-in';x.drawImage(base,0,0,W,H);
+  {const rl=REL_A>0&&relevo(base);if(rl){x.globalCompositeOperation='soft-light';x.globalAlpha=REL_A;x.drawImage(rl,0,0,W,H);x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.drawImage(base,0,0,W,H)}}
+  x.globalCompositeOperation='source-over';
   const L=document.createElement('canvas');L.width=W;L.height=H;const y=L.getContext('2d');
   for(const e of posicoes(p,lado)){const im=IMG['e-'+e.chave];if(!im)continue;
     const w=Math.max(1,Math.round(e.w*k)),h=Math.max(1,Math.round(e.h*k));
@@ -1926,8 +1934,14 @@ function soltos(a,b,W,H){ /* pedaços que não encostam no corpo principal da pe
   for(let s0=0;s0<N;s0++){if(lab[s0]||a[s0*4+3]<30)continue;cor++;let ini=0,fim=0;fila[fim++]=s0;lab[s0]=cor;
     while(ini<fim){const q=fila[ini++],qx=q%W;for(const v of[qx>0?q-1:-1,qx<W-1?q+1:-1,q-W,q+W])if(v>=0&&v<N&&!lab[v]&&a[v*4+3]>=30){lab[v]=cor;fila[fim++]=v}}
     if(fim>tamMaior){tamMaior=fim;maior=cor}}
-  for(let q=0;q<N;q++)if(lab[q]&&lab[q]!==maior){const p=q*4;b[p]=a[p];b[p+1]=a[p+1];b[p+2]=a[p+2];b[p+3]=a[p+3];a[p+3]=0;mud=true}
+  /* v89: pedaço solto claro (fiapo de tecido ou de luz) não vira cabide: ficaria branco por cima da cor. Só pedaço escuro ou colorido (gancho, madeira) vai para o cabide */
+  const sl=new Float64Array(cor+1),sn=new Float64Array(cor+1);for(let q=0;q<N;q++)if(lab[q]&&lab[q]!==maior){const p=q*4,mx=Math.max(a[p],a[p+1],a[p+2]),mn=Math.min(a[p],a[p+1],a[p+2]);sl[lab[q]]+=(mx>0&&(mx-mn)/mx>.18)?0:(a[p]+a[p+1]+a[p+2])/3;sn[lab[q]]++}
+  for(let q=0;q<N;q++)if(lab[q]&&lab[q]!==maior){const p=q*4;if(sl[lab[q]]/sn[lab[q]]<185){b[p]=a[p];b[p+1]=a[p+1];b[p+2]=a[p+2];b[p+3]=a[p+3]}a[p+3]=0;mud=true}
   return mud}
+/* v89: separa no dobro do tamanho e reduz depois: a redução deixa as bordas lisas (sem serrilhado) */
+function separarLado(src,max){const s2=Math.min(1,2*max/Math.max(src.width,src.height)),g=document.createElement('canvas');g.width=Math.round(src.width*s2);g.height=Math.round(src.height*s2);const gx=g.getContext('2d');gx.imageSmoothingQuality='high';gx.drawImage(src,0,0,g.width,g.height);
+  const cg=tirarCabide(g),s=Math.min(1,max/Math.max(src.width,src.height)),red=c=>{if(!c)return null;const k=document.createElement('canvas');k.width=Math.round(src.width*s);k.height=Math.round(src.height*s);const kx=k.getContext('2d');kx.imageSmoothingQuality='high';kx.drawImage(c,0,0,k.width,k.height);return k};
+  return {peca:red(g),cab:red(cg)}}
 function tirarCabide(c){const W=c.width,H=c.height,x=c.getContext('2d'),im=x.getImageData(0,0,W,H),a=im.data;
   const cab=document.createElement('canvas');cab.width=W;cab.height=H;const cx=cab.getContext('2d'),ci=cx.createImageData(W,H),b=ci.data;
   const sat=i=>{const mx=Math.max(a[i],a[i+1],a[i+2]),mn=Math.min(a[i],a[i+1],a[i+2]);return mx?(mx-mn)/mx:0};
@@ -1941,12 +1955,10 @@ function tirarCabide(c){const W=c.width,H=c.height,x=c.getContext('2d'),im=x.get
   if(soltos(a,b,W,H))tem=true;
   x.putImageData(im,0,0);cx.putImageData(ci,0,0);return tem?cab:null}
 $('#da-foto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#da-prev').innerHTML='<span class="aviso">Separando frente e costas…</span>';
-  const c=await lerFoto(f,2400),p=separarFoto(c);artImgs={};for(const l of['frente','costas'])if(p[l]){const s=Math.min(1,1000/Math.max(p[l].width,p[l].height)),k=document.createElement('canvas');k.width=Math.round(p[l].width*s);k.height=Math.round(p[l].height*s);k.getContext('2d').drawImage(p[l],0,0,k.width,k.height);
-    artImgs[l+'Cab']=tirarCabide(k);artImgs[l]=k}prevArt();try{linPrep()}catch(e){console.error(e)}};
+  const c=await lerFoto(f,2400),p=separarFoto(c);artImgs={};for(const l of['frente','costas'])if(p[l]){const r=separarLado(p[l],1000);artImgs[l+'Cab']=r.cab;artImgs[l]=r.peca}prevArt();try{linPrep()}catch(e){console.error(e)}};
 /* uma foto para cada lado (quando a foto lado a lado não separa certo) */
 for(const[id,l]of[['#da-foto-fr','frente'],['#da-foto-co','costas']])$(id).onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  const c=await lerFoto(f,2400);tirarFundo(c);const s=Math.min(1,1000/Math.max(c.width,c.height)),k=document.createElement('canvas');k.width=Math.round(c.width*s);k.height=Math.round(c.height*s);k.getContext('2d').drawImage(c,0,0,k.width,k.height);
-  artImgs[l+'Cab']=tirarCabide(k);artImgs[l]=k;prevArt();try{linPrep()}catch(e){console.error(e)}};
+  const c=await lerFoto(f,2400);tirarFundo(c);const r=separarLado(c,1000);artImgs[l+'Cab']=r.cab;artImgs[l]=r.peca;prevArt();try{linPrep()}catch(e){console.error(e)}};
 $('#dlg-art').addEventListener('close',()=>{const k=artAberto,v=$('#dlg-art').returnValue;artAberto=null;if(!k)return;
   if(v==='del'){if(P.artigo===k||pecas.some(p=>p.artigo===k)){toast('Tem peça salva usando este mockup. Troque o artigo dessas peças antes.');return}if(!confirm('Excluir este mockup?'))return;ARTX[k]={apagado:1};salvarArtx();delete ART[k];listarMockups();atualizarTudo();return}
   if(v!=='ok')return;const novo=$('#dlg-art').dataset.novo;if(novo&&!artImgs.frente&&!artImgs.costas){toast('Escolha pelo menos uma foto');return}
