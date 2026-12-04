@@ -6,7 +6,7 @@
    - Arquivos (arquivos/..., Firebase, fontes): usa a cópia guardada; se não tiver, busca e guarda.
    - Nuvem (banco do Firebase, login, Cloudinary): não passa por aqui; o site cuida disso.
    Os dados (peças, fichas, mapas) já ficam no aparelho pelo próprio site. */
-const CACHE='aline-v1';
+const CACHE='aline-v2'; /* v93: nome novo apaga a cópia antiga presa (a v72 guardada como './') */
 const BASE=['./','index.html','manifest.webmanifest','arquivos/logo-clara.png','arquivos/alfabeto.json','arquivos/alfabeto.png',
   'arquivos/icones/icone-192.png','arquivos/icones/icone-512.png','arquivos/icones/apple-icone-180.png',
   'arquivos/pdfjs/pdf.min.mjs','arquivos/pdfjs/pdf.worker.min.mjs',
@@ -29,8 +29,11 @@ async function guardar(req,res){if(!res||!(res.ok||res.type==='opaque'))return;c
 
 async function pagina(req){
   const c=await caches.open(CACHE);
-  const guardada=await c.match(req,{ignoreSearch:true})||await c.match('index.html')||await c.match('./');
-  const rede=fetch(req).then(async r=>{if(r.ok){const k=new Request(semBusca(req.url).replace(/\/$/,'/index.html'));await c.put(k,r.clone())}return r});
+  /* v93: a cópia guardada é sempre a do index.html (a mais nova); antes, abrir pelo endereço sem index.html
+     achava a cópia da instalação ('./', v72) e mostrava o site antigo, sem fotos, quando a internet demorava */
+  const pag=new URL('index.html',self.registration.scope).href,raiz=self.registration.scope;
+  const guardada=await c.match(pag)||await c.match(req,{ignoreSearch:true})||await c.match(raiz);
+  const rede=fetch(req).then(async r=>{if(r.ok){await c.put(pag,r.clone());await c.put(raiz,r.clone())}return r});
   if(!guardada)return rede;
   const tempo=new Promise(ok=>setTimeout(()=>ok(null),4000));
   try{const r=await Promise.race([rede,tempo]);if(r&&r.ok)return r}catch(e){}
