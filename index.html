@@ -405,7 +405,7 @@ dialog::backdrop{background:#0006}
     </div>
     <div class="bloco naoimprime">
       <div class="botoes" style="flex-wrap:wrap;overflow:visible"><button class="btn claro" id="b-padronizar">Padronizar este modelo com esta peça</button><button class="btn claro" id="b-padrao-limpar" hidden>Apagar o padrão deste modelo</button></div>
-      <p class="aviso" id="pad-aviso" style="margin:8px 0 0;white-space:normal">Guarda o lugar e o tamanho das estampas desta peça como o padrão do modelo. Ao voltar a este modelo, elas já aparecem assim.</p>
+      <p class="aviso" id="pad-aviso" style="margin:8px 0 0;white-space:normal">Guarda o lugar e o tamanho das estampas desta peça como o padrão do modelo. As peças salvas deste modelo com as mesmas estampas acompanham, e ao voltar a este modelo as estampas já aparecem assim.</p>
     </div>
   </div>
  </div>
@@ -416,6 +416,7 @@ dialog::backdrop{background:#0006}
     <button class="btn" id="b-saida-ficha">Salvar ou imprimir a ficha</button>
     <button class="btn claro" id="b-nota">+ Nota de costura</button>
     <button class="btn claro" id="b-fx">+ Estampa</button>
+    <button class="btn claro" id="b-padronizar-ficha">Padronizar este modelo com esta peça</button>
   </div>
   <p class="aviso naoimprime" style="margin:0 0 10px">Toque em qualquer texto da ficha para escrever (também a grade e o GRADE TOTAL). Arraste a ponta das linhas (o pontinho) para onde elas devem apontar. Para mudar um quadro de lugar, arraste a bolinha preta ✥ do canto: vai tudo junto. O que você escreve na ficha é só a informação técnica: não muda o desenho da peça. No TAMANHO dá para pôr um tamanho por grade, um por linha (ex.: PP/P: 20 CM ↵ M/G: 22 CM).</p>
   <div class="folha-wrap"><button type="button" class="btn claro amplia naoimprime">Ampliar</button><div class="folha-espaco"><div class="folha" id="ficha"></div></div></div>
@@ -711,19 +712,23 @@ const miniOuFr=p=>String(p.fr&&p.fr.pos).startsWith('mini')?'mini':'frontal';
 function padChaves(p){const k={};if(p.fr&&p.fr.est)k.fr=`${p.artigo}|fr|${miniOuFr(p)}|${p.fr.est}`;if(p.co&&p.co.est)k.co=`${p.artigo}|co|${p.co.pos}|${p.co.est}`;if(p.barra)k.barra=`${p.artigo}|barra|${p.barra}`;if(p.carimbo)k.car=`${p.artigo}|car|${p.carimbo}`;return k}
 const padX=(p,x)=>x&&x.est&&x.onde&&x.lado?`${p.artigo}|x|${x.lado}|${x.onde}|${x.est}`:null;
 /* reset=true (troca de modelo): o que não tem padrão volta ao início do modelo, em vez de carregar o ajuste do modelo anterior */
-function aplicarPadroes(p,reset,quais){if(!p||!ART[p.artigo])return;const q=quais||['fr','co','barra','car','x'],K=padChaves(p);let d;
+function aplicarPadroes(p,reset,quais,so){if(!p||!ART[p.artigo])return;const q=quais||['fr','co','barra','car','x'],K=padChaves(p);let d;
+  if(so)for(const r in K)if(!so.has(K[r]))delete K[r]; /* so: aplica só as chaves recém-padronizadas (peças salvas) */
   if(q.includes('fr')&&p.fr&&(d=K.fr&&PAD[K.fr])){p.fr.dist=d.dist;p.fr.vz=d.vz;p.fr.dx=d.dx;p.fr.larg=d.larg||''}
   if(q.includes('co')&&p.co){if(d=K.co&&PAD[K.co]){p.co.dist=d.dist;p.co.vz=d.vz;p.co.dx=d.dx;p.co.larg=d.larg||''}else if(reset){p.co.vz=1;p.co.larg=''}}
   if(q.includes('barra')){if(d=K.barra&&PAD[K.barra]){p.barraVz=d.vz;p.barraDy=d.dy;p.barraLarg=d.larg||''}else if(reset){p.barraVz=undefined;p.barraDy=undefined;p.barraLarg=''}}
   if(q.includes('car')&&(d=K.car&&PAD[K.car])){CAR={dist:d.dist,larg:d.larg};gravar('carPadrao',CAR)}
-  if(q.includes('x'))for(const x of p.extras||[]){const k=padX(p,x);if(k&&PAD[k]){d=PAD[k];x.dx=d.dx;x.dy=d.dy;x.vz=d.vz;x.larg=d.larg||''}else if(reset){x.dx=0;x.dy=0;x.vz=1;x.larg=''}}}
-function padronizarDe(p){const K=padChaves(p),r=[];
+  if(q.includes('x'))for(const x of p.extras||[]){const k=padX(p,x);if(k&&PAD[k]&&(!so||so.has(k))){d=PAD[k];x.dx=d.dx;x.dy=d.dy;x.vz=d.vz;x.larg=d.larg||''}else if(reset&&!so){x.dx=0;x.dy=0;x.vz=1;x.larg=''}}}
+function padronizarDe(p){const K=padChaves(p),r=[];r.chaves=new Set();
   if(K.fr){PAD[K.fr]={dist:p.fr.dist,vz:+p.fr.vz||1,dx:+p.fr.dx||0,larg:p.fr.larg||''};r.push('frente')}
   if(K.co){PAD[K.co]={dist:p.co.dist,vz:+p.co.vz||1,dx:+p.co.dx||0,larg:p.co.larg||''};r.push('costas')}
   if(K.barra){PAD[K.barra]={vz:+p.barraVz||1,dy:+p.barraDy||0,larg:p.barraLarg||''};r.push('barra')}
   if(K.car){PAD[K.car]={dist:CAR.dist,larg:CAR.larg};r.push('carimbo')}
   for(const x of p.extras||[]){const k=padX(p,x);if(k){PAD[k]={dx:+x.dx||0,dy:+x.dy||0,vz:+x.vz||1,larg:x.larg||''};r.push('estampa extra')}}
+  for(const k of Object.values(K))r.chaves.add(k);for(const x of p.extras||[]){const k=padX(p,x);if(k)r.chaves.add(k)}
   gravar('padroes',PAD);return r}
+/* peças salvas do mesmo modelo com as mesmas estampas acompanham o padrão (pedido dele em 04/12) */
+function pecasAfetadas(p,chaves){const K=chaves;return pecas.filter(q=>q.id!==p.id&&q.artigo===p.artigo&&!q.rascunho&&(()=>{const kq=padChaves(q);return Object.entries(kq).some(([r,k])=>r!=='car'&&K.has(k))||(q.extras||[]).some(x=>K.has(padX(q,x)))})())}
 const temPadrao=p=>Object.keys(PAD).some(k=>k.startsWith(p.artigo+'|'));
 function limparPadroes(p){let n=0;for(const k of Object.keys(PAD))if(k.startsWith(p.artigo+'|')){PAD[k]=undefined;delete PAD[k];n++}gravar('padroes',PAD);return n}
 let pecas=ler('pecas',[]), mapa=ler('mapa',{nome:'',texto:'',lado:'frente',itens:[]});
@@ -1402,9 +1407,16 @@ $('#b-ficha').onclick=()=>ir('ficha');
 $('#b-mapa').onclick=()=>{salvar(true);if(!mapa.itens.includes(P.id))mapa.itens.push(P.id);gravar('mapa',mapa);toast('Peça no mapa ('+mapa.itens.length+')')};
 $('#b-salvar-topo').onclick=()=>{salvar();$('#pc-nome').textContent=(P.ref||P.nome||'Peça sem referência')+' ✓'};
 $('#b-nova-topo').onclick=()=>$('#b-nova').click();
-$('#b-padronizar').onclick=()=>{const A=ART[P.artigo],K=padChaves(P);if(!Object.keys(K).length&&!(P.extras||[]).length){toast('Escolha uma estampa primeiro');return}
-  if(Object.values(K).some(k=>PAD[k])&&!confirm('Já existe um padrão para '+A.nome+' com estas estampas. Trocar pelo desta peça?'))return;
-  const r=padronizarDe(P);toast('Padrão de '+A.nome+' guardado ('+r.join(', ')+')');preencher()};
+function padronizarAgora(){const A=ART[P.artigo],K=padChaves(P);if(!Object.keys(K).length&&!(P.extras||[]).length){toast('Escolha uma estampa primeiro');return}
+  const chaves=new Set(Object.values(K));for(const x of P.extras||[]){const k=padX(P,x);if(k)chaves.add(k)}
+  const afet=pecasAfetadas(P,chaves),jaTem=[...chaves].some(k=>PAD[k]);
+  const txt='Padronizar '+A.nome+' com esta peça?'+(jaTem?'\nIsso troca o padrão que já existia.':'')+(afet.length?'\n\n'+afet.length+' peça(s) salva(s) deste modelo com as mesmas estampas vão acompanhar o novo padrão ('+afet.slice(0,4).map(q=>q.ref||q.nome||'SEM REF.').join(', ')+(afet.length>4?'…':'')+'). As fichas já guardadas na Biblioteca não mudam.':'');
+  if(!confirm(txt))return;
+  const r=padronizarDe(P);let n=0;for(const q of afet){aplicarPadroes(q,false,['fr','co','barra','x'],r.chaves);n++}
+  if(n)gravar('pecas',pecas);
+  toast('Padrão de '+A.nome+' guardado ('+r.join(', ')+')'+(n?' e '+n+' peça(s) salva(s) atualizada(s)':''));preencher();if(typeof atualizarMapa==='function')try{atualizarMapa()}catch(e){}}
+$('#b-padronizar').onclick=padronizarAgora;
+$('#b-padronizar-ficha').onclick=padronizarAgora;
 $('#b-padrao-limpar').onclick=()=>{if(!confirm('Apagar os padrões guardados de '+ART[P.artigo].nome+'? As peças já salvas não mudam.'))return;const n=limparPadroes(P);toast(n+' padrão(ões) apagado(s)');preencher()};
 $('#b-dup-atual').onclick=()=>{const c=JSON.parse(JSON.stringify(P));c.id='p'+Date.now();c.ref=(P.ref?P.ref+' ':'')+'(CÓPIA)';delete c.rascunho;P=c;gravar('atual',P);desenharExtras();preencher();pintarEditor();guardarP();toast('Cópia aberta — ela só vai para a biblioteca quando você clicar em Salvar')};
 $('#b-nova').onclick=()=>{let msg='Nova peça';
