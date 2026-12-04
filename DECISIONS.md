@@ -10,6 +10,7 @@ Histórico completo: `knowledge/sites/estudio-santacosta/registro.md` (pasta do 
 - 2026-12-04 (v96): mapa: "Mostrar" com 5 opções (frente, costas, frente e costas de todas, um por modelo, eu escolho); nome/referência/cor embaixo das peças ficam DESLIGADOS (opção para ligar, informação interna); estampas e carimbos podem ser postos no mapa (cor escolhida, arrasta e dimensiona).
 - 2026-12-04 (v97): estampa SEM COR na Biblioteca (cadastro tem "SEM COR (manter as cores da ilustração)" e o envio tem a caixinha "Ilustração colorida"); a ficha e a lista mostram a ilustração colorida. Estampa extra nova também já nasce com o padrão do modelo.
 - 2026-12-04 (v98): Desfazer de cada tela: Peça e Ficha desfazem a peça aberta; Mapa desfaz o mapa; Mockups desfaz as Medidas e notas de costura. Mudanças seguidas em menos de 1 s viram um passo só.
+- 2026-12-04 (v99): na ficha e na lista de estampas o TAMANHO mostra só a LARGURA cadastrada (ex.: 30 CM), nunca "L × A" (ele pediu: só o tamanho que cola nos dados).
 - 2026-12-04 (v92): no recorte com IA, a IA só decide o contorno; a cor vem sempre da foto original (sem manchas na borda).
 - 2026-12-04 (v91): ao colocar foto de mockup, "Recortar com IA" (marcado) recorta a peça com IA no próprio aparelho (programa e modelo guardados em arquivos/ia; se falhar, usa o recorte por cor).
 - 2026-12-04 (v90): foto com parede clara tira a sombra da peça junto com o fundo (sem contorno colorido).

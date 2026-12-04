@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Jotta's Aline</title>
-<script>var VERSAO="98";</script>
+<script>var VERSAO="99";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17150f">
 <link rel="apple-touch-icon" href="arquivos/icones/apple-icone-180.png">
@@ -2288,7 +2288,8 @@ function desenharExtras(){
      </div>`})()).join('')}
   ligarBuscas();tilesEst();
 }
-function fmtCm(c){const f=v=>(Math.round(v*10)/10).toString().replace('.',',');return `${f(c[0])} × ${f(c[1])} CM`}
+/* v99: só a LARGURA (a que ele cadastra); a altura nunca aparece na ficha nem na lista */
+function fmtCm(c){const f=v=>(Math.round(v*10)/10).toString().replace('.',',');return `${f(c[0])} CM`}
 function tamTxt(k){garantirTexto(k);const E=EST[k];return E?fmtCm([E.w,E.h]):''}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-extra]');if(!b)return;const lado=b.dataset.extra,A=ART[P.artigo];P.extras=P.extras||[];
   P.extras.push({lado,onde:Object.keys(A.lugares[lado]||{})[lado==='frente'?1:0]||'',est:'sereia',cor:P.corTodas||'BRANCO',tipo:'ESTAMPA',ordem:'auto',loc:'',tam:''});
