@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Jotta's Aline</title>
-<script>var VERSAO="95";</script>
+<script>var VERSAO="96";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17150f">
 <link rel="apple-touch-icon" href="arquivos/icones/apple-icone-180.png">
@@ -65,7 +65,9 @@ header .marca img.logo{height:46px;width:auto;display:block}
 .mfig .alca{position:absolute;right:-6px;bottom:-6px;width:26px;height:26px;border-radius:50%;background:#17150f;color:#fff;font-size:13px;display:grid;place-items:center;touch-action:none;cursor:nwse-resize}
 .mfig.arrastando{outline:2px dashed #e3b000;z-index:5}
 .mfig.mtexto{display:block}
-@media print{.mfig .alca{display:none}}
+.mfig .rm{position:absolute;right:-6px;top:-6px;width:26px;height:26px;border-radius:50%;border:0;background:#b3261e;color:#fff;font-size:15px;line-height:1;cursor:pointer;touch-action:manipulation}
+.mfig.mest img{object-fit:contain}
+@media print{.mfig .alca,.mfig .rm{display:none}}
 .cest{background:var(--card);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:4px;text-align:left;border:0;cursor:pointer;font:inherit;color:inherit}
 .cest .im{height:90px;display:grid;place-items:center;background:#faf8f5;border-radius:8px;padding:6px}
 .cest .im{overflow:hidden}.cest .im img{max-width:100%;max-height:78px;object-fit:contain}
@@ -426,8 +428,9 @@ dialog::backdrop{background:#0006}
   <div class="bloco naoimprime" style="margin-bottom:12px">
     <div class="linha">
       <label>Nome do mapa<input type="text" id="m-nome" placeholder="TREZE LUAS"></label>
-      <label>Mostrar<select id="m-lado"><option value="frente">Frente</option><option value="costas">Costas</option><option value="ambos">Frente e costas</option></select></label>
+      <label>Mostrar<select id="m-lado"><option value="frente">Só a frente de todas</option><option value="costas">Só as costas de todas</option><option value="ambos">Frente e costas de todas</option><option value="um">Frente e costas de um por modelo (os outros só a frente)</option><option value="escolher">Eu escolho quais mostram frente e costas (as outras só a frente)</option></select></label>
     </div>
+    <label style="margin-top:10px;flex-direction:row;align-items:center;gap:8px;display:flex"><input type="checkbox" id="m-legenda" style="width:22px;height:22px;flex:none"> Mostrar nome, referência e cor embaixo de cada peça (informação interna; deixe desligado para o cliente)</label>
     <label style="margin-top:10px">Texto do mapa (opcional)<textarea id="m-texto" placeholder="Texto da coleção, que aparece num quadro do mapa"></textarea></label>
     <div class="botoes" style="margin-top:10px">
       <button class="btn" id="b-pdf-mapa">Salvar ou imprimir o mapa</button>
@@ -435,6 +438,14 @@ dialog::backdrop{background:#0006}
       <button class="btn claro" id="b-arrumar-mapa">Arrumar sozinho</button>
       <button class="btn perigo" id="b-limpa-mapa">Esvaziar mapa</button>
     </div>
+    <h4 class="sub">Estampas e carimbos no mapa</h4>
+    <p class="aviso" style="margin:0 0 6px">Escolha uma estampa ou um carimbo para colocar no mapa. Depois arraste e puxe a bolinha ↘ para o tamanho.</p>
+    <div class="linha" id="m-estbox">
+      <label>Estampa<select id="m-est" class="selest"></select></label>
+      <label>Carimbo<select id="m-car" class="selcar"></select></label>
+      <label>Cor<select id="m-est-cor" class="selpant"></select></label>
+    </div>
+    <div class="mlista" id="m-est-lista"></div>
     <h4 class="sub">Peças do mapa</h4>
     <p class="aviso" style="margin:0">Toque em “+ Pôr” para colocar a peça no mapa. Use as setas para mudar a ordem e × para tirar.</p>
     <div class="mlista" id="m-lista"></div>
@@ -1148,20 +1159,35 @@ function fichaHTML0(p){
 }
 
 // ---------- mapa ----------
+/* v97: imagem da estampa/carimbo no mapa (na cor escolhida; SEM COR = como foi subida) */
+const cacheMapaEst={};
+function estMapaURL(chave,cor){garantirTexto(chave);const im=IMG['e-'+chave];if(!im)return '';const k=chave+'|'+cor+'|'+(EST[chave]&&EST[chave].w);if(cacheMapaEst[k])return cacheMapaEst[k];
+  const sc=Math.min(1,1400/im.width),w=Math.max(1,Math.round(im.width*sc)),h=Math.max(1,Math.round(im.height*sc));let c;
+  if(cor==='SEM COR'||/ILUSTRAD|ORIGINAL/.test(String(cor).toUpperCase())){c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(reduzir(im,w,h),0,0,w,h)}
+  else c=tingir(daTinta(chave,im),hexDe('pant',cor),w,h);
+  return cacheMapaEst[k]=semMargem(c).toDataURL()}
+/* quais lados cada peça mostra, conforme a opção "Mostrar" */
+function ladosMapa(itens){const modo=mapa.lado||'frente',vistos=new Set(),r=new Map();
+  for(const p of itens){let l;if(modo==='ambos')l=['frente','costas'];else if(modo==='um'){l=vistos.has(p.artigo)?['frente']:['frente','costas'];vistos.add(p.artigo)}
+    else if(modo==='escolher')l=(mapa.ambos||{})[p.id]?['frente','costas']:['frente'];else l=[modo];r.set(p.id,l)}
+  return r}
 function mapaHTML(){
   const itens=mapa.itens.map(id=>pecas.find(p=>p.id===id)).filter(Boolean);mapa.pos=mapa.pos||{};
-  const vis=[];for(const p of itens){const lados=mapa.lado==='ambos'?['frente','costas']:[mapa.lado];for(const l of lados)if(IMG[`${p.artigo}-${l}-peca`])vis.push({p,l,k:p.id+'|'+l})}
+  const LM=ladosMapa(itens),vis=[];for(const p of itens){for(const l of LM.get(p.id))if(IMG[`${p.artigo}-${l}-peca`])vis.push({p,l,k:p.id+'|'+l})}
   if(mapa.texto)vis.push({k:'texto'});
   const n=Math.max(1,vis.length),cols=n<=4?n:n<=8?4:n<=12?6:Math.ceil(Math.sqrt(n*1.6)),rows=Math.ceil(n/cols);
   const X0=22,Y0=62,W=1123-44,H=794-62-22,g=10,cw=(W-g*(cols-1))/cols,ch=(H-g*(rows-1))/rows;
   const figs=vis.map((v,i)=>{let q=mapa.pos[v.k];if(!q){q={x:X0+(i%cols)*(cw+g),y:Y0+Math.floor(i/cols)*(ch+g),w:cw,h:ch}}
     const st=`left:${q.x}px;top:${q.y}px;width:${q.w}px;height:${q.h}px`;
     if(v.k==='texto')return `<div class="mfig mtexto" data-k="texto" style="${st}">${esc(mapa.texto)}<span class="alca naoimprime">↘</span></div>`;
-    return `<figure class="mfig" data-k="${esc(v.k)}" style="${st}"><img src="${desenhar(v.p,v.l).toDataURL('image/png')}" alt=""><figcaption>${esc(v.p.ref||'')} ${esc(v.p.ting)}</figcaption><span class="alca naoimprime">↘</span></figure>`});
+    return `<figure class="mfig" data-k="${esc(v.k)}" style="${st}"><img src="${desenhar(v.p,v.l).toDataURL('image/png')}" alt="">${mapa.legenda?`<figcaption>${esc(v.p.ref||'')} ${esc(v.p.ting)}</figcaption>`:''}<span class="alca naoimprime">↘</span></figure>`});
+  /* estampas e carimbos soltos no mapa */
+  (mapa.est||[]).forEach((e,i)=>{const k='e:'+e.id,q=mapa.pos[k]||{x:60+(i%6)*40,y:90+(i%6)*40,w:220,h:160},u=estMapaURL(e.chave,e.cor);if(!u)return;
+    figs.push(`<figure class="mfig mest" data-k="${esc(k)}" style="left:${q.x}px;top:${q.y}px;width:${q.w}px;height:${q.h}px"><img src="${u}" alt=""><button type="button" class="rm naoimprime" data-rm="${esc(e.id)}" aria-label="Tirar">×</button><span class="alca naoimprime">↘</span></figure>`)});
   return `<div class="tit">SANTACOSTA<br><b>MAPA ${esc(mapa.nome.toUpperCase())}</b></div>${figs.join('')||'<p style="position:absolute;left:22px;top:70px;color:#888">Nenhuma peça no mapa ainda. Toque em “+ Pôr” na lista acima.</p>'}`;
 }
 {let arr=null;
- $('#mapa').addEventListener('pointerdown',e=>{const f=e.target.closest('.mfig');if(!f)return;e.preventDefault();
+ $('#mapa').addEventListener('pointerdown',e=>{const f=e.target.closest('.mfig');if(!f||e.target.closest('.rm'))return;e.preventDefault();
    const s=$('#mapa').getBoundingClientRect().width/1123;
    arr={f,s,x:e.clientX,y:e.clientY,l:f.offsetLeft,t:f.offsetTop,w:f.offsetWidth,h:f.offsetHeight,res:!!e.target.closest('.alca')};
    f.classList.add('arrastando');f.setPointerCapture(e.pointerId)});
@@ -1369,7 +1395,7 @@ function ir(t,voltando){document.querySelectorAll('.folha-wrap.cheia').forEach(w
     sn.innerHTML=BIB.map(([k,n])=>`<button data-t="${k}" class="${k===t?'on':''}">${n}</button>`).join('')+(window.NUVEM&&NUVEM.email==='jottap1605@gmail.com'?'<button data-nv="acesso" style="margin-left:auto">Acesso</button>':'')+'<button data-nv="sair" title="'+(window.NUVEM?NUVEM.email:'')+'">Sair</button>'}
   $$('.tela').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
   if(t==='ficha')$('#ficha').innerHTML=fichaHTML(P);
-  if(t==='mapa'){$('#m-nome').value=mapa.nome;$('#m-texto').value=mapa.texto;$('#m-lado').value=mapa.lado;$('#mapa').innerHTML=mapaHTML();listarMapa()}
+  if(t==='mapa'){$('#m-nome').value=mapa.nome;$('#m-texto').value=mapa.texto;$('#m-lado').value=mapa.lado||'frente';$('#m-legenda').checked=!!mapa.legenda;preencherMapaEst();$('#mapa').innerHTML=mapaHTML();listarMapa()}
   if(t==='salvas')listar();
   if(t==='estampas')listarEst();
   if(t==='mockups')listarMockups();
@@ -1441,7 +1467,21 @@ function imprimir(tela){const cf=ler('impressao',{papel:'A4',margem:'5'}),P0={A4
     .tela.imprimir .lote-f>*:not(.folha-wrap){display:none!important}}`;
   $('#t-'+tela).classList.add('imprimir');setTimeout(()=>{window.print();$('#t-'+tela).classList.remove('imprimir')},80)}
 $('#b-pdf-mapa').onclick=()=>saida([$('#mapa')],'mapa',false);
-$('#t-mapa').addEventListener('input',e=>{mapa.nome=$('#m-nome').value;mapa.texto=$('#m-texto').value;mapa.lado=$('#m-lado').value;gravar('mapa',mapa);clearTimeout(ir.t);ir.t=setTimeout(()=>{$('#mapa').innerHTML=mapaHTML();encaixar()},400)});
+$('#t-mapa').addEventListener('input',e=>{if(e.target.closest('.cbx')||e.target.id==='m-est'||e.target.id==='m-car'||e.target.id==='m-est-cor'||e.target.dataset.mcor!=null||e.target.dataset.mamb!=null)return;mapa.nome=$('#m-nome').value;mapa.texto=$('#m-texto').value;mapa.lado=$('#m-lado').value;mapa.legenda=$('#m-legenda').checked;gravar('mapa',mapa);listarMapa();clearTimeout(ir.t);ir.t=setTimeout(()=>{$('#mapa').innerHTML=mapaHTML();encaixar()},400)});
+/* v97: estampas/carimbos no mapa */
+function preencherMapaEst(){const a=$('#m-est'),c=$('#m-car'),k=$('#m-est-cor');if(!a)return;
+  opcoes(a,listaEst(false).filter(([v])=>!v.startsWith('__')),'Escolher estampa…');opcoes(c,listaEst(true).filter(([v])=>!v.startsWith('__')),'Escolher carimbo…');
+  opcoes(k,listaCor('pant').filter(([v])=>!v.startsWith('__')));if(![...k.options].some(o=>o.value===mapa.estCor))mapa.estCor='PRETO';k.value=[...k.options].some(o=>o.value==='PRETO')?mapa.estCor:k.options[0].value;
+  ligarBuscas($('#m-estbox'));listarMapaEst()}
+function listarMapaEst(){const L=$('#m-est-lista');if(!L)return;const cs=['SEM COR',...cores.pant.map(c=>c.n).filter(n=>n!=='SEM COR')];
+  L.innerHTML=(mapa.est||[]).map(e=>`<div class="it on"><img src="${estMapaURL(e.chave,e.cor)}" alt="" style="background:#faf8f5"><span style="flex:1;min-width:0">${esc(nomeEst(e.chave))}</span><select data-mcor="${esc(e.id)}" aria-label="Cor" style="flex:none;width:170px;max-width:45%">${cs.map(n=>`<option${n===e.cor?' selected':''}>${esc(n)}</option>`).join('')}</select><button class="btn perigo" data-rm="${esc(e.id)}" aria-label="Tirar">×</button></div>`).join('')}
+function porEstNoMapa(sel){const v=sel.value;if(!v||v.startsWith('__'))return;mapa.est=mapa.est||[];mapa.est.push({id:'m'+Date.now()+'_'+mapa.est.length,chave:v,cor:$('#m-est-cor').value||'PRETO'});mapa.estCor=$('#m-est-cor').value;
+  sel.value='';const w=sel.nextElementSibling;if(w&&w.sync)w.sync();gravar('mapa',mapa);atualizarMapa()}
+$('#m-est').addEventListener('change',e=>porEstNoMapa(e.target));$('#m-car').addEventListener('change',e=>porEstNoMapa(e.target));
+$('#t-mapa').addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.mcor!=null){const x=(mapa.est||[]).find(q=>q.id===t.dataset.mcor);if(x){x.cor=t.value;gravar('mapa',mapa);atualizarMapa()}}
+  if(t.dataset.mamb!=null){mapa.ambos=mapa.ambos||{};if(t.checked)mapa.ambos[t.dataset.mamb]=1;else delete mapa.ambos[t.dataset.mamb];gravar('mapa',mapa);atualizarMapa()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b||!b.closest('#t-mapa'))return;const id=b.dataset.rm;mapa.est=(mapa.est||[]).filter(x=>x.id!==id);if(mapa.pos)delete mapa.pos['e:'+id];gravar('mapa',mapa);atualizarMapa()});
 $('#b-limpa-mapa').onclick=()=>{if(!mapa.itens.length)return;mapa.itens=[];gravar('mapa',mapa);atualizarMapa();toast('Mapa vazio')};
 $('#b-arrumar-mapa').onclick=()=>{mapa.pos={};gravar('mapa',mapa);atualizarMapa();toast('Mapa arrumado em grade')};
 $('#b-todas-mapa').onclick=()=>{pecas.filter(p=>!p.rascunho).forEach(p=>{if(!mapa.itens.includes(p.id))mapa.itens.push(p.id)});gravar('mapa',mapa);atualizarMapa()};
@@ -1449,9 +1489,9 @@ const miniaturas={};
 function listarMapa(){const no=mapa.itens.map(id=>pecas.find(p=>p.id===id)).filter(Boolean),fora=pecas.filter(p=>!p.rascunho&&!mapa.itens.includes(p.id));
   const mi=p=>{const k=p.id+JSON.stringify(p).length;return miniaturas[k]||(miniaturas[k]=desenhar(p,'frente',.12).toDataURL())};
   const nome=p=>esc([p.ref,ART[p.artigo].nome,p.ting].filter(Boolean).join(' · '));
-  $('#m-lista').innerHTML=(no.map((p,i)=>`<div class="it on"><img src="${mi(p)}" alt=""><span>${i+1}. ${nome(p)}</span><button class="btn claro" data-mv="${p.id}|-1" aria-label="Antes">↑</button><button class="btn claro" data-mv="${p.id}|1" aria-label="Depois">↓</button><button class="btn perigo" data-mout="${p.id}" aria-label="Tirar">×</button></div>`).join('')
+  $('#m-lista').innerHTML=(no.map((p,i)=>`<div class="it on"><img src="${mi(p)}" alt=""><span>${i+1}. ${nome(p)}</span>${(mapa.lado==='escolher')?`<label class="mcheck" style="display:flex;align-items:center;gap:4px;font-size:13px"><input type="checkbox" data-mamb="${esc(p.id)}" ${(mapa.ambos||{})[p.id]?'checked':''} style="width:22px;height:22px;flex:none">Frente e costas</label>`:''}<button class="btn claro" data-mv="${p.id}|-1" aria-label="Antes">↑</button><button class="btn claro" data-mv="${p.id}|1" aria-label="Depois">↓</button><button class="btn perigo" data-mout="${p.id}" aria-label="Tirar">×</button></div>`).join('')
    +fora.map(p=>`<div class="it"><img src="${mi(p)}" alt=""><span>${nome(p)}</span><button class="btn" data-min="${p.id}">+ Pôr</button></div>`).join(''))||'<div class="aviso">Nenhuma peça salva ainda.</div>'}
-function atualizarMapa(){$('#mapa').innerHTML=mapaHTML();listarMapa();encaixar()}
+function atualizarMapa(){$('#mapa').innerHTML=mapaHTML();listarMapa();listarMapaEst();encaixar()}
 $('#m-lista').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.min)mapa.itens.push(b.dataset.min);
   if(b.dataset.mout)mapa.itens=mapa.itens.filter(i=>i!==b.dataset.mout);
