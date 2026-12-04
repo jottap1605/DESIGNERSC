@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Jotta's Aline</title>
-<script>var VERSAO="90";</script>
+<script>var VERSAO="91";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17150f">
 <link rel="apple-touch-icon" href="arquivos/icones/apple-icone-180.png">
@@ -572,6 +572,7 @@ dialog::backdrop{background:#0006}
     <h3 style="margin-top:0" id="da-tit">Mockup</h3>
     <label>Nome (PEÇA + MODELAGEM/DETALHE)<input type="text" id="da-nome" placeholder="EX.: CROPPED REGATA A FIO"></label>
     <label class="btn claro" style="flex-direction:row;justify-content:center;color:var(--ink);margin-top:10px">Foto da peça (frente e costas lado a lado)<input type="file" id="da-foto" accept="image/png,image/*" hidden></label>
+    <label style="flex-direction:row;align-items:center;gap:8px;margin-top:8px;font-size:14px"><input type="checkbox" id="da-ia" checked style="width:auto"> Recortar com IA (borda melhor; na 1ª vez baixa uns 60 MB)</label>
     <p class="aviso" style="margin:4px 0 0">Foto da peça com a frente à esquerda e as costas à direita, lado a lado. O site separa sozinho. Se não separar certo, mande uma foto de cada lado:</p>
     <div class="botoes" style="margin-top:6px"><label class="btn claro" style="flex:1;justify-content:center;color:var(--ink)">Só a frente<input type="file" id="da-foto-fr" accept="image/png,image/*" hidden></label><label class="btn claro" style="flex:1;justify-content:center;color:var(--ink)">Só as costas<input type="file" id="da-foto-co" accept="image/png,image/*" hidden></label></div>
     <div id="da-prev" style="display:flex;gap:8px;justify-content:center;margin:10px 0;min-height:90px;background:#faf8f5;border-radius:10px;padding:6px"></div>
@@ -1879,6 +1880,17 @@ function consertarGeo(X,fi,ci){const peito=X.peito||50;
   if(fi){const g=lerPeca(fi,peito);X.geoFr={cx:g.cx,gola:g.gola,ombro:g.ombro,lado:g.lado,barra:g.barra,ladoB:g.ladoB,barraB:g.barraB};X.esc=g.esc}
   if(ci){const g=lerPeca(ci,peito);X.geoCo={cx:g.cx,gola:g.gola};if(!fi)X.esc=g.esc}
   X.geoV2=1;X.geoV3=1;X.leitura=2;X.v52=Object.assign(X.v52||{},{frente:1,costas:1})}
+/* v91: recorte com IA. Programa gratuito (@imgly/background-removal, licença AGPL) e o modelo "small" ficam no próprio site,
+   em arquivos/ia (não depende de outro site). Roda no aparelho; na 1ª vez baixa uns 60 MB e depois fica guardado.
+   Se der erro, segue o recorte antigo (por cor). */
+let iaMod=null;
+async function recorteIA(c){const msg=t=>{const e=$('#da-prev');if(e)e.innerHTML='<span class="aviso">'+t+'</span>'};
+  if(!iaMod){msg('Preparando o recorte com IA…');iaMod=await import('./arquivos/ia/recorte.js')}
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));let ult=-1;
+  const out=await iaMod.removeBackground(blob,{publicPath:new URL('arquivos/ia/',location.href).href,model:'small',device:'cpu',output:{format:'image/png'},
+    progress:(k,a,b)=>{if(b&&/fetch/.test(k)){const pc=Math.round(a/b*100);if(pc!==ult){ult=pc;msg('Baixando o recorte com IA (só na 1ª vez)… '+pc+'%')}}}});
+  msg('Recortando com IA…');const im=await createImageBitmap(out),k=document.createElement('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(im,0,0,c.width,c.height);return k}
+async function talvezIA(c){if(!$('#da-ia')||!$('#da-ia').checked)return c;try{return await recorteIA(c)}catch(e){console.error(e);toast('O recorte com IA não deu certo. Usei o recorte normal.');return c}}
 function lerFoto(f,max=1000){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);r(c)};im.src=fr.result};fr.readAsDataURL(f)})}
 function prevArt(){const k=artAberto,v=l=>artImgs[l]?(()=>{const c=document.createElement('canvas');c.width=artImgs[l].width;c.height=artImgs[l].height;const x=c.getContext('2d');x.drawImage(artImgs[l],0,0);if(artImgs[l+'Cab'])x.drawImage(artImgs[l+'Cab'],0,0);return c.toDataURL()})():(IMG[`${k}-${l}-peca`]?IMG[`${k}-${l}-peca`].src:'');
   $('#da-prev').innerHTML=['frente','costas'].map(l=>v(l)?`<figure style="margin:0;text-align:center;font-size:11px"><img src="${v(l)}" style="height:90px;background:#ccc;border-radius:6px" alt=""><br>${l.toUpperCase()}</figure>`:'').join('')||'<span class="aviso">Sem foto ainda</span>'}
@@ -1965,10 +1977,10 @@ function tirarCabide(c){const W=c.width,H=c.height,x=c.getContext('2d'),im=x.get
   if(soltos(a,b,W,H))tem=true;
   x.putImageData(im,0,0);cx.putImageData(ci,0,0);return tem?cab:null}
 $('#da-foto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#da-prev').innerHTML='<span class="aviso">Separando frente e costas…</span>';
-  const c=await lerFoto(f,2400),p=separarFoto(c);artImgs={};for(const l of['frente','costas'])if(p[l]){const r=separarLado(p[l],1000);artImgs[l+'Cab']=r.cab;artImgs[l]=r.peca}prevArt();try{linPrep()}catch(e){console.error(e)}};
+  const c=await talvezIA(await lerFoto(f,2400));$('#da-prev').innerHTML='<span class="aviso">Separando frente e costas…</span>';const p=separarFoto(c);artImgs={};for(const l of['frente','costas'])if(p[l]){const r=separarLado(p[l],1000);artImgs[l+'Cab']=r.cab;artImgs[l]=r.peca}prevArt();try{linPrep()}catch(e){console.error(e)}};
 /* uma foto para cada lado (quando a foto lado a lado não separa certo) */
 for(const[id,l]of[['#da-foto-fr','frente'],['#da-foto-co','costas']])$(id).onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  const c=await lerFoto(f,2400);tirarFundo(c);const r=separarLado(c,1000);artImgs[l+'Cab']=r.cab;artImgs[l]=r.peca;prevArt();try{linPrep()}catch(e){console.error(e)}};
+  $('#da-prev').innerHTML='<span class="aviso">Preparando a foto…</span>';const c=await talvezIA(await lerFoto(f,2400));tirarFundo(c);const r=separarLado(c,1000);artImgs[l+'Cab']=r.cab;artImgs[l]=r.peca;prevArt();try{linPrep()}catch(e){console.error(e)}};
 $('#dlg-art').addEventListener('close',()=>{const k=artAberto,v=$('#dlg-art').returnValue;artAberto=null;if(!k)return;
   if(v==='del'){if(P.artigo===k||pecas.some(p=>p.artigo===k)){toast('Tem peça salva usando este mockup. Troque o artigo dessas peças antes.');return}if(!confirm('Excluir este mockup?'))return;ARTX[k]={apagado:1};salvarArtx();delete ART[k];listarMockups();atualizarTudo();return}
   if(v!=='ok')return;const novo=$('#dlg-art').dataset.novo;if(novo&&!artImgs.frente&&!artImgs.costas){toast('Escolha pelo menos uma foto');return}
