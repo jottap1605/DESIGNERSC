@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Jotta's Aline</title>
-<script>var VERSAO="97";</script>
+<script>var VERSAO="98";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17150f">
 <link rel="apple-touch-icon" href="arquivos/icones/apple-icone-180.png">
@@ -709,7 +709,7 @@ const CARTELA="OFF WHITE|AZUL ANIS|PRETO|Avelã|Rami|AM Açafrão 1006P|VM Jelly
 
 // ---------- guardar no aparelho ----------
 const ler=(k,d)=>{try{const v=localStorage.getItem('al_'+k);return v?JSON.parse(v):d}catch(e){return d}};
-const gravar=(k,v)=>{try{localStorage.setItem('al_'+k,JSON.stringify(v));const s=document.getElementById('salvo');if(s){s.classList.add('on');clearTimeout(gravar.t);gravar.t=setTimeout(()=>s.classList.remove('on'),1600)}}catch(e){toast('Não consegui guardar neste aparelho')}};
+const gravar=(k,v)=>{try{localStorage.setItem('al_'+k,JSON.stringify(v));try{undoHook(k)}catch(e){}const s=document.getElementById('salvo');if(s){s.classList.add('on');clearTimeout(gravar.t);gravar.t=setTimeout(()=>s.classList.remove('on'),1600)}}catch(e){toast('Não consegui guardar neste aparelho')}};
 let cores=ler('cores2',null);
 if(!cores){const velhas=ler('cores',null);cores={ting:TING0.map(([n,h])=>({n,h})),pant:PANT0.map(([n,h])=>({n,h}))};
   if(velhas){for(const c of velhas.pant||[]){const n=c.n.toUpperCase();if(!cores.pant.some(x=>x.n===n))cores.pant.push({n,h:c.h})}}
@@ -816,8 +816,22 @@ function novaPeca(){
   aplicarPadroes(q,false);return q; /* v95: já nasce com o padrão do modelo + estampa */
 }
 let P=ler('atual',null)||novaPeca();
-const desf=[];let ultimoP=null,ultimoT=0;
-function marcarDesfazer(){const j=JSON.stringify(P);if(ultimoP&&ultimoP!==j&&Date.now()-ultimoT>900){desf.push(ultimoP);if(desf.length>40)desf.shift();ultimoT=Date.now()}if(ultimoP!==j)ultimoP=j;const b=document.getElementById('b-desfazer');if(b)b.hidden=!desf.length}
+/* v98: DESFAZER DE CADA TELA. Cada tela tem a sua própria lista do que foi mexido: Peça e Ficha desfazem a peça aberta,
+   Mapa desfaz o mapa, Mockups desfaz as Medidas e as notas de costura. Várias mudanças seguidas (<1 s) viram um passo só. */
+var UNDO=null;
+const undoNovo=()=>({pilha:[],ult:null,t:0,id:null,rest:0});
+const ctxDe=t=>t==='mapa'?'mapa':t==='mockups'?'medidas':'peca';
+const undoSnap={peca:()=>JSON.stringify(P),mapa:()=>JSON.stringify(mapa),
+  medidas:()=>JSON.stringify({m:MEDX,c:Object.fromEntries(Object.keys(ARTX).map(k=>[k,{costura:ARTX[k].costura,costPad:ARTX[k].costPad,semMed:ARTX[k].semMed}]))})};
+function undoBase(c){if(!UNDO)UNDO={peca:undoNovo(),mapa:undoNovo(),medidas:undoNovo()};const U=UNDO[c];let j;try{j=undoSnap[c]()}catch(e){return}
+  if(c==='peca'&&U.id!==P.id){U.pilha=[];U.id=P.id;U.ult=j;return}if(U.ult==null)U.ult=j}
+function registrarUndo(c){undoBase(c);const U=UNDO[c];if(U.rest)return;let j;try{j=undoSnap[c]()}catch(e){return}
+  if(U.ult==null||j===U.ult){botaoUndo();return}
+  if(j.length<3e6&&(Date.now()-U.t>900||!U.pilha.length)){U.pilha.push(U.ult);if(U.pilha.length>40)U.pilha.shift();U.t=Date.now()}
+  U.ult=j;botaoUndo()}
+function undoHook(k){if(k==='mapa')registrarUndo('mapa');else if(k==='medidas'||k==='x')registrarUndo('medidas')}
+function botaoUndo(){try{const b=document.getElementById('b-desfazer'),U=UNDO&&UNDO[ctxDe(telaAtual)];if(b)b.hidden=!(U&&U.pilha.length)}catch(e){}}
+function marcarDesfazer(){registrarUndo('peca')}
 function guardarP(){marcarDesfazer();gravar('atual',P);const i=pecas.findIndex(p=>p.id===P.id),c=JSON.parse(JSON.stringify(P));const salva=i>=0&&!pecas[i].rascunho;if(i>=0&&!salva){pecas[i]=c;gravar('pecas',pecas)}const t=document.getElementById('pc-nome');if(t)t.textContent=(P.ref||P.nome||'Peça sem referência')+(salva?(JSON.stringify(pecas[i])===JSON.stringify(c)?' ✓':' — mudanças ainda não salvas'):' — ainda não salva')}
 const hexDe0=(tipo,n)=>(cores[tipo].find(c=>c.n===n)||cores[tipo].find(c=>c.n.toUpperCase()===String(n).toUpperCase())||{h:'#cccccc'}).h;
 const hexDe=(tipo,n)=>n==='SEM COR'?(tipo==='ting'?'#ffffff':'#cccccc'):hexDe0(tipo,n);
@@ -1390,7 +1404,7 @@ let telaAtual=null;const pilha=[];
 function ir(t,voltando){document.querySelectorAll('.folha-wrap.cheia').forEach(w=>{w.classList.remove('cheia');const b=w.querySelector('.amplia');if(b)b.textContent='Ampliar'});document.documentElement.style.overflow='';
   if(t==='medidas')t='mockups'; /* a aba Medidas agora fica dentro de cada mockup */
   if(!voltando&&telaAtual&&telaAtual!==t){pilha.push(telaAtual);try{history.pushState({t},'','#'+t)}catch(e){}}
-  telaAtual=t;$('#b-voltar').hidden=!pilha.length;
+  telaAtual=t;$('#b-voltar').hidden=!pilha.length;try{undoBase(ctxDe(t));botaoUndo()}catch(e){}
   const naBib=BIB.some(([k])=>k===t);
   $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t||(b.hasAttribute('data-bib')&&naBib)));
   if(naBib){const sec=$('#t-'+t);let sn=sec.querySelector('.subnav');if(!sn){sn=document.createElement('div');sn.className='subnav naoimprime';sec.prepend(sn);
@@ -1409,9 +1423,17 @@ function ir(t,voltando){document.querySelectorAll('.folha-wrap.cheia').forEach(w
   requestAnimationFrame(encaixar);scrollTo(0,0);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-t],[data-ir]');if(b)ir(b.dataset.t||b.dataset.ir)});
-$('#b-desfazer').onclick=()=>{if(!desf.length)return;const ant=desf.pop();P=JSON.parse(ant);ultimoP=ant;ultimoT=Date.now();gravar('atual',P);
-  const i=pecas.findIndex(p=>p.id===P.id);if(i>=0&&pecas[i].rascunho){pecas[i]=JSON.parse(ant);gravar('pecas',pecas)}
-  $('#b-desfazer').hidden=!desf.length;desenharExtras();preencher();pintarEditor();if(telaAtual==='ficha')$('#ficha').innerHTML=fichaHTML(P),encaixar();toast('Desfeito')};
+function mostrarMapaTela(){$('#m-nome').value=mapa.nome||'';$('#m-texto').value=mapa.texto||'';$('#m-lado').value=mapa.lado||'frente';$('#m-legenda').checked=!!mapa.legenda;preencherMapaEst();$('#mapa').innerHTML=mapaHTML();listarMapa();encaixar()}
+function restaurarMedidas(o){for(const k of Object.keys(MEDX))delete MEDX[k];Object.assign(MEDX,o.m);gravar('medidas',MEDX);
+  for(const k in o.c){const x=ARTX[k];if(!x)continue;for(const f of['costura','costPad','semMed']){if(o.c[k][f]===undefined)delete x[f];else x[f]=o.c[k][f]}}
+  salvarArtx();aplicarArtx();aplicarMed();atualizarTudo();if(telaAtual==='mockups')listarMockups()}
+$('#b-desfazer').onclick=()=>{const c=ctxDe(telaAtual),U=UNDO&&UNDO[c];if(!U||!U.pilha.length)return;const ant=U.pilha.pop();U.rest=1;
+  try{if(c==='peca'){P=JSON.parse(ant);gravar('atual',P);
+      const i=pecas.findIndex(p=>p.id===P.id);if(i>=0&&pecas[i].rascunho){pecas[i]=JSON.parse(ant);gravar('pecas',pecas)}
+      desenharExtras();preencher();pintarEditor();if(telaAtual==='ficha')$('#ficha').innerHTML=fichaHTML(P),encaixar()}
+    else if(c==='mapa'){mapa=JSON.parse(ant);gravar('mapa',mapa);mostrarMapaTela()}
+    else restaurarMedidas(JSON.parse(ant))}finally{U.rest=0}
+  U.ult=ant;U.t=Date.now();botaoUndo();toast('Desfeito')};
 $('#b-voltar').onclick=()=>{if(pilha.length)history.back()};
 addEventListener('popstate',()=>{const t=pilha.pop();if(t)ir(t,true);else $('#b-voltar').hidden=true});
 let larguraAntes=innerWidth;addEventListener('resize',()=>{if(innerWidth!==larguraAntes){larguraAntes=innerWidth;encaixar()}});
@@ -2657,7 +2679,7 @@ gravar('linhas',LIN);gravar('atual',P);gravar('pecas',pecas);
 montarForm();desenharExtras();preencher();
 preparar().then(()=>{try{const U=ART['camiseta-unissex'].costura;const fix=q=>{if(q&&q.artigo&&q.artigo!=='camiseta-unissex'&&ART[q.artigo]&&q.costura===U&&ART[q.artigo].costura!==U){q.costura=ART[q.artigo].costura||'';return 1}};let n=0;pecas.forEach(q=>{n+=fix(q)||0});if(n)gravar('pecas',pecas);if(fix(P))gravar('atual',P)}catch(e){}if(!ler('miniPadrao',null))guardarMiniPadrao();preencher();pintarEditor();ir(location.hash.slice(1)||'peca');window.__pronto&&window.__pronto();try{const m=sessionStorage.getItem('al_msg');if(m){sessionStorage.removeItem('al_msg');ir('salvas');toast(m);clearTimeout(toast.t);toast.t=setTimeout(()=>{$('#toast').style.opacity=0},8000)}}catch(e){}});
 window.__base={artx:Object.keys(ART0),medidas:MED0.map(m=>m.id),estinfo:Object.keys(EST),cores2:[...TING0.map(c=>'ting~'+c[0]),...PANT0.map(c=>'pant~'+c[0])]};
-window.__t=()=>({ART,ARTX,IMG,P,pecas,IDB,LOC,mapa,gravar,gerarPDF,EST,INFO}); /* só para o check-up (testes/checkup.py) ler o estado do site */
+window.__t=()=>({ART,ARTX,IMG,P,pecas,IDB,LOC,mapa,gravar,gerarPDF,EST,INFO,MEDX}); /* só para o check-up (testes/checkup.py) ler o estado do site */
 }
 </script>
 <script>
