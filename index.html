@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Jotta's Aline</title>
-<script>var VERSAO="87";</script>
+<script>var VERSAO="88";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17150f">
 <link rel="apple-touch-icon" href="arquivos/icones/apple-icone-180.png">
@@ -1905,6 +1905,12 @@ function tirarFundo(c){ // foto com fundo (branco/cinza/colorido), inteira ou co
   const vai=(q,p)=>{if(!fundo[q]&&op(q)&&perto(q)&&dif(p,q)<Math.min(12,tol/2+2)){fundo[q]=1;fila[ff++]=q}};
   while(fi<ff){const p=fila[fi++],px=p%W;if(px>0)vai(p-1,p);if(px<W-1)vai(p+1,p);if(p>=W)vai(p-W,p);if(p<W*(H-1))vai(p+W,p)}
   if(ff<borda.length)return false;
+  /* v88: fundo preso entre o cabide e a peça (não encosta na borda da foto): só na parte de cima da peça, e só pedaços grandes */
+  {const lim=y0+(y1-y0)*.3,minimo=Math.max(60,W*H*.0004);
+    for(let j=y0;j<lim;j++)for(let i=x0;i<=x1;i++){const s0=j*W+i;if(fundo[s0]||!op(s0)||!perto(s0))continue;
+      const ini=ff;fundo[s0]=1;fila[ff++]=s0;while(fi<ff){const p=fila[fi++],px=p%W;if(px>0)vai(p-1,p);if(px<W-1)vai(p+1,p);if(p>=W)vai(p-W,p);if(p<W*(H-1))vai(p+W,p)}
+      if(ff-ini<minimo){for(let q=ini;q<ff;q++)fundo[fila[q]]=2}}  /* 2 = olhado, mas é peça */
+    for(let p=0;p<W*H;p++)if(fundo[p]===2)fundo[p]=0}
   for(let p=0;p<W*H;p++)if(fundo[p])a[p*4+3]=0;
   // borda suave: pixel claro encostado no fundo fica meio transparente
   for(let p=W;p<W*(H-1);p++)if(!fundo[p]&&op(p)&&(fundo[p-1]||fundo[p+1]||fundo[p-W]||fundo[p+W])&&dif(p,p)===0&&Math.abs(a[p*4]-ref[0])+Math.abs(a[p*4+1]-ref[1])+Math.abs(a[p*4+2]-ref[2])<90)a[p*4+3]=128;
@@ -1928,6 +1934,10 @@ function tirarCabide(c){const W=c.width,H=c.height,x=c.getContext('2d'),im=x.get
   const fino=new Uint8Array(H);for(let j=0;j<H;j++){let n=0;for(let i=0;i<W;i++){const p=(j*W+i)*4;if(a[p+3]>30&&sat(p)<.18)n++}fino[j]=n>0&&n<W*.06?1:0} // linhas só com o gancho
   let tem=false;for(let p=0,q=0;p<a.length;p+=4,q++){if(a[p+3]<30)continue;const j=(q/W)|0;
     const lum=(a[p]+a[p+1]+a[p+2])/3;if(sat(p)>.22||(fino[j]&&lum<190)){ /* gancho é escuro; a ponta clara do ombro fica na camiseta (para tingir) */b[p]=a[p];b[p+1]=a[p+1];b[p+2]=a[p+2];b[p+3]=a[p+3];a[p+3]=0;tem=true}}
+  /* v88: o contorno claro do cabide (fio de luz na beira da madeira) não é peça: some o que está colado no cabide e no fundo ao mesmo tempo */
+  if(tem){const R=3,perto=(p,f)=>{const i=p%W,j=(p/W)|0;for(let dj=-R;dj<=R;dj++){const jj=j+dj;if(jj<0||jj>=H)continue;for(let di=-R;di<=R;di++){const ii=i+di;if(ii<0||ii>=W)continue;if(f(jj*W+ii))return true}}return false};
+    const ehCab=q=>b[q*4+3]>=30,ehFundo=q=>a[q*4+3]<30&&b[q*4+3]<30,tira=[];
+    for(let q=0;q<W*H;q++)if(a[q*4+3]>=30&&perto(q,ehCab)&&perto(q,ehFundo))tira.push(q);for(const q of tira)a[q*4+3]=0}
   if(soltos(a,b,W,H))tem=true;
   x.putImageData(im,0,0);cx.putImageData(ci,0,0);return tem?cab:null}
 $('#da-foto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#da-prev').innerHTML='<span class="aviso">Separando frente e costas…</span>';
