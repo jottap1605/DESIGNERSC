@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Jotta's Aline</title>
-<script>var VERSAO="96";</script>
+<script>var VERSAO="97";</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17150f">
 <link rel="apple-touch-icon" href="arquivos/icones/apple-icone-180.png">
@@ -544,6 +544,7 @@ dialog::backdrop{background:#0006}
     <label class="btn claro" style="flex-direction:row;justify-content:center;color:var(--ink)">Escolher arquivo (PDF — melhor qualidade — ou imagem)<input type="file" id="du-arq" accept="application/pdf,.pdf,image/*" hidden></label>
     <div id="du-prev" style="margin:10px 0;min-height:60px;display:grid;place-items:center;background:#faf8f5;border-radius:10px"></div>
     <div class="linha"><label>Nome<input type="text" id="du-nome" required></label><label>Largura real (cm)<input type="number" step="0.1" id="du-larg" value="10"></label></div>
+    <label style="margin-top:8px;flex-direction:row;align-items:center;gap:8px;display:flex"><input type="checkbox" id="du-semcor" style="width:22px;height:22px;flex:none"> Ilustração colorida: manter as cores originais (sem aplicar cor)</label>
     <div class="botoes" style="margin-top:14px"><button class="btn" value="ok">Guardar</button><button class="btn claro" value="cancel" formnovalidate>Cancelar</button></div>
   </form>
 </dialog>
@@ -1035,6 +1036,8 @@ function tintaForte(im){if(im._tintaF)return im._tintaF;const c=document.createE
 function vazarBranco(im){if(im._vaz)return im._vaz;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0); // branco/quase branco DENTRO da arte (textura, furinhos) vira vazado ao pintar de uma cor
   const d=x.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){const w=Math.min(a[i],a[i+1],a[i+2]);if(w>=235)a[i+3]=0;else if(w>200)a[i+3]=a[i+3]*(235-w)/35}x.putImageData(d,0,0);return im._vaz=c}
 const daTinta=(chave,im)=>ehTextura(im)?tintaForte(im):(EST[chave]&&EST[chave].knock?tinta(im):vazarBranco(im));
+const semCorEst=k=>/^SEM COR$/i.test(String((INFO[k]||{}).cor||''));
+function imgEstURL(k){return semCorEst(k)?estMapaURL(k,'SEM COR'):pretoURL(k)}
 function pretoURL(chave){garantirTexto(chave);if(cacheURL[chave])return cacheURL[chave];const im=IMG['e-'+chave];if(!im)return '';const s=Math.min(1,1400/im.width);
   const t=tingir(daTinta(chave,im),'#111111',Math.round(im.width*s),Math.round(im.height*s));return cacheURL[chave]=semMargem(t).toDataURL()}
 /* corta as margens transparentes da arte (só na ficha): a arte ocupa o quadro inteiro */
@@ -1122,7 +1125,7 @@ function fichaHTML0(p){
     const tt=String(O(it.id,'tam','')),nt=tt.includes('\n')?tt.split('\n').length:1;
     const corT=p.deg&&p.deg.on?'COR: DEGRADÊ '+degCores(p).join(' > '):'COR: '+(/^SEM COR$/i.test(String(it.cor||''))?'ILUSTRADA':String(it.cor||'')),tamV='TAMANHO: '+String(tamD||''),dl=nLinhas(corT.toUpperCase(),w-14,'10.5px Arial')+1+nLinhas(tamV.toUpperCase(),w-14,'10.5px Arial');
     const hh=(it.titulo?18:0)+ih+12+dl*14+10+(lt?nLinhas(lt.toUpperCase(),w-12,'bold 10px Arial')*13+11:12);
-    const html=ab(x,top,w,null,'cx',`${it.titulo?`<div class="vm" style="padding:3px 2px 0">${esc(it.titulo)}</div>`:''}<div class="im" style="height:${ih}px"><img src="${pretoURL(it.chave)}" alt=""></div>
+    const html=ab(x,top,w,null,'cx',`${it.titulo?`<div class="vm" style="padding:3px 2px 0">${esc(it.titulo)}</div>`:''}<div class="im" style="height:${ih}px"><img src="${/^SEM COR$/i.test(String(O(it.id,'cor',it.cor)||''))?estMapaURL(it.chave,'SEM COR'):pretoURL(it.chave)}" alt=""></div>
       <div class="dd"><div>COR: ${ed(`b:${it.id}.cor`,O(it.id,'cor',p.deg&&p.deg.on?`DEGRADÊ ${degCores(p).map(c=>String(c).toUpperCase()).join(' > ')}`:(/^SEM COR$/i.test(String(it.cor||''))?'ILUSTRADA':String(it.cor).toUpperCase())))}</div><div>TIPO: ${ed(`b:${it.id}.tipo`,it.tipo||'ESTAMPA')}</div><div>TAMANHO: ${ed(`b:${it.id}.tam`,tamD)}</div></div><div class="vm lc ed" contenteditable="true" data-c="b:${it.id}.loc">${esc(lt)}</div>`);
     return {html,hh};
   };
@@ -1609,17 +1612,17 @@ function listarEst(){const q=semAcento($('#e-busca').value||'').trim();
   const h=ordenar(todasEst(),'e-ord',{az:k=>nomeEst(k),loc:k=>(INFO[k]||{}).loc,tipo:k=>(INFO[k]||{}).tipo}).map(k=>{garantirTexto(k);const I=INFO[k]||{},E=EST[k]||{},us=usosEst(k);
     const tam=I.larg?`${String(I.larg).replace('.',',')} CM DE LARGURA`:(E.w?fmtCm([E.w,E.h]):'');
     const busca=semAcento([nomeEst(k),I.loc,I.tipo,I.ref,I.cli,I.obs,I.cor,us.join(' ')].join(' '));if(q&&!busca.includes(q))return '';
-    return `<button class="cest" data-est="${esc(k)}"><div class="im"><img loading="lazy" decoding="async" src="${pretoURL(k)}" alt=""></div><b>${esc(nomeEst(k))}</b>
+    return `<button class="cest" data-est="${esc(k)}"><div class="im"><img loading="lazy" decoding="async" src="${imgEstURL(k)}" alt=""></div><b>${esc(nomeEst(k))}</b>
       <span>${esc([I.loc||(E.car?'CARIMBO INTERNO':''),tam,I.tipo,I.cor].filter(Boolean).join(' · ')||'Toque para preencher')}</span>
       ${I.ref||I.cli?`<span>${esc([I.ref,I.cli].filter(Boolean).join(' · '))}</span>`:''}${us.length?`<span>Usada em: ${esc(us.slice(0,6).join(', '))}${us.length>6?'…':''}</span>`:''}</button>`}).join('');
   $('#e-lista').innerHTML=h||'<div class="vazio">Nenhuma estampa encontrada.</div>'}
 $('#e-busca').addEventListener('input',listarEst);
 let estAberta=null;
 function abrirEst(k){estAberta=k;trocaArq=null;const I=INFO[k]||{},E=EST[k]||{};
-  $('#de-prev').innerHTML=`<img src="${pretoURL(k)}" style="max-height:96px;max-width:90%" alt="">`;
+  $('#de-prev').innerHTML=`<img src="${imgEstURL(k)}" style="max-height:96px;max-width:90%" alt="">`;
   $('#de-nome').value=nomeEst(k);$('#de-loc').value=I.loc||(E.car?'CARIMBO INTERNO':'');$('#de-tipo').value=I.tipo||'';
   $('#de-larg').value=I.larg||'';$('#de-larg').placeholder=E.w?String(Math.round(E.w*10)/10).replace('.',','):'';
-  opcoes($('#de-cor'),cores.pant.map(c=>[c.n,c.n]),'—');$('#de-cor').value=I.cor||'BRANCO';
+  opcoes($('#de-cor'),[['SEM COR','SEM COR (manter as cores da ilustração)'],...cores.pant.filter(c=>c.n!=='SEM COR').map(c=>[c.n,c.n])],'—');$('#de-cor').value=I.cor||'BRANCO';
   $('#de-ref').value=I.ref||'';$('#de-cli').value=I.cli||'';$('#de-obs').value=I.obs||'';
   const us=usosEst(k);$('#de-usada').textContent=us.length?'Usada nas fichas: '+us.join(', '):'Ainda não usada em nenhuma peça salva.';
   $('#de-del').style.display='';
@@ -2196,7 +2199,7 @@ function atualizarTudo(){montarForm();desenharExtras();preencher();pintarEditor(
 
 // ---------- subir arquivo de estampa / carimbo ----------
 let subindo=null,upImg=null;
-function abrirUp(sel,car){subindo={sel,car:sel?sel.classList.contains('selcar')||sel.id==='pd-car':!!car};upImg=null;$('#du-prev').innerHTML='<span class="aviso">Nenhuma imagem</span>';$('#du-nome').value='';$('#du-larg').value=subindo.car?'8':'10';
+function abrirUp(sel,car){subindo={sel,car:sel?sel.classList.contains('selcar')||sel.id==='pd-car':!!car};upImg=null;$('#du-prev').innerHTML='<span class="aviso">Nenhuma imagem</span>';$('#du-nome').value='';$('#du-semcor').checked=false;$('#du-larg').value=subindo.car?'8':'10';
   $('#du-tit').textContent=subindo.car?'Subir carimbo interno':'Subir arquivo de estampa';$('#dlg-up').showModal()}
 async function lerPDF(f){const pdfjs=await import('./arquivos/pdfjs/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc=new URL('arquivos/pdfjs/pdf.worker.min.mjs',location.href).href;
   const doc=await pdfjs.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise,pg=await doc.getPage(1),v1=pg.getViewport({scale:1});
@@ -2238,6 +2241,7 @@ $('#dlg-up').addEventListener('close',async()=>{const {sel,car}=subindo||{};subi
   const nome=($('#du-nome').value||'ESTAMPA').toUpperCase(),w=+$('#du-larg').value||10,h=w*upImg.height/upImg.width,k='up:'+Date.now(),src=upImg.toDataURL('image/png');
   const u={k,nome,w,h,src,car:car?1:0,knock:upImg._knock?1:0};UPS.push(u);try{await guardarUpImg(u);guardarUPS()}catch(e){UPS.pop();toast('Arquivo grande demais para guardar neste aparelho');return}
   EST[k]={nome:u.nome,w,h,car:u.car,up:1,knock:u.knock};IMG['e-'+k]=upImg;
+  if($('#du-semcor').checked){INFO[k]={...(INFO[k]||{}),cor:'SEM COR'};gravar('estinfo',INFO)} /* v96: ilustração colorida entra sem aplicar cor */
   if(sel){garantirOpcao(sel,k);sel.querySelector(`option[value="${k}"]`).textContent=u.nome;sel.value=k;sel.dispatchEvent(new Event('change',{bubbles:true}))}
   atualizarTudo();if($('#t-estampas').classList.contains('on'))listarEst();abrirEst(k)});
 
@@ -2290,6 +2294,7 @@ function mudouExtra(e){const t=e.target;if(t.dataset.x==null||!t.closest('#t-pec
   if(t.dataset.k==='txt'){if(e.type!=='change')return true;const v=t.value.trim();x.est=v?'txt:'+v.toLowerCase():'';}
   else{x[t.dataset.k]=['loc','tam'].includes(t.dataset.k)?t.value.toUpperCase():t.value;if(t.dataset.k==='larg')x.tam='';if(t.dataset.k==='est'&&INFO[x.est]){const I=INFO[x.est];if(I.cor)x.cor=I.cor;if(I.tipo)x.tipo=I.tipo;if(I.loc&&!x.loc)x.loc=String(I.loc).toUpperCase()}
     if(t.dataset.k==='lado'){const L=(ART[P.artigo].lugares||{})[x.lado]||{};x.onde=Object.keys(L).find(k=>/manga/i.test(k))||Object.keys(L)[0]||'';x.dx=x.dy=0;if(e.type==='change'){guardarP();desenharExtras();pintarEditor()}return true}}
+  if(e.type==='change'&&['est','txt','onde'].includes(t.dataset.k)){const k=padX(P,x);if(k&&PAD[k]){const d=PAD[k];x.dx=d.dx;x.dy=d.dy;x.vz=d.vz;x.larg=d.larg||''}} /* v95: estampa extra nova já nasce com o padrão do modelo */
   guardarP();if(e.type==='change'&&['est','txt','cor'].includes(t.dataset.k))desenharExtras();if(e.type==='change'||t.dataset.k==='larg')pintarEditor();return true}
 
 // ---------- ler planilha (.xlsx sem biblioteca de fora) ----------
@@ -2652,7 +2657,7 @@ gravar('linhas',LIN);gravar('atual',P);gravar('pecas',pecas);
 montarForm();desenharExtras();preencher();
 preparar().then(()=>{try{const U=ART['camiseta-unissex'].costura;const fix=q=>{if(q&&q.artigo&&q.artigo!=='camiseta-unissex'&&ART[q.artigo]&&q.costura===U&&ART[q.artigo].costura!==U){q.costura=ART[q.artigo].costura||'';return 1}};let n=0;pecas.forEach(q=>{n+=fix(q)||0});if(n)gravar('pecas',pecas);if(fix(P))gravar('atual',P)}catch(e){}if(!ler('miniPadrao',null))guardarMiniPadrao();preencher();pintarEditor();ir(location.hash.slice(1)||'peca');window.__pronto&&window.__pronto();try{const m=sessionStorage.getItem('al_msg');if(m){sessionStorage.removeItem('al_msg');ir('salvas');toast(m);clearTimeout(toast.t);toast.t=setTimeout(()=>{$('#toast').style.opacity=0},8000)}}catch(e){}});
 window.__base={artx:Object.keys(ART0),medidas:MED0.map(m=>m.id),estinfo:Object.keys(EST),cores2:[...TING0.map(c=>'ting~'+c[0]),...PANT0.map(c=>'pant~'+c[0])]};
-window.__t=()=>({ART,ARTX,IMG,P,pecas,IDB,LOC,mapa,gravar,gerarPDF}); /* só para o check-up (testes/checkup.py) ler o estado do site */
+window.__t=()=>({ART,ARTX,IMG,P,pecas,IDB,LOC,mapa,gravar,gerarPDF,EST,INFO}); /* só para o check-up (testes/checkup.py) ler o estado do site */
 }
 </script>
 <script>
